@@ -1,0 +1,111 @@
+/* Drawing-sheet style for your first page. You don't need to touch this file. */
+
+:root {
+  --bg: #0A1520;
+  --sheet: #0D1A28;
+  --hair: rgba(214, 226, 240, .10);
+  --rule: rgba(214, 226, 240, .24);
+  --ink: #E6EDF5;
+  --ink-2: #AAB9CB;
+  --ink-3: #8394AA;
+  --draw: #C6D6E7;
+  --mark: #F2C14E;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0 }
+
+body {
+  min-height: 100vh;
+  padding: 24px;
+  display: grid;
+  place-items: center;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--hair) 1px, transparent 1px),
+    linear-gradient(90deg, var(--hair) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font: 400 17px/1.8 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+
+.sheet {
+  width: min(100%, 760px);
+  padding: 48px 48px 32px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  outline: 1px solid var(--hair);
+  outline-offset: 8px;
+}
+
+.kicker { color: var(--ink-3); font-size: 14px }
+
+.name {
+  margin-top: 8px;
+  font-weight: 600;
+  font-size: clamp(40px, 9vw, 76px);
+  line-height: 1.15;
+}
+
+/* Dimension line with arrows, like on a technical drawing */
+.dim {
+  position: relative;
+  height: 20px;
+  margin: 16px 0 24px;
+  border-inline: 1px solid var(--draw);
+}
+.dim::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  border-top: 1px solid var(--draw);
+}
+.dim span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 0 8px;
+  background: var(--sheet);
+  color: var(--mark);
+  font: 500 13px/1 'IBM Plex Mono', monospace;
+}
+
+.role { color: var(--ink-2) }
+.bio { margin-top: 16px; font-size: 19px; max-width: 34em }
+
+.links { display: flex; gap: 24px; margin-top: 24px; font-family: 'IBM Plex Mono', monospace; font-size: 15px }
+.links a { color: var(--ink); text-underline-offset: 4px; text-decoration-color: var(--ink-3) }
+.links a:hover { text-decoration-color: var(--mark) }
+
+.bom { margin-top: 40px; border: 1px solid var(--rule) }
+.bom h2 { padding: 8px 16px; border-bottom: 1px solid var(--rule); font-size: 14px; font-weight: 500; color: var(--ink-2) }
+.bom ol { list-style: none }
+.bom li { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--hair) }
+.bom i {
+  width: 26px; height: 26px; flex: none;
+  display: grid; place-items: center;
+  border: 1px solid var(--draw); border-radius: 50%;
+  font: 400 13px/1 'IBM Plex Mono', monospace; font-style: normal;
+}
+.bom span { flex: 1 }
+.bom b, .total { font: 400 14px/1 'IBM Plex Mono', monospace; color: var(--ink-2) }
+.total { padding: 12px 16px; text-align: left; direction: ltr }
+.total b { color: var(--ink); font-weight: 500 }
+
+.titleblock {
+  width: 100%;
+  margin-top: 24px;
+  border-collapse: collapse;
+  direction: ltr;
+  font: 400 12px/1.4 'IBM Plex Mono', monospace;
+}
+.titleblock th, .titleblock td { border: 1px solid var(--rule); padding: 6px 10px; text-align: left }
+.titleblock th { width: 1%; color: var(--ink-3); font-weight: 400; white-space: nowrap }
+.titleblock .rev { color: var(--mark) }
+
+@media (max-width: 560px) {
+  body { padding: 12px }
+  .sheet { padding: 32px 20px 20px; outline-offset: 4px }
+  .bio { font-size: 17px }
+}
