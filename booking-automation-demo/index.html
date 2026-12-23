@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أتمتة الحجوزات والطلبات — Mohamed Awadallah</title>
+<meta name="description" content="عيّنة عملية لأتمتة حجوزات وطلبات المحلات والكافيهات والعيادات: نموذج، تسجيل فوري، ورسالة تأكيد.">
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1d3a2a,transparent),#0b1220;color:#eef2ff;margin:0;padding:20px 16px 40px}
+main{max-width:920px;margin:auto}
+.badge{display:inline-block;background:#12351f;border:1px solid #2f7d4f;color:#b6f09c;border-radius:999px;padding:4px 14px;font-size:13px;font-weight:700}
+h1{font-size:clamp(26px,5vw,40px);margin:12px 0 6px;line-height:1.3}h1 .hl{color:#b6f09c}
+.sub{color:#aebbd6;font-size:16px;line-height:1.8;margin:0 0 6px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.step{background:#151f33;border:1px solid #2a3a5c;border-radius:14px;padding:14px;text-align:center}
+.step b{display:block;font-size:22px;margin-bottom:4px}.step span{color:#aebbd6;font-size:14px}
+.card{background:#151f33;border:1px solid #2a3a5c;border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+h2{margin:0 0 8px;font-size:20px}
+label{display:block;margin:12px 0 5px;font-weight:600;font-size:15px}
+input,select,textarea{width:100%;padding:13px;border-radius:11px;border:1px solid #334a73;background:#0e1729;color:#fff;font-size:16px;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid #b6f09c;border-color:transparent}
+button{width:100%;padding:14px;border-radius:11px;border:0;background:#b6f09c;color:#10200a;font-weight:800;font-size:17px;cursor:pointer;margin-top:16px;font-family:inherit}
+button:active{transform:scale(.99)}
+button.ghost{background:transparent;border:1px solid #334a73;color:#eef2ff;font-size:15px;padding:11px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+th,td{border-bottom:1px solid #2a3a5c;padding:9px 8px;text-align:right;word-break:break-word}
+th{color:#b6f09c}
+.pill{background:#12351f;color:#b6f09c;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+#confirm{display:none;background:#12351f;border:1px solid #2f7d4f;padding:14px;border-radius:12px;margin-top:14px;line-height:1.8}
+.count{background:#b6f09c;color:#10200a;border-radius:999px;padding:1px 11px;font-size:14px;font-weight:800}
+footer{color:#7d8cab;text-align:center;font-size:14px;margin-top:26px;line-height:1.9}
+@media(max-width:600px){.row{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.card{padding:16px}}
+</style></head>
+<body><main>
+<span class="badge">عيّنة عملية — Demo</span>
+<h1>أتمتة <span class="hl">الحجوزات والطلبات</span><br>للمحلات والكافيهات والعيادات</h1>
+<p class="sub">العميل يحجز من النموذج، الحجز يتسجل فورًا في الجدول، وتظهر له رسالة تأكيد — من غير ما صاحب النشاط يكتب حاجة بإيده. جرّب بنفسك تحت.</p>
+<div class="steps">
+<div class="step"><b>١ · العميل يحجز</b><span>نموذج بسيط من الموبايل</span></div>
+<div class="step"><b>٢ · يتسجل لوحده</b><span>صف جديد في جدول الحجوزات</span></div>
+<div class="step"><b>٣ · تأكيد فوري</b><span>رسالة تأكيد برقم الحجز</span></div>
+</div>
+<section class="card"><h2>نموذج حجز / طلب</h2><form id="f">
+<label>نوع النشاط</label><select id="type"><option>عيادة</option><option>كافيه</option><option>محل</option></select>
+<div class="row"><div><label>اسم العميل</label><input id="name" required placeholder="مثال: أحمد محمد"></div>
+<div><label>رقم الموبايل</label><input id="phone" required inputmode="tel" placeholder="01xxxxxxxxx"></div></div>
+<div class="row"><div><label>الخدمة / الطلب</label><input id="service" required placeholder="كشف / حجز طاولة / طلب"></div>
+<div><label>التاريخ والوقت</label><input id="when" type="datetime-local" required></div></div>
+<label>ملاحظات</label><textarea id="notes" rows="2" placeholder="أي تفاصيل إضافية (اختياري)"></textarea>
+<button>تأكيد الحجز</button><div id="confirm" role="status"></div></form></section>
+<section class="card"><h2>جدول الحجوزات المسجلة <span class="count" id="count">0</span></h2>
+<div style="overflow:auto"><table><thead><tr><th>#</th><th>النشاط</th><th>العميل</th><th>الموبايل</th><th>الخدمة</th><th>الموعد</th><th>الحالة</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<button id="csv" type="button" class="ghost">تنزيل الجدول CSV</button></section>
+<footer>نفس الفكرة شغالة فعليًا بـ n8n: نموذج ← تجهيز الصف ← رسالة تأكيد، وتتوصل بـ Google Sheets لما العميل يحتاجها.<br>إعداد: Mohamed Awadallah</footer>
+</main>
+<script>
+const KEY='bookingAutomationDemo';let rows=JSON.parse(localStorage.getItem(KEY)||'[]');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){document.getElementById('count').textContent=rows.length;
+document.getElementById('tbody').innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.type)}</td><td>${esc(r.name)}</td><td dir="ltr">${esc(r.phone)}</td><td>${esc(r.service)}</td><td>${esc(r.when.replace('T',' '))}</td><td><span class="pill">مؤكد ✓</span></td></tr>`).join('')||'<tr><td colspan="7">لا توجد حجوزات بعد — جرّب النموذج فوق.</td></tr>';}
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();
+const r={type:type.value,name:name.value.trim(),phone:phone.value.trim(),service:service.value.trim(),when:when.value,notes:notes.value.trim(),createdAt:new Date().toISOString()};
+rows.push(r);localStorage.setItem(KEY,JSON.stringify(rows));render();
+const c=document.getElementById('confirm');c.style.display='block';
+c.textContent=`تم استلام حجزك يا ${r.name} ✓ — ${r.service} في ${r.when.replace('T',' ')}. سنرسل لك تأكيدًا على ${r.phone}. رقم الحجز: ${rows.length}`;
+e.target.reset();c.scrollIntoView({behavior:'smooth',block:'nearest'});});
+document.getElementById('csv').onclick=()=>{const csv='\ufefftype,name,phone,service,when,notes\n'+rows.map(r=>[r.type,r.name,r.phone,r.service,r.when,r.notes].map(x=>`"${String(x).replaceAll('"','""')}"`).join(',')).join('\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='bookings.csv';a.click();};
+render();
+</script></body></html>

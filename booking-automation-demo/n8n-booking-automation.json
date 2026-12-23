@@ -1,0 +1,22 @@
+{
+  "name": "Booking Automation Demo - Form to Google Sheets + Confirmation",
+  "nodes": [
+    {"parameters": {"httpMethod": "POST", "path": "booking-demo", "responseMode": "responseNode", "options": {}}, "id": "webhook1", "name": "Booking Webhook", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [240, 300]},
+    {"parameters": {"assignments": {"assignments": [
+      {"id": "a1", "name": "type", "value": "={{ $json.body.type }}", "type": "string"},
+      {"id": "a2", "name": "name", "value": "={{ $json.body.name }}", "type": "string"},
+      {"id": "a3", "name": "phone", "value": "={{ $json.body.phone }}", "type": "string"},
+      {"id": "a4", "name": "service", "value": "={{ $json.body.service }}", "type": "string"},
+      {"id": "a5", "name": "when", "value": "={{ $json.body.when }}", "type": "string"},
+      {"id": "a6", "name": "status", "value": "Confirmed", "type": "string"}
+    ]}, "options": {}}, "id": "set1", "name": "Prepare Booking Row", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [460, 300]},
+    {"parameters": {"operation": "append", "documentId": {"__rl": true, "value": "REPLACE_WITH_GOOGLE_SHEET_ID", "mode": "id"}, "sheetName": {"__rl": true, "value": "Bookings", "mode": "name"}, "columns": {"mappingMode": "autoMapInputData", "value": {}}, "options": {}}, "id": "sheets1", "name": "Append to Google Sheets", "type": "n8n-nodes-base.googleSheets", "typeVersion": 4.5, "position": [680, 300]},
+    {"parameters": {"respondWith": "json", "responseBody": "={{ JSON.stringify({ ok: true, message: 'Booking confirmed for ' + $('Prepare Booking Row').item.json.name, service: $('Prepare Booking Row').item.json.service, when: $('Prepare Booking Row').item.json.when }) }}", "options": {}}, "id": "respond1", "name": "Send Confirmation Response", "type": "n8n-nodes-base.respondToWebhook", "typeVersion": 1.4, "position": [900, 300]}
+  ],
+  "connections": {
+    "Booking Webhook": {"main": [[{"node": "Prepare Booking Row", "type": "main", "index": 0}]]},
+    "Prepare Booking Row": {"main": [[{"node": "Append to Google Sheets", "type": "main", "index": 0}]]},
+    "Append to Google Sheets": {"main": [[{"node": "Send Confirmation Response", "type": "main", "index": 0}]]}
+  },
+  "settings": {"executionOrder": "v1"}
+}
