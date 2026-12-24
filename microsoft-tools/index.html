@@ -3,7 +3,10 @@
 <title>أدوات Microsoft المجانية للطلاب</title>
 <meta name="description" content="خدمات Microsoft المجانية للتعلم والبرمجة والـCloud للطلاب.">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f5f7fb;color:#17233b;}
+*{box-sizing:border-box}
+:root{--bg:#f5f7fb;--card:#ffffff;--tx:#17233b;--mut:#5b6b8c;--bd:#e3e8f2;--bd2:#edf0f7;--lnk:#0b5cad}
+body.dark{--bg:#0b1020;--card:#151c33;--tx:#eef2ff;--mut:#aeb9d9;--bd:#26325a;--bd2:#26325a;--lnk:#8fb4ff}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--tx)}
 .wrap{max-width:680px;margin:0 auto;padding:0 14px 64px}
 header{background:var(--card);border:1px solid var(--bd);border-radius:0 0 16px 16px;margin:0 0 16px;padding:20px 18px 16px;text-align:center}
 .logo{display:grid;grid-template-columns:14px 14px;gap:3px;justify-content:center;margin-bottom:10px}
@@ -38,7 +41,7 @@ header{position:relative}
 <section class="card"><div class="row"><span class="ic" style="background:#ca5010">🎤</span><div class="tx"><h2>Microsoft Reactor</h2><p>فعاليات وورش أونلاين مجانية</p></div><a class="btn" href="https://developer.microsoft.com/reactor?wt.mc_id=studentamb_706874" target="_blank" rel="noopener">افتح</a></div><details><summary>إزاي تبدأ؟</summary><p>شوف الفعاليات الجاية وسجل بحساب Microsoft.</p><p><b>الاستفادة:</b> تتعلم من خبراء Microsoft مباشرة.</p></details></section>
 <section class="card"><div class="row"><span class="ic" style="background:#038387">💬</span><div class="tx"><h2>Tech Community</h2><p>مجتمع Microsoft الرسمي للنقاش والأسئلة</p></div><a class="btn" href="https://techcommunity.microsoft.com?wt.mc_id=studentamb_706874" target="_blank" rel="noopener">افتح</a></div><details><summary>إزاي تبدأ؟</summary><p>سجل دخول وتابع المجتمعات اللي تهمك واسأل لما تقف.</p><p><b>الاستفادة:</b> حلول من خبراء وموظفين Microsoft.</p></details></section>
 
-<footer>كل الروابط رسمية من Microsoft · v4</footer>
+<footer>كل الروابط رسمية من Microsoft · v5</footer>
 </div><script>
 (function(){var b=document.getElementById('themeBtn');var saved=null;try{saved=localStorage.getItem('mt-theme')}catch(e){}
 var dark=saved?saved==='dark':window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
