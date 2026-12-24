@@ -5,23 +5,25 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f5f7fb;color:#17233b;}
 .wrap{max-width:680px;margin:0 auto;padding:0 14px 64px}
-header{background:#fff;border:1px solid #e3e8f2;border-radius:0 0 16px 16px;margin:0 0 16px;padding:20px 18px 16px;text-align:center}
+header{background:var(--card);border:1px solid var(--bd);border-radius:0 0 16px 16px;margin:0 0 16px;padding:20px 18px 16px;text-align:center}
 .logo{display:grid;grid-template-columns:14px 14px;gap:3px;justify-content:center;margin-bottom:10px}
 .logo i{width:14px;height:14px;display:block}
 h1{font-size:23px;margin:0;line-height:1.4}
-.sub{color:#5b6b8c;font-size:13.5px;margin:6px 0 0}
-.card{background:#fff;border:1px solid #e3e8f2;border-radius:14px;padding:14px 16px;margin:10px 0;box-shadow:0 1px 3px rgba(20,40,90,.05)}
+.sub{color:var(--mut);font-size:13.5px;margin:6px 0 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin:10px 0;box-shadow:0 1px 3px rgba(20,40,90,.05)}
 .row{display:flex;align-items:center;gap:12px}
 .ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
-.tx{flex:1;min-width:0}h2{font-size:16.5px;margin:0}.tx p{margin:2px 0 0;color:#5b6b8c;font-size:13.5px}
+.tx{flex:1;min-width:0}h2{font-size:16.5px;margin:0}.tx p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
 .btn{background:#0b5cad;color:#fff;text-decoration:none;font-weight:700;font-size:14px;border-radius:10px;padding:8px 16px;flex:none}
-details{margin-top:10px;border-top:1px solid #edf0f7;padding-top:8px}
-summary{cursor:pointer;color:#0b5cad;font-weight:700;font-size:13.5px;list-style:none}
+details{margin-top:10px;border-top:1px solid var(--bd2);padding-top:8px}
+summary{cursor:pointer;color:var(--lnk);font-weight:700;font-size:13.5px;list-style:none}
 summary::-webkit-details-marker{display:none}summary::after{content:" ▾"}details[open] summary::after{content:" ▴"}
-details p{margin:6px 0 0;color:#3d4c6b;font-size:14px;line-height:1.7}
-footer{text-align:center;color:#7a87a3;font-size:12.5px;margin-top:22px;line-height:1.8}
+details p{margin:6px 0 0;color:var(--mut);font-size:14px;line-height:1.7}
+footer{text-align:center;color:var(--mut);font-size:12.5px;margin-top:22px;line-height:1.8}
+#themeBtn{position:absolute;top:14px;inset-inline-end:14px;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:999px;width:38px;height:38px;font-size:17px;cursor:pointer}
+header{position:relative}
 </style></head><body><div class="wrap">
-<header><div class="logo"><i style="background:#f25022"></i><i style="background:#7fba00"></i><i style="background:#00a4ef"></i><i style="background:#ffb900"></i></div>
+<header><button id="themeBtn" aria-label="الوضع الليلي">🌙</button><div class="logo"><i style="background:#f25022"></i><i style="background:#7fba00"></i><i style="background:#00a4ef"></i><i style="background:#ffb900"></i></div>
 <h1>أدوات Microsoft المجانية للطلاب</h1>
 <p class="sub">خدمات مجانية للتعلم والبرمجة والـCloud — افتح السهم تحت كل خدمة عشان تعرف تبدأ إزاي</p></header>
 <section class="card"><div class="row"><span class="ic" style="background:#0b5cad">☁️</span><div class="tx"><h2>Azure for Students</h2><p>100 دولار Cloud مجانًا للطلاب، من غير كارت</p></div><a class="btn" href="https://azure.microsoft.com/free/students?wt.mc_id=studentamb_706874" target="_blank" rel="noopener">افتح</a></div><details><summary>إزاي تبدأ؟</summary><p>افتح الرابط ← Start free ← سجل بحساب Microsoft وأكّد إيميل الجامعة.</p><p><b>الاستفادة:</b> تشغّل موقعك أو مشروعك 24 ساعة وتتعلم Cloud عمليًا.</p></details></section>
@@ -37,4 +39,12 @@ footer{text-align:center;color:#7a87a3;font-size:12.5px;margin-top:22px;line-hei
 <section class="card"><div class="row"><span class="ic" style="background:#038387">💬</span><div class="tx"><h2>Tech Community</h2><p>مجتمع Microsoft الرسمي للنقاش والأسئلة</p></div><a class="btn" href="https://techcommunity.microsoft.com?wt.mc_id=studentamb_706874" target="_blank" rel="noopener">افتح</a></div><details><summary>إزاي تبدأ؟</summary><p>سجل دخول وتابع المجتمعات اللي تهمك واسأل لما تقف.</p><p><b>الاستفادة:</b> حلول من خبراء وموظفين Microsoft.</p></details></section>
 
 <footer>كل الروابط رسمية من Microsoft</footer>
-</div></body></html>
+</div><script>
+(function(){var b=document.getElementById('themeBtn');var saved=null;try{saved=localStorage.getItem('mt-theme')}catch(e){}
+var dark=saved?saved==='dark':window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+function apply(){document.body.classList.toggle('dark',dark);b.textContent=dark?'☀️':'🌙'}
+apply();
+b.addEventListener('click',function(){dark=!dark;apply();try{localStorage.setItem('mt-theme',dark?'dark':'light')}catch(e){}});
+})();
+</script>
+</body></html>
