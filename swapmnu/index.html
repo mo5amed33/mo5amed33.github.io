@@ -3,452 +3,776 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SwapMNU — Mansoura National University</title>
+<meta name="theme-color" content="#0A2145">
+<title>SwapMNU — سوق ومبادلة طلاب جامعة المنصورة الأهلية</title>
 <style>
 :root{
-  --bg:#eef2f7; --surface:#ffffff; --surface2:#f4f7fb; --text:#16283f; --muted:#5d7189;
-  --border:#d7e1ec; --navy:#123a6d; --navy2:#0d2c54; --accent:#0e7c86; --accent-soft:#e2f2f3;
-  --gold:#b8862b; --gold-soft:#faf0dc; --green:#1e7d4f; --green-soft:#e3f3ea;
-  --red:#b3372f; --red-soft:#fae9e7; --term1:#1756a9; --term1-soft:#e2ecfa;
-  --term2:#7a3e9d; --term2-soft:#f0e6f7; --shadow:0 2px 10px rgba(18,58,109,.08);
-  --header:#123a6d; --header-text:#ffffff;
+  --mnu-navy:#0A2145; --mnu-golden:#CC9831; --mnu-white:#FFFFFF; --mnu-off-white:#F7F7F7;
+  --bg:#F7F7F7; --surface:#FFFFFF; --surface2:#EEF2F7; --text:#0A2145; --muted:#5B6B82;
+  --border:#E2E8F0; --gold:#CC9831; --gold-soft:#F6ECD8;
+  --ok:#177245; --warn:#B26A00; --danger:#B3261E; --chip:#EEF2F7;
+  --shadow:0 1px 3px rgba(10,33,69,.08),0 4px 14px rgba(10,33,69,.05);
+  --radius:14px;
 }
 html[data-theme="dark"]{
-  --bg:#0c1624; --surface:#14243a; --surface2:#1a2d47; --text:#e8f0f9; --muted:#9db2c9;
-  --border:#2a405f; --navy:#7db1e8; --navy2:#a9cbf2; --accent:#3ec6d4; --accent-soft:#123c44;
-  --gold:#e3b45e; --gold-soft:#3a2f16; --green:#5cc98d; --green-soft:#14301f;
-  --red:#f08a82; --red-soft:#3d1c19; --term1:#8ab8f0; --term1-soft:#18345c;
-  --term2:#cfa6ec; --term2-soft:#33204a; --shadow:0 2px 10px rgba(0,0,0,.4);
-  --header:#0d2c54; --header-text:#ffffff;
+  --bg:#06152D; --surface:#0A1B36; --surface2:#0E2447; --text:#FFFFFF; --muted:#A9BAD2;
+  --border:rgba(255,255,255,.12); --gold:#CC9831; --gold-soft:#2A2110;
+  --chip:#0E2447; --shadow:0 1px 3px rgba(0,0,0,.35);
 }
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{max-width:100%}
-body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;padding-bottom:76px}
-button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
-input,select,textarea{font-family:inherit;font-size:15px;width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text)}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
-label{font-size:13px;color:var(--muted);display:block;margin:12px 0 5px;font-weight:600}
-header{background:var(--header);color:var(--header-text);padding:12px 16px;position:sticky;top:0;z-index:50;box-shadow:var(--shadow)}
-.hwrap{max-width:960px;margin:auto;display:flex;align-items:center;gap:10px}
-.logo{width:42px;height:42px;border-radius:10px;background:#fff;color:#123a6d;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex:none;border-bottom:3px solid var(--gold)}
-.htitle{flex:1;min-width:0}
-.htitle b{font-size:19px;letter-spacing:.3px}
-.htitle small{display:block;font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.demo-badge{background:var(--gold);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px}
-.hbtn{background:rgba(255,255,255,.15);color:#fff;border-radius:9px;padding:7px 11px;font-size:13px;font-weight:700;flex:none}
-main{max-width:960px;margin:auto;padding:16px 14px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--navy);color:#fff;padding:11px 18px;border-radius:10px;font-weight:700;font-size:14px}
-html[data-theme="dark"] .btn{color:#0c1624}
-.btn.accent{background:var(--accent);color:#fff}
-.btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
-.btn.danger{background:var(--red-soft);color:var(--red)}
-.btn.block{width:100%}
-.btn:disabled{opacity:.5}
-.hero{background:linear-gradient(135deg,var(--navy2),#1756a9);color:#fff;border-radius:16px;padding:20px;margin-bottom:14px}
-html[data-theme="dark"] .hero{background:linear-gradient(135deg,#0d2c54,#1756a9)}
-.hero h1{font-size:21px;margin-bottom:4px}
-.hero p{font-size:13px;opacity:.9}
-.counter{margin-top:12px;display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.16);padding:6px 14px;border-radius:20px;font-weight:700;font-size:14px}
-.searchbar{position:relative;margin-bottom:10px}
-.searchbar input{padding-inline-start:40px;border-radius:12px}
-.searchbar span{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-50%);opacity:.55}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.mnu-ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.hwrap{max-width:1080px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.crest{width:38px;height:38px;border-radius:10px;background:var(--mnu-navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:12px;letter-spacing:.5px;flex:none;border-bottom:3px solid var(--gold)}
+.brand{flex:1;min-width:0}
+.brand b{display:block;font-size:17px;line-height:1.2}
+.brand span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.demo-badge{background:var(--gold-soft);color:var(--warn);border:1px solid var(--gold);font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;flex:none}
+.icon-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;min-width:38px;height:38px;padding:0 10px;font-weight:700}
+main{max-width:1080px;margin:0 auto;padding:14px 14px 96px}
+.hero{background:linear-gradient(135deg,var(--mnu-navy),#12325F);color:#fff;border-radius:18px;padding:18px;border-bottom:4px solid var(--gold)}
+.hero h1{margin:0 0 4px;font-size:21px}
+.hero p{margin:0;color:#C9D6EA;font-size:13.5px}
+.hero .stats{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 12px;font-size:13px}
+.stat b{color:var(--gold);font-size:16px}
+.faculty-tag{display:inline-block;background:var(--gold);color:#0A2145;font-weight:800;border-radius:999px;padding:2px 12px;font-size:12.5px;margin-bottom:8px}
+.searchrow{display:flex;gap:8px;margin:14px 0 10px}
+.searchrow input{flex:1}
 .chips{display:flex;gap:7px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;padding:7px 14px;border-radius:20px;background:var(--surface);border:1px solid var(--border);font-size:13px;font-weight:600;color:var(--muted)}
-.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-html[data-theme="dark"] .chip.on{color:#0c1624}
-.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
-.filters select{padding:9px 10px;font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
-@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.filters{grid-template-columns:repeat(4,1fr)}}
-.item{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;text-align:start;width:100%}
-.thumb{height:104px;display:flex;align-items:center;justify-content:center;font-size:46px;position:relative;background:var(--accent-soft)}
+.chip{flex:none;background:var(--chip);border:1px solid var(--border);color:var(--text);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
+.chip.on{background:var(--mnu-navy);color:#fff;border-color:var(--mnu-navy)}
+html[data-theme="dark"] .chip.on{background:var(--gold);color:#0A2145;border-color:var(--gold)}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+@media(min-width:700px){.filters{grid-template-columns:repeat(4,1fr)}}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;display:flex;flex-direction:column;gap:7px}
+.card .top{display:flex;align-items:flex-start;gap:8px}
+.thumb{width:52px;height:52px;border-radius:12px;background:var(--surface2);display:grid;place-items:center;font-size:26px;flex:none;overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:cover}
-.fav{position:absolute;top:8px;inset-inline-end:8px;width:32px;height:32px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:var(--shadow);color:var(--muted)}
-.fav.on{color:#d6336c}
-.ibody{padding:10px 12px 12px}
-.ibody h3{font-size:14px;line-height:1.4;min-height:39px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.price{font-weight:800;color:var(--navy);font-size:16px;margin-top:4px}
-.price.free{color:var(--green)}
-.ref{font-size:11px;color:var(--muted)}
-.badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
-.badge{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:12px;background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
-.badge.term1{background:var(--term1-soft);color:var(--term1);border-color:transparent}
-.badge.term2{background:var(--term2-soft);color:var(--term2);border-color:transparent}
-.badge.swap{background:var(--gold-soft);color:var(--gold);border-color:transparent}
-.badge.freeb{background:var(--green-soft);color:var(--green);border-color:transparent}
-.badge.reserved{background:var(--red-soft);color:var(--red);border-color:transparent}
-.badge.done{background:var(--surface2);color:var(--muted)}
-.empty{text-align:center;color:var(--muted);padding:44px 16px}
-.empty .big{font-size:44px;display:block;margin-bottom:8px}
-nav.bottom{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);z-index:50;padding-bottom:env(safe-area-inset-bottom)}
-.nwrap{max-width:960px;margin:auto;display:flex}
-.nbtn{flex:1;padding:8px 2px 7px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;font-weight:600}
-.nbtn .ic{font-size:20px;line-height:1}
-.nbtn.on{color:var(--navy)}
-.nbtn.add .ic{background:var(--accent);color:#fff;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;margin-top:-16px;box-shadow:var(--shadow)}
-.nbadge{position:absolute;top:4px;inset-inline-end:calc(50% - 22px);background:var(--red);color:#fff;font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 4px}
-.view{display:none}.view.on{display:block}
-.authbox{max-width:430px;margin:26px auto;padding:26px 22px}
-.authbox h2{font-size:20px;color:var(--navy)}
-.authbox .sub{font-size:13px;color:var(--muted);margin-bottom:8px}
-.err{background:var(--red-soft);color:var(--red);border-radius:9px;padding:9px 12px;font-size:13px;margin-top:12px;display:none}
-.ok{background:var(--green-soft);color:var(--green);border-radius:9px;padding:9px 12px;font-size:13px;margin-top:12px;display:none}
-.hint{font-size:12px;color:var(--muted);margin-top:10px;background:var(--surface2);border-radius:9px;padding:9px 12px}
-.switchline{text-align:center;margin-top:16px;font-size:13px;color:var(--muted)}
-.switchline button{color:var(--accent);font-weight:700}
-.templates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
-.tpl{padding:16px 10px;text-align:center;border-radius:14px;background:var(--surface);border:1px solid var(--border);font-weight:700;font-size:13px}
-.tpl .ic{font-size:30px;display:block;margin-bottom:6px}
-.seg{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:3px;gap:3px}
-.seg button{flex:1;padding:8px;border-radius:8px;font-weight:700;font-size:13px;color:var(--muted)}
-.seg button.on{background:var(--surface);color:var(--navy);box-shadow:var(--shadow)}
-.detail-img{height:210px;border-radius:16px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:84px;overflow:hidden;margin-bottom:14px}
-.detail-img img{width:100%;height:100%;object-fit:cover}
-.seller{display:flex;gap:12px;align-items:center;padding:14px;margin:14px 0}
-.avatar{width:50px;height:50px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;flex:none}
-html[data-theme="dark"] .avatar{color:#0c1624}
-.stars{color:var(--gold);font-size:14px;letter-spacing:1px}
-.contactrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
-.wa{background:#1faa55!important;color:#fff!important}.tg{background:#229ed9!important;color:#fff!important}
-.note{font-size:12px;color:var(--muted);background:var(--surface2);border-radius:9px;padding:10px 12px;margin-top:12px}
-.row{display:flex;gap:8px;align-items:center}
-.row .grow{flex:1;min-width:0}
-.mylist{display:flex;gap:12px;padding:12px;align-items:center;margin-bottom:10px}
-.mylist .thumb{width:64px;height:64px;border-radius:10px;font-size:30px;flex:none}
-.iconbtn{padding:7px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);font-size:12px;font-weight:700}
-h2.sec{font-size:17px;color:var(--navy);margin:20px 0 10px}
-.modal{position:fixed;inset:0;background:rgba(10,25,45,.55);z-index:100;display:none;align-items:flex-end;justify-content:center}
-.modal.on{display:flex}
-.sheet{background:var(--surface);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:22px;max-height:88vh;overflow-y:auto}
-@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:18px}}
-.rate-stars{display:flex;gap:6px;justify-content:center;margin:16px 0}
-.rate-stars button{font-size:36px;color:var(--border)}
+.card h3{margin:0;font-size:15.5px;line-height:1.35;flex:1}
+.heart{background:none;border:none;font-size:20px;line-height:1;padding:2px;color:var(--muted)}
+.heart.on{color:#D6336C}
+.badges{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.badge.fac{background:var(--gold-soft);color:var(--warn);border-color:var(--gold)}
+.badge.sale{background:#E5F3EC;color:var(--ok);border-color:#BFE3D2}
+.badge.swap{background:#E8EEF9;color:#2456A6;border-color:#C7D6F2}
+.badge.free{background:#F3E8FD;color:#7B2CBF;border-color:#E0C8FA}
+.badge.reserved{background:#FFF1DE;color:var(--warn);border-color:#F2D5A8}
+html[data-theme="dark"] .badge.sale,html[data-theme="dark"] .badge.swap,html[data-theme="dark"] .badge.free,html[data-theme="dark"] .badge.reserved{background:var(--surface2)}
+.price{font-size:18px;font-weight:800}
+.price small{font-size:12px;color:var(--muted);font-weight:600}
+.ref{font-size:12px;color:var(--muted)}
+.seller{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.stars{color:var(--gold);letter-spacing:1px}
+.btn{background:var(--mnu-navy);color:#fff;border:1px solid var(--mnu-navy);border-radius:11px;padding:10px 16px;font-weight:700;width:100%}
+html[data-theme="dark"] .btn{background:var(--gold);color:#0A2145;border-color:var(--gold)}
+.btn.ghost{background:var(--surface);color:var(--text);border-color:var(--border)}
+.btn.gold{background:var(--gold);color:#0A2145;border-color:var(--gold)}
+.btn.wa{background:#1FA855;border-color:#1FA855;color:#fff}
+.btn.tg{background:#229ED9;border-color:#229ED9;color:#fff}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.small{width:auto;padding:7px 13px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.empty{text-align:center;color:var(--muted);padding:44px 16px;background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius)}
+.banner{background:var(--gold-soft);border:1px solid var(--gold);border-radius:12px;padding:11px 14px;margin-bottom:12px;font-size:13.5px}
+nav.bottom{position:fixed;bottom:0;left:0;right:0;z-index:50;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+.nwrap{max-width:640px;margin:0 auto;display:flex}
+.nwrap button{flex:1;background:none;border:none;color:var(--muted);padding:8px 2px 7px;font-size:11.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:1px;position:relative}
+.nwrap button .ic{font-size:20px;line-height:1.1}
+.nwrap button.on{color:var(--text)}
+.nwrap button.on .ic{color:var(--gold)}
+.nbadge{position:absolute;top:4px;inset-inline-end:calc(50% - 22px);background:var(--danger);color:#fff;font-size:10px;border-radius:999px;padding:0 6px;line-height:16px}
+.sheet-wrap{position:fixed;inset:0;z-index:80;background:rgba(4,14,30,.55);display:none;align-items:flex-end;justify-content:center}
+.sheet-wrap.open{display:flex}
+.sheet{background:var(--surface);width:100%;max-width:640px;max-height:92dvh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet-wrap{align-items:center}.sheet{border-radius:20px}}
+.sheet h2{margin:0 0 6px;font-size:19px}
+.close-x{float:inline-end;background:var(--surface2);border:1px solid var(--border);border-radius:9px;width:34px;height:34px;font-size:16px;color:var(--text)}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+.err{background:#FDECEA;color:var(--danger);border:1px solid #F5C6C2;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:12px;display:none}
+html[data-theme="dark"] .err{background:#3A1714}
+.okmsg{background:#E5F3EC;color:var(--ok);border:1px solid #BFE3D2;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-top:12px;display:none}
+html[data-theme="dark"] .okmsg{background:#0F2B1E}
+.steps{display:flex;gap:6px;margin:14px 0}
+.steps i{flex:1;height:5px;border-radius:99px;background:var(--border)}
+.steps i.on{background:var(--gold)}
+.confirm-box{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+.confirm-box b{font-size:18px;display:block}
+.auth-card{max-width:440px;margin:26px auto;background:var(--surface);border:1px solid var(--border);border-radius:18px;box-shadow:var(--shadow);padding:22px 18px}
+.auth-card h1{margin:0 0 4px;font-size:22px;text-align:center}
+.auth-card .sub{text-align:center;color:var(--muted);font-size:13.5px;margin:0 0 8px}
+.tabs{display:flex;background:var(--surface2);border-radius:12px;padding:4px;margin:16px 0 4px}
+.tabs button{flex:1;border:none;background:none;border-radius:9px;padding:9px;font-weight:800;color:var(--muted)}
+.tabs button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.chat{display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.msg{max-width:86%;padding:10px 13px;border-radius:16px;font-size:14px;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:var(--surface);border:1px solid var(--border);align-self:flex-start;border-start-start-radius:4px}
+.msg.me{background:var(--mnu-navy);color:#fff;align-self:flex-end;border-end-end-radius:4px}
+html[data-theme="dark"] .msg.me{background:var(--gold);color:#0A2145}
+.msg .mini{margin-top:8px;border-top:1px solid var(--border);padding-top:8px}
+.chatbar{display:flex;gap:8px;position:sticky;bottom:76px;background:var(--bg);padding:8px 0}
+.chatbar input{flex:1}
+.chatbar button{flex:none;width:auto}
+.quick{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+footer{border-top:1px solid var(--border);background:var(--surface);margin-top:26px}
+.fwrap{max-width:1080px;margin:0 auto;padding:22px 14px 110px;text-align:center;color:var(--muted);font-size:13px}
+.fwrap b{color:var(--text)}
+.rate-stars{font-size:30px;display:flex;gap:6px;justify-content:center;margin:12px 0}
+.rate-stars button{background:none;border:none;color:var(--border);padding:0}
 .rate-stars button.on{color:var(--gold)}
-.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy2);color:#fff;padding:11px 20px;border-radius:12px;font-size:13px;font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
-html[data-theme="dark"] .toast{background:#e8f0f9;color:#0c1624}
-.toast.on{opacity:1;transform:translateX(-50%)}
-.alertbar{background:var(--gold-soft);border:1px solid var(--gold);color:var(--text);border-radius:12px;padding:11px 14px;margin-bottom:12px;font-size:13px;display:none}
-footer{text-align:center;color:var(--muted);font-size:11.5px;padding:22px 14px 6px}
+.list-row{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 13px;margin-bottom:9px}
+.list-row .grow{flex:1;min-width:0}
+h2.sec{font-size:18px;margin:20px 0 10px}
+.muted{color:var(--muted);font-size:13px}
+.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:var(--mnu-navy);color:#fff;border-radius:999px;padding:10px 18px;font-size:13.5px;font-weight:700;z-index:120;display:none;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+html[data-theme="dark"] .toast{background:var(--gold);color:#0A2145}
 </style>
 </head>
 <body>
 <header><div class="hwrap">
-  <div class="logo">MNU</div>
-  <div class="htitle"><b>SwapMNU</b><small id="hSub"></small></div>
+  <div class="crest">MNU</div>
+  <div class="brand"><b>SwapMNU</b><span id="brandSub"></span></div>
   <span class="demo-badge" id="demoBadge"></span>
-  <button class="hbtn" id="langBtn">EN</button>
-  <button class="hbtn" id="themeBtn">🌙</button>
+  <button class="icon-btn" id="themeBtn" aria-label="Theme">🌙</button>
+  <button class="icon-btn" id="langBtn">EN</button>
 </div></header>
 <main id="app"></main>
-<footer id="foot"></footer>
+<footer><div class="fwrap" id="footerBox"></div></footer>
 <nav class="bottom" id="bottomNav" style="display:none"><div class="nwrap" id="navWrap"></div></nav>
-<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="sheet-wrap" id="sheetWrap"><div class="sheet" id="sheetBox"></div></div>
 <div class="toast" id="toast"></div>
 <script>
 "use strict";
-const $=s=>document.querySelector(s);
-const T={
-ar:{sub:"كلية الهندسة — جامعة المنصورة الأهلية",demo:"تجريبي",foot:"SwapMNU — نسخة تجريبية ببيانات وهمية • الدفع والتسليم يتمّان داخل الجامعة",heroT:"تبادل أدواتك مع زملائك",heroP:"أدوات رسم • كتب ومذكرات • بالطو معمل • آلات حاسبة — بين طلاب الترم الأول والثاني",doneOps:"عملية تمت بنجاح",search:"ابحث عن أداة، كتاب، بالطو…",all:"الكل",sale:"للبيع",swap:"للبدل",free:"مجانًا",new:"جديد",likeNew:"كالجديد",used:"مستعمل",term1:"ترم أول",term2:"ترم ثاني",newest:"الأحدث",priceAsc:"السعر: من الأقل",priceDesc:"السعر: من الأعلى",egp:"ج",refPrice:"السعر الاسترشادي للمستعمل",approx:"~",reserved:"محجوز",sold:"تم البيع",swapped:"تم البدل",given:"تم التسليم",home:"الرئيسية",favs:"المفضلة",add:"أضف",wanted:"بدوّر على",profile:"حسابي",noItems:"لا توجد نتائج مطابقة",noItemsSub:"جرّب تغيير البحث أو الفلاتر",login:"تسجيل الدخول",signup:"إنشاء حساب",uid:"الكود الجامعي",uidPh:"مثال: 20260001",pass:"كلمة المرور",dept:"القسم",term:"الترم الحالي",wa:"رقم واتساب",tg:"معرّف تيليجرام (اختياري)",loginBtn:"دخول",signupBtn:"إنشاء الحساب",noAcc:"ليس لديك حساب؟",hasAcc:"لديك حساب بالفعل؟",welcome:"أهلًا بك في SwapMNU",loginSub:"سجّل دخولك بالكود الجامعي",signupSub:"الكود الجامعي يتحقق من قائمة طلاب الكلية",demoHint:"حساب تجريبي جاهز — الكود: 20260001 • كلمة المرور: demo1234",errRoster:"هذا الكود غير موجود في قائمة طلاب الكلية",errExists:"هذا الكود مسجّل بالفعل، سجّل دخولك",errLogin:"الكود أو كلمة المرور غير صحيحة",errFill:"من فضلك املأ كل الحقول المطلوبة",errPass:"كلمة المرور 6 أحرف على الأقل",nameFound:"الاسم المسجل",create:"إضافة إعلان",tplTitle:"ابدأ بقالب جاهز",custom:"أو أنشئ إعلانًا مخصصًا",title:"عنوان الإعلان",titlePh:"مثال: طقم أدوات رسم كامل",cat:"التصنيف",type:"نوع الإعلان",price:"السعر (جنيه)",swapFor:"مطلوب في المقابل",swapForPh:"مثال: كتاب ميكانيكا ترم ثاني",cond:"الحالة",termTag:"يخص",desc:"الوصف",descPh:"اكتب حالة الأداة وأي تفاصيل مهمة…",photo:"صورة (اختياري)",publish:"نشر الإعلان",save:"حفظ التعديلات",edit:"تعديل",del:"حذف",markSold:"تم البيع",markSwapped:"تم البدل",markGiven:"تم التسليم",myListings:"إعلاناتي",noMine:"لم تنشر أي إعلان بعد",logout:"تسجيل الخروج",contact:"بيانات التواصل",updateContact:"تحديث التواصل",seller:"البائع",ratings:"تقييم",noRatings:"لا تقييمات بعد",waBtn:"واتساب",tgBtn:"تيليجرام",share:"مشاركة",copyLink:"نسخ الرابط",report:"إبلاغ",reserve:"احجز لمدة 24 ساعة",reservedByMe:"حجزته أنت",cancelReserve:"إلغاء الحجز",releaseReserve:"إلغاء حجز المشتري",reservedUntil:"محجوز حتى",hoursLeft:"متبقٍ",hour:"ساعة",completeRate:"أتممت العملية؟ قيّم البائع",rateTitle:"قيّم تجربتك مع البائع",rateSend:"إرسال التقييم",thanks:"شكرًا! تم تسجيل تقييمك",offlineNote:"الدفع والتسليم يتمّان وجهًا لوجه داخل الجامعة. تأكد من حالة الأداة قبل الدفع.",msgWa:"مرحبًا، رأيت إعلانك على SwapMNU بخصوص",msgWa2:"هل ما زال متاحًا؟",wantedTitle:"بدوّر على…",wantedSub:"احفظ ما تبحث عنه وسننبّهك داخل التطبيق عند توفره",keyword:"كلمة البحث",keywordPh:"مثال: مسطرة T أو كتاب فيزياء",addWanted:"أضف تنبيهًا",myWanted:"تنبيهاتي",matches:"إعلانات مطابقة الآن",noWanted:"لا تنبيهات بعد",alertMatch:"وجدنا إعلانًا يطابق بحثك",viewIt:"عرض",admin:"لوحة الإدارة (تجريبي)",reports:"البلاغات",noReports:"لا بلاغات",dismiss:"تجاهل",delListing:"حذف الإعلان",reportReason:"سبب الإبلاغ",reportPh:"مثال: سعر مبالغ فيه / إعلان مكرر",sendReport:"إرسال البلاغ",reportSent:"تم إرسال البلاغ، شكرًا لك",linkCopied:"تم نسخ الرابط",published:"تم نشر إعلانك",updated:"تم الحفظ",deleted:"تم الحذف",confirmDel:"حذف هذا الإعلان نهائيًا؟",favEmpty:"لا عناصر في المفضلة بعد",favEmptySub:"اضغط القلب على أي إعلان لحفظه هنا",back:"رجوع",allCats:"كل التصنيفات",allCond:"كل الحالات",allTerms:"كل الترمات",freeSec:"قسم مجانًا 🎁",cats:{drawing:"أدوات رسم",books:"كتب ومذكرات",lab:"بالطو معمل",calc:"آلات حاسبة وأدوات",other:"أخرى"},depts:["هندسة عامة (إعدادي)","هندسة مدنية","هندسة معمارية","هندسة كهربائية","هندسة ميكانيكية","هندسة حاسبات"],tpls:{kit:"طقم رسم كامل",books:"كتب ترم أول",coat:"بالطو معمل",calc:"آلة حاسبة"}},
-en:{sub:"Faculty of Engineering — Mansoura National University",demo:"Demo",foot:"SwapMNU — demo with fake data • Payment & handover happen on campus",heroT:"Swap tools with your classmates",heroP:"Drawing tools • Books & notes • Lab coats • Calculators — between Term 1 and Term 2 students",doneOps:"completed transactions",search:"Search for a tool, book, lab coat…",all:"All",sale:"For Sale",swap:"For Swap",free:"Free",new:"New",likeNew:"Like New",used:"Used",term1:"Term 1",term2:"Term 2",newest:"Newest",priceAsc:"Price: Low to High",priceDesc:"Price: High to Low",egp:"EGP",refPrice:"Typical used price",approx:"~",reserved:"Reserved",sold:"Sold",swapped:"Swapped",given:"Given Away",home:"Home",favs:"Favorites",add:"Add",wanted:"Wanted",profile:"Profile",noItems:"No matching listings",noItemsSub:"Try changing your search or filters",login:"Log In",signup:"Create Account",uid:"University ID",uidPh:"e.g. 20260001",pass:"Password",dept:"Department",term:"Current Term",wa:"WhatsApp Number",tg:"Telegram Username (optional)",loginBtn:"Log In",signupBtn:"Create Account",noAcc:"Don't have an account?",hasAcc:"Already have an account?",welcome:"Welcome to SwapMNU",loginSub:"Log in with your University ID",signupSub:"Your ID is checked against the faculty roster",demoHint:"Ready demo account — ID: 20260001 • Password: demo1234",errRoster:"This ID is not on the faculty roster",errExists:"This ID is already registered, please log in",errLogin:"Incorrect ID or password",errFill:"Please fill in all required fields",errPass:"Password must be at least 6 characters",nameFound:"Registered name",create:"Add Listing",tplTitle:"Start with a template",custom:"or create a custom listing",title:"Listing Title",titlePh:"e.g. Full drawing kit",cat:"Category",type:"Listing Type",price:"Price (EGP)",swapFor:"Wanted in Exchange",swapForPh:"e.g. Term 2 mechanics book",cond:"Condition",termTag:"For",desc:"Description",descPh:"Describe the item's condition and key details…",photo:"Photo (optional)",publish:"Publish Listing",save:"Save Changes",edit:"Edit",del:"Delete",markSold:"Mark Sold",markSwapped:"Mark Swapped",markGiven:"Mark Given",myListings:"My Listings",noMine:"You haven't posted anything yet",logout:"Log Out",contact:"Contact Info",updateContact:"Update Contact",seller:"Seller",ratings:"rating",noRatings:"No ratings yet",waBtn:"WhatsApp",tgBtn:"Telegram",share:"Share",copyLink:"Copy Link",report:"Report",reserve:"Reserve for 24h",reservedByMe:"Reserved by you",cancelReserve:"Cancel Reservation",releaseReserve:"Release Buyer's Reservation",reservedUntil:"Reserved until",hoursLeft:"left",hour:"h",completeRate:"Completed the deal? Rate the seller",rateTitle:"Rate your experience with the seller",rateSend:"Send Rating",thanks:"Thanks! Your rating was saved",offlineNote:"Payment and handover happen face-to-face on campus. Check the item before paying.",msgWa:"Hi, I saw your SwapMNU listing for",msgWa2:"Is it still available?",wantedTitle:"I'm looking for…",wantedSub:"Save what you need and we'll alert you in-app when it appears",keyword:"Keyword",keywordPh:"e.g. T-square or physics book",addWanted:"Add Alert",myWanted:"My Alerts",matches:"matching listings now",noWanted:"No alerts yet",alertMatch:"We found a listing matching your search",viewIt:"View",admin:"Admin Panel (Demo)",reports:"Reports",noReports:"No reports",dismiss:"Dismiss",delListing:"Delete Listing",reportReason:"Report Reason",reportPh:"e.g. Overpriced / duplicate listing",sendReport:"Send Report",reportSent:"Report sent, thank you",linkCopied:"Link copied",published:"Your listing is live",updated:"Saved",deleted:"Deleted",confirmDel:"Delete this listing permanently?",favEmpty:"No favorites yet",favEmptySub:"Tap the heart on any listing to save it here",back:"Back",allCats:"All Categories",allCond:"All Conditions",allTerms:"All Terms",freeSec:"Free Section 🎁",cats:{drawing:"Drawing Tools",books:"Books & Notes",lab:"Lab Coats",calc:"Calculators & Tools",other:"Other"},depts:["General Engineering (Prep)","Civil Engineering","Architecture","Electrical Engineering","Mechanical Engineering","Computer Engineering"],tpls:{kit:"Full Drawing Kit",books:"Term 1 Books Bundle",coat:"Lab Coat",calc:"Calculator"}}
+/* SwapMNU demo — fake data only. Real rosters/codes live server-side in production, never on this page. */
+const FACULTIES=[
+ {id:"med",ar:"الطب",en:"Medicine",icon:"🩺"},
+ {id:"den",ar:"طب الأسنان",en:"Dentistry",icon:"🦷"},
+ {id:"pha",ar:"الصيدلة",en:"Pharmacy",icon:"💊"},
+ {id:"eng",ar:"الهندسة",en:"Engineering",icon:"📐"},
+ {id:"nur",ar:"التمريض",en:"Nursing",icon:"🏥"},
+ {id:"hst",ar:"تكنولوجيا العلوم الصحية",en:"Health Sciences Technology",icon:"🔬"},
+ {id:"eco",ar:"الاقتصاد والعلوم الإدارية",en:"Economics & Administrative Sciences",icon:"📊"},
+ {id:"art",ar:"الآداب والعلوم الإنسانية",en:"Arts & Humanities",icon:"📚"},
+ {id:"phy",ar:"العلاج الطبيعي",en:"Physical Therapy",icon:"🦴"}
+];
+const DEPTS=[
+ {id:"AIE",ar:"هندسة الذكاء الاصطناعي",en:"Artificial Intelligence Engineering"},
+ {id:"BME",ar:"الهندسة الطبية والحيوية",en:"Biomedical Engineering"},
+ {id:"MTE",ar:"هندسة الميكاترونيكس",en:"Mechatronics Engineering"},
+ {id:"CCE",ar:"هندسة الاتصالات والحاسبات",en:"Communications & Computer Engineering"},
+ {id:"BCE",ar:"هندسة البناء والتشييد",en:"Building & Construction Engineering"},
+ {id:"SAE",ar:"هندسة العمارة المستدامة",en:"Sustainable Architecture Engineering"}
+];
+const CATS=[
+ {id:"books",ar:"كتب وملازم",en:"Books & Notes",icon:"📖"},
+ {id:"tools",ar:"أدوات ومعدات",en:"Tools & Equipment",icon:"🧰"},
+ {id:"coat",ar:"بالطو وزي",en:"Lab Coats & Uniforms",icon:"🥼"},
+ {id:"elec",ar:"إلكترونيات وحاسبات",en:"Electronics & Calculators",icon:"🧮"},
+ {id:"other",ar:"أخرى",en:"Other",icon:"📦"}
+];
+/* Fake demo roster: code -> name + faculty (+dept for engineering). One pre-registered demo account per faculty. */
+const ROSTER={
+ "MED1001":{name:"أحمد سامي",fac:"med"},"MED1002":{name:"سارة محمود",fac:"med"},"MED1003":{name:"عمر خالد",fac:"med"},
+ "DEN1001":{name:"نور الهدى علي",fac:"den"},"DEN1002":{name:"يوسف إبراهيم",fac:"den"},"DEN1003":{name:"مريم حسن",fac:"den"},
+ "PHA1001":{name:"فاطمة الزهراء محمد",fac:"pha"},"PHA1002":{name:"كريم وليد",fac:"pha"},"PHA1003":{name:"هبة الله أحمد",fac:"pha"},
+ "ENG1001":{name:"محمد عوض الله",fac:"eng",dept:"CCE"},"ENG1002":{name:"عبد الرحمن سامح",fac:"eng",dept:"AIE"},"ENG1003":{name:"زياد طارق",fac:"eng",dept:"BCE"},"ENG1004":{name:"حبيبة مصطفى",fac:"eng",dept:"SAE"},
+ "NUR1001":{name:"إسراء عبد الله",fac:"nur"},"NUR1002":{name:"محمود رضا",fac:"nur"},"NUR1003":{name:"آية سمير",fac:"nur"},
+ "HST1001":{name:"دينا عادل",fac:"hst"},"HST1002":{name:"حسام الدين علي",fac:"hst"},"HST1003":{name:"رنا وليد",fac:"hst"},
+ "ECO1001":{name:"خالد منصور",fac:"eco"},"ECO1002":{name:"سلمى أيمن",fac:"eco"},"ECO1003":{name:"طارق حسين",fac:"eco"},
+ "ART1001":{name:"ليلى إبراهيم",fac:"art"},"ART1002":{name:"ياسين محمد",fac:"art"},"ART1003":{name:"جنى أحمد",fac:"art"},
+ "PHY1001":{name:"علي حسن",fac:"phy"},"PHY1002":{name:"منى الشاذلي",fac:"phy"},"PHY1003":{name:"إسلام فؤاد",fac:"phy"}
 };
-const CATS={drawing:"📐",books:"📚",lab:"🥼",calc:"🧮",other:"🎒"};
-const ROSTER={"20260001":"أحمد سامي الشريف","20260002":"مريم خالد حسن","20260003":"يوسف محمد علي","20260004":"نورهان أحمد إبراهيم","20260005":"عمر وليد فاروق","20260006":"سارة محمود عبد الله","20260007":"كريم هشام ناصر","20260008":"فاطمة الزهراء رضا","20260009":"حسن علاء الدين","20260010":"ريم طارق سمير"};
-function seedListings(){const now=Date.now(),h=3600e3;const L=(id,sellerId,seller,title,cat,type,price,swapFor,cond,term,desc,ref,ago)=>({id,sellerId,seller,title,cat,type,price,swapFor,cond,term,desc,ref,createdAt:now-ago*h,status:"active",reservedBy:null,reservedUntil:null,photo:null,wa:"2010"+(10000000+id*137),tg:"swapmnu_demo"+id});
-return[
-L(1,"20260002","مريم خالد حسن","طقم أدوات رسم هندسي كامل (مسطرة T + مثلثات + برجل)","drawing","sale",650,"","likeNew","term1","استخدمته ترم واحد فقط، كل القطع سليمة ومعاه شنطة الأدوات.",600,3),
-L(2,"20260003","يوسف محمد علي","مسطرة T مقاس 80 سم + لوحة رسم","drawing","swap",0,"كتاب ميكانيكا ترم ثاني","used","term1","المسطرة واللوحة بحالة جيدة، أبدلهم بكتاب ميكانيكا الترم الثاني.",350,7),
-L(3,"20260004","نورهان أحمد إبراهيم","بالطو معمل مقاس M أبيض","lab","sale",220,"","likeNew","term1","اتلبس مرتين بس في معمل الكيمياء، مغسول وجاهز.",200,10),
-L(4,"20260005","عمر وليد فاروق","آلة حاسبة Casio fx-991ES Plus","calc","sale",780,"","used","term2","شغالة تمام، البطارية جديدة، معاها الغطاء الأصلي.",750,14),
-L(5,"20260006","سارة محمود عبد الله","كتب ترم أول كاملة (رياضيات + فيزياء + ميكانيكا)","books","sale",450,"","used","term1","الكتب الثلاثة بحالة جيدة، فيها تظليل بسيط بالقلم الرصاص.",420,20),
-L(6,"20260007","كريم هشام ناصر","مذكرات فيزياء 1 مكتوبة بخط اليد + مسائل محلولة","books","free",0,"","used","term1","مذكراتي من الترم اللي فات، مجانًا للي محتاجها. الاستلام من الكلية.",0,26),
-L(7,"20260008","فاطمة الزهراء رضا","برجل وطقم أقلام تحبير Staedtler","drawing","sale",300,"","new","term1","جديد لم يستخدم، اشتريت طقمين بالغلط.",280,30),
-L(8,"20260009","حسن علاء الدين","بالطو معمل مقاس L + نظارة حماية","lab","swap",0,"آلة حاسبة علمية","used","term2","البالطو والنظارة مع بعض، عايز أبدلهم بآلة حاسبة علمية.",260,38),
-L(9,"20260010","ريم طارق سمير","كتاب Calculus + حلول التمارين","books","sale",280,"","likeNew","term1","نسخة نظيفة جدًا، بدون أي كتابة.",250,44),
-L(10,"20260002","مريم خالد حسن","مسطرة مثلثات 45 و60 + منقلة","drawing","free",0,"","used","term1","عندي زيادة، مجانًا لأي طالب ترم أول.",0,50),
-L(11,"20260003","يوسف محمد علي","آلة حاسبة Casio fx-82MS","calc","swap",0,"بالطو معمل مقاس M","used","term1","شغالة كويس، أبدلها ببالطو معمل مقاس متوسط.",320,58),
-L(12,"20260005","عمر وليد فاروق","مذكرات ميكانيكا 1 + امتحانات سابقة محلولة","books","sale",150,"","used","term1","تجميعة امتحانات 3 سنين مع الحلول النموذجية.",140,66),
-L(13,"20260001","أحمد سامي الشريف","طقم رسم كامل بحالة ممتازة (إعلاني التجريبي)","drawing","sale",700,"","likeNew","term1","ده إعلان الحساب التجريبي، جرّب تعدّله أو تعلّمه كمباع من حسابك.",650,72),
-L(14,"20260001","أحمد سامي الشريف","بالطو معمل مقاس M (إعلاني التجريبي)","lab","free",0,"","used","term2","بالطو زيادة عندي، مجانًا. جرّب تحجزه من حساب تاني.",0,80),
-];}
-const KEY="swapmnu_v1";
-let DB;
-function loadDB(){try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}
- if(!DB||!DB.listings){DB={users:[{id:"20260001",name:ROSTER["20260001"],pass:"demo1234",dept:0,term:"term2",wa:"201000000001",tg:"swapmnu_demo",admin:true,ratings:[5,5,4]}],
- listings:seedListings(),favs:{},wanted:{},reports:[],completed:128,session:null,lang:"ar",theme:"light",nextId:100};saveDB()}}
-function saveDB(){try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}}
-loadDB();
-let lang=DB.lang||"ar", view="home", detailId=null, editId=null;
-let F={q:"",cat:"all",type:"all",cond:"all",term:"all",sort:"newest"};
-const t=()=>T[lang];
-const me=()=>DB.users.find(u=>u.id===DB.session)||null;
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function toast(m){const el=$("#toast");el.textContent=m;el.classList.add("on");setTimeout(()=>el.classList.remove("on"),2600)}
-function sellerRating(id){const u=DB.users.find(x=>x.id===id);const r=u&&u.ratings?u.ratings:[];if(!r.length)return null;return{avg:(r.reduce((a,b)=>a+b,0)/r.length).toFixed(1),n:r.length}}
-function starsHTML(id){const r=sellerRating(id);if(!r)return `<span style="color:var(--muted);font-size:12px">${t().noRatings}</span>`;const full=Math.round(r.avg);return `<span class="stars">${"★".repeat(full)}${"☆".repeat(5-full)}</span> <b>${r.avg}</b> <span style="color:var(--muted);font-size:12px">(${r.n} ${t().ratings})</span>`}
-function isReserved(l){return l.reservedUntil&&l.reservedUntil>Date.now()}
-function priceHTML(l){if(l.type==="free")return `<div class="price free">${t().free} 🎁</div>`;if(l.type==="swap")return `<div class="price">⇄ ${esc(l.swapFor)}</div>`;return `<div class="price">${l.price.toLocaleString()} ${t().egp}</div>`}
-function applyChrome(){document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
- document.documentElement.dataset.theme=DB.theme||"light";
- $("#hSub").textContent=t().sub;$("#demoBadge").textContent=t().demo;$("#foot").textContent=t().foot;
- $("#langBtn").textContent=lang==="ar"?"EN":"عربي";$("#themeBtn").textContent=DB.theme==="dark"?"☀️":"🌙";
- const nav=$("#bottomNav");if(me()){nav.style.display="";const alerts=wantedMatches().length;
-  $("#navWrap").innerHTML=[["home","🏠",t().home],["favs","❤️",t().favs],["add","＋",t().add],["wanted","🔔",t().wanted],["profile","👤",t().profile]]
-  .map(([v,ic,lb])=>`<button class="nbtn ${v==="add"?"add":""} ${view===v?"on":""}" onclick="go('${v}')"><span class="ic">${ic}</span>${lb}${v==="wanted"&&alerts?`<span class="nbadge">${alerts}</span>`:""}</button>`).join("");
- }else nav.style.display="none";}
-function go(v){view=v;detailId=null;render();window.scrollTo(0,0)}
-function render(){applyChrome();const app=$("#app");
- if(!me()){app.innerHTML=authHTML();return}
- if(detailId){app.innerHTML=detailHTML(DB.listings.find(l=>l.id===detailId));return}
- if(view==="home")app.innerHTML=homeHTML();
- else if(view==="favs")app.innerHTML=favsHTML();
- else if(view==="add")app.innerHTML=createHTML();
- else if(view==="wanted")app.innerHTML=wantedHTML();
- else if(view==="profile")app.innerHTML=profileHTML();
+function seedListings(){
+ const now=Date.now(),h=3600e3;
+ const L=(id,fac,dept,title,desc,cat,type,price,swapFor,ref,cond,seller,rating,agoH,icon)=>({id,fac,dept:dept||"",title,desc,cat,type,price:price||0,swapFor:swapFor||"",ref:ref||0,cond,seller,rating,wa:"201000000000",tg:"swapmnu_demo",status:"available",reservedBy:"",reservedUntil:0,created:now-agoH*h,icon});
+ return [
+  L("e1","eng","BCE","عدة رسم هندسي كاملة","لوحة رسم + مسطرة حرف T + مثلثات + برجل، حالة ممتازة","tools","sale",650,"",700,"like_new","عبد الرحمن سامح",5,5,"📐"),
+  L("e2","eng","CCE","آلة حاسبة Casio fx-991ES Plus","شغالة تمام، مع الغطا والعلبة","elec","sale",450,"",500,"used","زياد طارق",4,26,"🧮"),
+  L("e3","eng","SAE","بالطو معمل مقاس L","اتلبس مرتين بس، نضيف","coat","sale",180,"",220,"like_new","حبيبة مصطفى",5,50,"🥼"),
+  L("e4","eng","AIE","كتاب Hibbeler Statics","النسخة الإنجليزية، فيه تعليمات خفيفة بالقلم","books","swap",0,"كتاب Calculus أو ملازم ميكانيكا",0,"used","عبد الرحمن سامح",5,70,"📖"),
+  L("e5","eng","MTE","طقم مفكات ومفاتيح ألن","طقم كامل 32 قطعة","tools","sale",300,"",350,"new","زياد طارق",4,90,"🧰"),
+  L("e6","eng","BME","ملازم فيزياء ورياضيات مطبوعة","ملازم كاملة مرتبة في ملف","books","free",0,"",0,"used","حبيبة مصطفى",5,120,"📚"),
+  L("e7","eng","BCE","أنبوبة حفظ لوحات رسم","أنبوبة بلاستيك بحزام كتف","tools","sale",120,"",150,"like_new","محمد عوض الله",5,140,"🎒"),
+  L("e8","eng","CCE","لابتوب Dell مستعمل للبرمجة","Core i5 جيل عاشر، رام 16، SSD 512","elec","sale",14500,"",15500,"used","عبد الرحمن سامح",4,160,"💻"),
+  L("m1","med","","سماعة طبية Littmann Classic III","أصلية، حالة ممتازة مع العلبة","tools","sale",3800,"",4200,"like_new","سارة محمود",5,8,"🩺"),
+  L("m2","med","","كتاب Gray's Anatomy","نسخة ملونة، شبه جديد","books","sale",900,"",1100,"like_new","عمر خالد",4,40,"📖"),
+  L("m3","med","","بالطو أبيض مقاس M","قطن، اتلبس قليل","coat","swap",0,"بالطو مقاس L",0,"used","سارة محمود",5,80,"🥼"),
+  L("d1","den","","طقم أدوات أسنان تعليمي","مراية ومسبار وملقاط، ستانلس","tools","sale",550,"",650,"like_new","يوسف إبراهيم",5,12,"🦷"),
+  L("d2","den","","كتاب Dental Anatomy","مصور وملون، حالة جيدة","books","sale",400,"",480,"used","مريم حسن",4,60,"📖"),
+  L("d3","den","","نظارة حماية للمعمل","شفافة ضد الرذاذ","other","free",0,"",0,"new","يوسف إبراهيم",5,100,"🥽"),
+  L("p1","pha","","ميزان حساس للمعمل","دقة 0.01 جرام، شغال بالبطارية","tools","sale",750,"",850,"used","كريم وليد",4,20,"⚖️"),
+  L("p2","pha","","كتاب Pharmaceutical Chemistry","نسخة حديثة، بدون كتابة","books","swap",0,"كتاب Pharmacology",0,"like_new","هبة الله أحمد",5,55,"📖"),
+  L("p3","pha","","بالطو صيدلة مقاس S","جديد بالتكت","coat","sale",200,"",240,"new","كريم وليد",4,110,"🥼"),
+  L("n1","nur","","جهاز قياس ضغط زئبقي","مع السماعة والحقيبة","tools","sale",600,"",700,"used","محمود رضا",4,30,"🩺"),
+  L("n2","nur","","يونيفورم تمريض كامل","طقم كامل مقاس M","coat","sale",350,"",420,"like_new","آية سمير",5,75,"👕"),
+  L("n3","nur","","ملازم أساسيات التمريض","ملازم مرتبة ومجلدة","books","free",0,"",0,"used","محمود رضا",4,130,"📚"),
+  L("h1","hst","","ميكروسكوب تعليمي","تكبير لحد 1000x مع شرائح","tools","sale",2200,"",2600,"used","حسام الدين علي",4,35,"🔬"),
+  L("h2","hst","","كتاب Clinical Laboratory","مرجع تحاليل طبية","books","sale",500,"",600,"used","رنا وليد",5,85,"📖"),
+  L("h3","hst","","أنابيب اختبار وحامل","طقم معمل كامل","tools","swap",0,"أدوات قياس أشعة",0,"like_new","حسام الدين علي",4,150,"🧪"),
+  L("c1","eco","","آلة حاسبة مالية","مناسبة للمحاسبة والتمويل","elec","sale",380,"",450,"used","سلمى أيمن",5,15,"🧮"),
+  L("c2","eco","","كتاب Principles of Economics","نسخة إنجليزية بحالة جيدة","books","sale",320,"",400,"used","طارق حسين",4,65,"📖"),
+  L("c3","eco","","ملازم محاسبة مالية","شرح وحل امتحانات","books","free",0,"",0,"used","سلمى أيمن",5,115,"📚"),
+  L("a1","art","","كتاب تاريخ الأدب العربي","مجلد كامل، طبعة حديثة","books","sale",260,"",320,"like_new","ياسين محمد",5,25,"📖"),
+  L("a2","art","","قاموس إنجليزي عربي كبير","المورد، حالة ممتازة","books","swap",0,"قاموس فرنسي",0,"used","جنى أحمد",4,95,"📕"),
+  L("a3","art","","مسجل صوت للمحاضرات","ذاكرة 16 جيجا وبطارية قوية","elec","sale",700,"",800,"used","ياسين محمد",5,145,"🎙️"),
+  L("y1","phy","","حزام مقاومة للتمارين","طقم 5 درجات مقاومة","tools","sale",280,"",340,"new","منى الشاذلي",5,18,"🏋️"),
+  L("y2","phy","","كتاب Therapeutic Exercise","مرجع علاج طبيعي مصور","books","sale",650,"",750,"used","إسلام فؤاد",4,70,"📖"),
+  L("y3","phy","","كرة علاج طبيعي كبيرة","قطر 65 سم مع منفاخ","tools","swap",0,"رول فوم للتمارين",0,"like_new","منى الشاذلي",5,125,"⚽")
+ ];
 }
-/* ---------- Auth ---------- */
-let authMode="login",foundName="";
-function authHTML(){const L=t();const login=authMode==="login";
- return `<div class="card authbox"><h2>${login?L.login:L.signup}</h2><p class="sub">${login?L.loginSub:L.signupSub}</p>
- <label>${L.uid}</label><input id="aId" inputmode="numeric" placeholder="${L.uidPh}" oninput="checkRoster(this.value)">
- ${!login&&foundName?`<div class="ok" style="display:block">✓ ${L.nameFound}: <b>${esc(foundName)}</b></div>`:""}
- <label>${L.pass}</label><input id="aPass" type="password" placeholder="••••••••">
- ${login?"":`<label>${L.dept}</label><select id="aDept">${L.depts.map((d,i)=>`<option value="${i}">${d}</option>`).join("")}</select>
- <label>${L.term}</label><div class="seg" id="aTerm"><button class="on" data-v="term1" onclick="segPick(this)">${L.term1}</button><button data-v="term2" onclick="segPick(this)">${L.term2}</button></div>
- <label>${L.wa}</label><input id="aWa" inputmode="tel" placeholder="01xxxxxxxxx">
- <label>${L.tg}</label><input id="aTg" placeholder="@username">`}
- <div class="err" id="aErr"></div>
- <button class="btn block" style="margin-top:18px" onclick="${login?"doLogin()":"doSignup()"}">${login?L.loginBtn:L.signupBtn}</button>
- <div class="hint">🧪 ${L.demoHint}</div>
- <p class="switchline">${login?L.noAcc:L.hasAcc} <button onclick="authMode='${login?"signup":"login"}';foundName='';render()">${login?L.signup:L.login}</button></p></div>`}
-function segPick(b){[...b.parentElement.children].forEach(x=>x.classList.remove("on"));b.classList.add("on")}
-function segVal(id){const b=document.querySelector("#"+id+" button.on");return b?b.dataset.v:null}
-function checkRoster(v){foundName=ROSTER[v.trim()]||"";if(authMode==="signup"&&(foundName||v.trim().length>=8))render(),setTimeout(()=>{const i=$("#aId");if(i){i.value=v;i.focus()}},0)}
-function authErr(m){const e=$("#aErr");e.textContent=m;e.style.display="block"}
-function doLogin(){const id=$("#aId").value.trim(),p=$("#aPass").value;
- const u=DB.users.find(x=>x.id===id&&x.pass===p);if(!u)return authErr(t().errLogin);
- DB.session=id;saveDB();view="home";render();toast(t().welcome+"، "+u.name.split(" ")[0]+" 👋")}
-function doSignup(){const id=$("#aId").value.trim(),p=$("#aPass").value,wa=$("#aWa").value.trim();
- if(!id||!p||!wa)return authErr(t().errFill);
- if(!ROSTER[id])return authErr(t().errRoster);
- if(DB.users.find(x=>x.id===id))return authErr(t().errExists);
- if(p.length<6)return authErr(t().errPass);
- DB.users.push({id,name:ROSTER[id],pass:p,dept:+$("#aDept").value,term:segVal("aTerm"),wa:wa.replace(/\D/g,"").replace(/^0/,"20"),tg:$("#aTg").value.trim().replace("@",""),admin:false,ratings:[]});
- DB.session=id;saveDB();view="home";render();toast(t().welcome+"، "+ROSTER[id].split(" ")[0]+" 👋")}
-/* ---------- Home ---------- */
-function filtered(list){let r=list.filter(l=>l.status==="active");
- if(F.q)r=r.filter(l=>(l.title+" "+l.desc).toLowerCase().includes(F.q.toLowerCase()));
- if(F.cat!=="all")r=r.filter(l=>l.cat===F.cat);
- if(F.type!=="all")r=r.filter(l=>l.type===F.type);
- if(F.cond!=="all")r=r.filter(l=>l.cond===F.cond);
- if(F.term!=="all")r=r.filter(l=>l.term===F.term);
- if(F.sort==="priceAsc")r.sort((a,b)=>(a.price||0)-(b.price||0));
- else if(F.sort==="priceDesc")r.sort((a,b)=>(b.price||0)-(a.price||0));
- else r.sort((a,b)=>b.createdAt-a.createdAt);return r}
-function cardHTML(l){const L=t();const fav=(DB.favs[DB.session]||[]).includes(l.id);
- return `<button class="item" onclick="openItem(${l.id})"><div class="thumb">${l.photo?`<img src="${l.photo}" alt="">`:CATS[l.cat]}
- <span class="fav ${fav?"on":""}" onclick="event.stopPropagation();toggleFav(${l.id})">${fav?"❤️":"🤍"}</span></div>
- <div class="ibody"><h3>${esc(l.title)}</h3>${priceHTML(l)}
- ${l.type==="sale"&&l.ref?`<div class="ref">${L.refPrice}: ${L.approx}${l.ref} ${L.egp}</div>`:""}
- <div class="badges"><span class="badge ${l.term}">${l.term==="term1"?L.term1:L.term2}</span>
- <span class="badge">${L.cats[l.cat]}</span><span class="badge">${L[l.cond]}</span>
- ${l.type==="swap"?`<span class="badge swap">⇄ ${L.swap}</span>`:""}${l.type==="free"?`<span class="badge freeb">${L.free}</span>`:""}
- ${isReserved(l)?`<span class="badge reserved">🔒 ${L.reserved}</span>`:""}</div></div></button>`}
-function homeHTML(){const L=t();const list=filtered(DB.listings);const alerts=wantedMatches();
- const chip=(k,v,lb)=>`<button class="chip ${F[k]===v?"on":""}" onclick="F.${k}='${v}';render()">${lb}</button>`;
- return `<div class="hero"><h1>${L.heroT}</h1><p>${L.heroP}</p>
- <span class="counter">✅ ${DB.completed.toLocaleString()} ${L.doneOps}</span></div>
- ${alerts.length?`<div class="alertbar" style="display:block">🔔 ${L.alertMatch}: <b>${esc(alerts[0].title)}</b> <button class="iconbtn" onclick="openItem(${alerts[0].id})">${L.viewIt}</button></div>`:""}
- <div class="searchbar"><span>🔍</span><input placeholder="${L.search}" value="${esc(F.q)}" oninput="F.q=this.value;refreshGrid()"></div>
- <div class="chips">${chip("type","all",L.all)}${chip("type","sale","💰 "+L.sale)}${chip("type","swap","⇄ "+L.swap)}${chip("type","free","🎁 "+L.freeSec)}</div>
+const T={
+ar:{brandSub:"سوق ومبادلة طلاب جامعة المنصورة الأهلية",demo:"تجريبي",login:"دخول",signup:"حساب جديد",
+authSub:"سوق طلاب الجامعة — بيع وبدّل أدواتك وكتبك مع زمايلك في كليتك",
+code:"كود الجامعة",codePh:"مثال: ENG1001",password:"كلمة المرور",password2:"تأكيد كلمة المرور",
+next:"التالي",back:"رجوع",confirmYou:"ده انت؟",yesMe:"أيوه، ده أنا",notMe:"لأ، الكود غلط",
+faculty:"الكلية",dept:"القسم",whatsapp:"رقم واتساب",telegram:"يوزر تيليجرام",optional:"اختياري",
+createAccount:"إنشاء الحساب",loginBtn:"دخول",codeErr:"الكود مش صحيح أو مسجل قبل كده. اتأكد وحاول تاني.",
+loginErr:"الكود أو كلمة المرور غلط.",passShort:"كلمة المرور 6 حروف على الأقل.",passMatch:"كلمتين المرور مش زي بعض.",
+needContact:"حط رقم واتساب أو يوزر تيليجرام عشان زمايلك يوصلوا لك.",
+demoHint:"أكواد تجريبية للدخول: ENG1001 / MED1001 / PHA1001 — الباسورد demo1234",
+home:"الرئيسية",favs:"المفضلة",post:"نشر",assistant:"المساعد",profile:"حسابي",
+heroTitle:"بيع وبدّل مع زمايلك في الكلية",heroSub:"أدوات وكتب وبالطو — الدفع والتسليم وش لوش جوه الجامعة.",
+completed:"عملية تمت بنجاح",available:"إعلان متاح في كليتك",
+searchPh:"دور على أداة، كتاب، بالطو…",all:"الكل",sale:"بيع",swap:"تبديل",free:"مجانًا 🎁",
+condNew:"جديد",condLike:"شبه جديد",condUsed:"مستعمل",anyCond:"أي حالة",
+sortNew:"الأحدث",sortLow:"السعر: من الأقل",sortHigh:"السعر: من الأعلى",
+egp:"جنيه",refPrice:"السعر الاسترشادي للمستعمل",approx:"حوالي",swapFor:"عايز بداله",
+reserved:"محجوز",hoursLeft:"فاضل {n} ساعة",details:"التفاصيل",noResults:"مفيش إعلانات مطابقة في كليتك دلوقتي.",
+wantedBanner:"🔔 فيه {n} إعلان مطابق للي بتدور عليه",viewWanted:"شوفهم",
+reserve24:"احجز 24 ساعة",cancelReserve:"إلغاء الحجز",releaseReserve:"فك الحجز",
+contactWa:"تواصل واتساب",contactTg:"تواصل تيليجرام",share:"مشاركة",report:"إبلاغ",
+offlineNote:"الدفع والتسليم وش لوش جوه الجامعة. اتفقوا على مكان وميعاد في الكلية.",
+seller:"البائع",condition:"الحالة",category:"التصنيف",type:"النوع",description:"الوصف",
+hiMsg:"أهلًا {name}، شفت إعلانك «{title}» على SwapMNU ومهتم بيه. لسه متاح؟",
+copied:"اتنسخ رابط الإعلان ✅",reported:"وصل بلاغك للإدارة، شكرًا ✅",reportWhy:"سبب الإبلاغ",
+reportSend:"إرسال البلاغ",reservedOk:"اتحجز لك 24 ساعة ✅",reserveReleased:"اتلغى الحجز",
+postTitle:"انشر إعلان",title:"العنوان",titlePh:"مثال: عدة رسم هندسي كاملة",descPh:"اكتب حالة الحاجة وأي تفاصيل مهمة…",
+price:"السعر (جنيه)",swapWant:"عايز إيه بداله؟",photo:"صورة (اختياري)",publish:"نشر الإعلان",
+fillAll:"كمّل كل الخانات المطلوبة.",published:"اتنشر إعلانك ✅",
+myListings:"إعلاناتي",edit:"تعديل",del:"حذف",markDone:"تم البيع/التبديل",done:"تمت ✅",
+save:"حفظ",saved:"اتحفظ ✅",logout:"تسجيل خروج",updateContact:"تحديث بيانات التواصل",
+adminPanel:"لوحة الإدارة — البلاغات",noReports:"مفيش بلاغات.",dismiss:"تجاهل",delListing:"حذف الإعلان",
+wanted:"بدوّر على",wantedSub:"اكتب اللي محتاجه وهننبهك لما ينزل إعلان مطابق في كليتك.",
+wantedPh:"مثال: بالطو، آلة حاسبة، كتاب…",addWanted:"ضيف تنبيه",matches:"إعلانات مطابقة",
+noWanted:"لسه ما ضفتش حاجة بتدور عليها.",noFavs:"لسه ما حفظتش إعلانات في المفضلة. اضغط القلب على أي إعلان.",
+rateSeller:"قيّم البائع",rateQ:"أتممت العملية؟ قيّم تجربتك مع {name}",rateSend:"إرسال التقييم",
+thanksRate:"شكرًا على تقييمك ✅",completeRate:"أتممت العملية وقيّم",
+assistantName:"مساعد SwapMNU",assistantSub:"اسألني عن إعلانات كليتك أو إزاي تستخدم SwapMNU",
+chatPh:"اكتب سؤالك…",send:"إرسال",
+hello:"أهلًا {name} 👋 أنا مساعد SwapMNU. أقدر أدور لك في إعلانات كلية {fac} بس، وأجاوبك عن طريقة الاستخدام. اسألني مثلًا: «فيه بالطو؟» أو «إزاي أنشر إعلان؟»",
+foundN:"لقيت {n} إعلان في كليتك:",notFound:"دورت في إعلانات كليتك وملقيتش حاجة مطابقة دلوقتي. جرّب كلمة تانية، أو ضيفها في «بدوّر على» وهننبهك لما تنزل.",
+howPost:"عشان تنشر إعلان: اضغط زر «نشر» تحت، اكتب العنوان والتصنيف والنوع (بيع/تبديل/مجانًا) والسعر والوصف، وبعدين «نشر الإعلان». إعلانك هيظهر لزمايلك في كليتك بس.",
+howReserve:"الحجز: افتح الإعلان واضغط «احجز 24 ساعة»، كده الحاجة بتتحجز لك يوم كامل لحد ما تقابلوا في الجامعة. تقدر تلغي الحجز في أي وقت من نفس الإعلان.",
+howContact:"التواصل: افتح الإعلان وهتلاقي زر واتساب وزر تيليجرام، بيفتحوا محادثة مع البائع برسالة جاهزة فيها اسم الإعلان. الدفع والتسليم وش لوش جوه الجامعة.",
+howFaculty:"انت بتشوف إعلانات كليتك بس، وكليتك بتتحدد تلقائيًا من كود الجامعة بتاعك ومش بتتغير. ده عشان كل كلية ليها أدواتها واحتياجاتها.",
+howPrice:"الأسعار اللي بقولها من الإعلانات الموجودة فعلًا في كليتك، وتحت كل إعلان بيع هتلاقي السعر الاسترشادي للمستعمل عشان تقارن.",
+fallback:"أقدر أساعدك تدور في إعلانات كليتك، أو أشرح لك النشر والحجز والتواصل. جرّب تسألني عن حاجة بتدور عليها.",
+q1:"فيه إيه مجانًا؟",q2:"إزاي أنشر إعلان؟",q3:"إزاي أحجز؟",q4:"أرخص حاجة موجودة؟",
+cheapest:"أرخص إعلانات البيع في كليتك دلوقتي:",
+freeList:"الإعلانات المجانية في كليتك:",noFree:"مفيش إعلانات مجانية في كليتك دلوقتي.",
+footerUni:"جامعة المنصورة الأهلية",footerAddr:"مدينة جمصة — محافظة الدقهلية، جمهورية مصر العربية",
+footerRights:"© جميع الحقوق محفوظة لجامعة المنصورة الأهلية",
+footerNote:"SwapMNU نسخة تجريبية بأكواد وإعلانات تجريبية.",
+yourFaculty:"كليتك",codeLabel:"الكود",adminTag:"إدارة"},
+en:{brandSub:"Mansoura National University student marketplace",demo:"Demo",login:"Log in",signup:"Sign up",
+authSub:"The university student marketplace — sell and swap tools and books with your faculty mates",
+code:"University code",codePh:"e.g. ENG1001",password:"Password",password2:"Confirm password",
+next:"Next",back:"Back",confirmYou:"Is this you?",yesMe:"Yes, that's me",notMe:"No, wrong code",
+faculty:"Faculty",dept:"Department",whatsapp:"WhatsApp number",telegram:"Telegram username",optional:"optional",
+createAccount:"Create account",loginBtn:"Log in",codeErr:"This code is incorrect or already registered. Check it and try again.",
+loginErr:"Wrong code or password.",passShort:"Password must be at least 6 characters.",passMatch:"Passwords do not match.",
+needContact:"Add a WhatsApp number or Telegram username so mates can reach you.",
+demoHint:"Demo logins: ENG1001 / MED1001 / PHA1001 — password demo1234",
+home:"Home",favs:"Favorites",post:"Post",assistant:"Assistant",profile:"Profile",
+heroTitle:"Sell & swap with your faculty mates",heroSub:"Tools, books and lab coats — payment and handover face-to-face on campus.",
+completed:"completed deals",available:"listings in your faculty",
+searchPh:"Search for a tool, book, lab coat…",all:"All",sale:"Sale",swap:"Swap",free:"Free 🎁",
+condNew:"New",condLike:"Like new",condUsed:"Used",anyCond:"Any condition",
+sortNew:"Newest",sortLow:"Price: low to high",sortHigh:"Price: high to low",
+egp:"EGP",refPrice:"Typical used price",approx:"~",swapFor:"Wants in exchange",
+reserved:"Reserved",hoursLeft:"{n}h left",details:"Details",noResults:"No matching listings in your faculty right now.",
+wantedBanner:"🔔 {n} listing(s) match what you're looking for",viewWanted:"View",
+reserve24:"Reserve 24h",cancelReserve:"Cancel reservation",releaseReserve:"Release",
+contactWa:"WhatsApp",contactTg:"Telegram",share:"Share",report:"Report",
+offlineNote:"Payment and handover happen face-to-face on campus. Agree on a place and time at the faculty.",
+seller:"Seller",condition:"Condition",category:"Category",type:"Type",description:"Description",
+hiMsg:"Hi {name}, I saw your listing \"{title}\" on SwapMNU and I'm interested. Is it still available?",
+copied:"Listing link copied ✅",reported:"Report sent to admin, thanks ✅",reportWhy:"Report reason",
+reportSend:"Send report",reservedOk:"Reserved for you for 24h ✅",reserveReleased:"Reservation cancelled",
+postTitle:"Post a listing",title:"Title",titlePh:"e.g. Full engineering drawing kit",descPh:"Describe the condition and any important details…",
+price:"Price (EGP)",swapWant:"What do you want in exchange?",photo:"Photo (optional)",publish:"Publish listing",
+fillAll:"Please fill all required fields.",published:"Your listing is live ✅",
+myListings:"My listings",edit:"Edit",del:"Delete",markDone:"Mark sold/swapped",done:"Done ✅",
+save:"Save",saved:"Saved ✅",logout:"Log out",updateContact:"Update contact info",
+adminPanel:"Admin — reports",noReports:"No reports.",dismiss:"Dismiss",delListing:"Delete listing",
+wanted:"Looking for",wantedSub:"Write what you need and we'll alert you when a matching listing appears in your faculty.",
+wantedPh:"e.g. lab coat, calculator, book…",addWanted:"Add alert",matches:"Matching listings",
+noWanted:"You haven't added anything you're looking for yet.",noFavs:"No favorites yet. Tap the heart on any listing.",
+rateSeller:"Rate the seller",rateQ:"Deal completed? Rate your experience with {name}",rateSend:"Send rating",
+thanksRate:"Thanks for rating ✅",completeRate:"I completed the deal — rate",
+assistantName:"SwapMNU Assistant",assistantSub:"Ask me about your faculty listings or how to use SwapMNU",
+chatPh:"Type your question…",send:"Send",
+hello:"Hi {name} 👋 I'm the SwapMNU Assistant. I search only {fac} listings and answer usage questions. Try: \"any lab coats?\" or \"how do I post?\"",
+foundN:"Found {n} listing(s) in your faculty:",notFound:"I searched your faculty listings and found no match right now. Try another word, or add it to \"Looking for\" and we'll alert you.",
+howPost:"To post: tap the Post button below, fill title, category, type (sale/swap/free), price and description, then Publish. Your listing shows only to your faculty mates.",
+howReserve:"Reservation: open a listing and tap \"Reserve 24h\" — it's held for you for a full day until you meet on campus. You can cancel anytime from the same listing.",
+howContact:"Contact: open a listing and use the WhatsApp or Telegram button — it opens a chat with the seller with a ready message naming the item. Payment and handover are face-to-face on campus.",
+howFaculty:"You only see your own faculty's listings. Your faculty is set automatically from your university code and can't be changed, since each faculty has its own tools and needs.",
+howPrice:"Prices I mention come from real listings in your faculty, and every sale listing shows a typical used-price hint so you can compare.",
+fallback:"I can search your faculty listings, or explain posting, reserving and contacting. Try asking for something you're looking for.",
+q1:"What's free?",q2:"How do I post?",q3:"How do I reserve?",q4:"Cheapest available?",
+cheapest:"Cheapest sale listings in your faculty right now:",
+freeList:"Free listings in your faculty:",noFree:"No free listings in your faculty right now.",
+footerUni:"Mansoura National University",footerAddr:"Gamasa City — Dakahlia Governorate, Egypt",
+footerRights:"© All rights reserved to Mansoura National University",
+footerNote:"SwapMNU demo with fake codes and listings.",
+yourFaculty:"Your faculty",codeLabel:"Code",adminTag:"Admin"}
+};
+const LS="swapmnu_v3";
+let S;
+function defaultState(){
+ const users={};
+ FACULTIES.forEach(f=>{
+   const code=Object.keys(ROSTER).find(c=>ROSTER[c].fac===f.id);
+   const r=ROSTER[code];
+   users[code]={code,name:r.name,fac:r.fac,dept:r.dept||"",pass:"demo1234",wa:"201000000000",tg:"swapmnu_demo",role:"student"};
+ });
+ users["ADMIN01"]={code:"ADMIN01",name:"إدارة SwapMNU",fac:"eng",dept:"",pass:"admin1234",wa:"201000000000",tg:"swapmnu_demo",role:"admin"};
+ return {lang:"ar",theme:"light",users,listings:seedListings(),session:"",favs:{},wanted:{},reports:[],completed:128,ratings:{}};
+}
+function load(){try{const raw=localStorage.getItem(LS);S=raw?JSON.parse(raw):defaultState();}catch(e){S=defaultState();}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
+load();
+let view="home",authTab="login",signupStep=1,signupCode="",filters={q:"",cat:"all",type:"all",cond:"all",sort:"new"},chatLog=[],editingId="";
+const $=id=>document.getElementById(id);
+const t=k=>T[S.lang][k]||k;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fac=id=>FACULTIES.find(f=>f.id===id);
+const facName=id=>fac(id)?fac(id)[S.lang]:"";
+const deptName=id=>{const d=DEPTS.find(x=>x.id===id);return d?d.id+" — "+d[S.lang]:"";};
+const catName=id=>{const c=CATS.find(x=>x.id===id);return c?c[S.lang]:id;};
+const me=()=>S.users[S.session]||null;
+function myListings(){const u=me();if(!u)return[];return S.listings.filter(l=>l.fac===u.fac&&l.status!=="completed");}
+function toast(msg){const el=$("toast");el.textContent=msg;el.style.display="block";clearTimeout(el._t);el._t=setTimeout(()=>el.style.display="none",2600);}
+function stars(n){n=Math.round(n||0);return "★".repeat(n)+"☆".repeat(5-n);}
+function condName(c){return c==="new"?t("condNew"):c==="like_new"?t("condLike"):t("condUsed");}
+function typeName(ty){return ty==="sale"?t("sale"):ty==="swap"?t("swap"):t("free");}
+function isReserved(l){return l.reservedUntil&&l.reservedUntil>Date.now();}
+function priceHtml(l){
+ if(l.type==="sale")return `<div class="price">${l.price.toLocaleString()} <small>${t("egp")}</small></div>`+(l.ref?`<div class="ref">${t("refPrice")}: ${t("approx")}${l.ref.toLocaleString()} ${t("egp")}</div>`:"");
+ if(l.type==="swap")return `<div class="price" style="font-size:15px">🔄 ${t("swapFor")}: ${esc(l.swapFor)}</div>`;
+ return `<div class="price">🎁 ${t("free")}</div>`;
+}
+function cardHtml(l){
+ const u=me(),fav=(S.favs[u.code]||[]).includes(l.id);
+ const res=isReserved(l),hrs=res?Math.max(1,Math.ceil((l.reservedUntil-Date.now())/3600e3)):0;
+ return `<article class="card">
+  <div class="top"><div class="thumb">${l.photo?`<img src="${l.photo}" alt="">`:esc(l.icon||"📦")}</div>
+  <h3>${esc(l.title)}</h3>
+  <button class="heart ${fav?"on":""}" onclick="toggleFav('${l.id}')" aria-label="fav">${fav?"♥":"♡"}</button></div>
+  <div class="badges">
+   <span class="badge fac">${fac(l.fac).icon} ${esc(facName(l.fac))}${l.dept?" · "+esc(l.dept):""}</span>
+   <span class="badge ${l.type}">${typeName(l.type)}</span>
+   <span class="badge">${condName(l.cond)}</span>
+   ${res?`<span class="badge reserved">🔒 ${t("reserved")} · ${t("hoursLeft").replace("{n}",hrs)}</span>`:""}
+  </div>
+  ${priceHtml(l)}
+  <div class="seller"><span>👤 ${esc(l.seller)}</span><span class="stars">${stars(l.rating)}</span></div>
+  <button class="btn ghost" onclick="openDetail('${l.id}')">${t("details")}</button>
+ </article>`;
+}
+function applyChrome(){
+ document.documentElement.lang=S.lang;
+ document.documentElement.dir=S.lang==="ar"?"rtl":"ltr";
+ document.documentElement.dataset.theme=S.theme;
+ $("brandSub").textContent=t("brandSub");
+ $("demoBadge").textContent=t("demo");
+ $("langBtn").textContent=S.lang==="ar"?"EN":"عربي";
+ $("themeBtn").textContent=S.theme==="dark"?"☀️":"🌙";
+ $("footerBox").innerHTML=`<b>${t("footerUni")}</b><br>${t("footerAddr")}<br>
+  <span class="mnu-ltr">info@mansnu.edu.eg</span> · <span class="mnu-ltr">01067705333</span> ·
+  <a href="https://www.mansnu.edu.eg" target="_blank" rel="noopener" class="mnu-ltr">mansnu.edu.eg</a><br>
+  ${t("footerRights")}<br><span class="muted">${t("footerNote")}</span>`;
+ const nav=$("bottomNav");
+ if(me()){
+  nav.style.display="block";
+  const u=me(),matches=wantedMatches().length;
+  const items=[["home","🏠",t("home")],["favs","♥",t("favs")],["post","➕",t("post")],["assistant","🤖",t("assistant")],["profile","👤",t("profile")]];
+  $("navWrap").innerHTML=items.map(([v,ic,label])=>`<button class="${view===v?"on":""}" onclick="go('${v}')"><span class="ic">${ic}</span>${label}${v==="home"&&matches?`<span class="nbadge">${matches}</span>`:""}</button>`).join("");
+ }else nav.style.display="none";
+}
+function go(v){view=v;render();window.scrollTo({top:0});}
+function render(){
+ applyChrome();
+ if(!me()){$("app").innerHTML=authHtml();return;}
+ if(view==="home")$("app").innerHTML=homeHtml();
+ else if(view==="favs")$("app").innerHTML=favsHtml();
+ else if(view==="post"){$("app").innerHTML=postHtml();attachPhoto();}
+ else if(view==="assistant")$("app").innerHTML=assistantHtml(),scrollChat();
+ else if(view==="profile")$("app").innerHTML=profileHtml();
+ else if(view==="wanted")$("app").innerHTML=wantedHtml();
+}
+function authHtml(){
+ const loginForm=`<label>${t("code")}</label><input id="liCode" placeholder="${t("codePh")}" autocomplete="username">
+  <label>${t("password")}</label><input id="liPass" type="password" autocomplete="current-password">
+  <div class="err" id="authErr"></div>
+  <div style="height:14px"></div><button class="btn" onclick="doLogin()">${t("loginBtn")}</button>
+  <p class="muted" style="text-align:center;margin-top:14px">${t("demoHint")}</p>`;
+ let signupForm="";
+ if(signupStep===1){
+  signupForm=`<label>${t("code")}</label><input id="suCode" placeholder="${t("codePh")}">
+   <div class="err" id="authErr"></div>
+   <div style="height:14px"></div><button class="btn" onclick="signupCheck()">${t("next")}</button>`;
+ }else if(signupStep===2){
+  const r=ROSTER[signupCode];
+  signupForm=`<div class="confirm-box"><span class="muted">${t("confirmYou")}</span>
+   <b>${esc(r.name)}</b><span class="badge fac">${fac(r.fac).icon} ${t("faculty")}: ${esc(facName(r.fac))}</span>
+   ${r.dept?`<div class="muted" style="margin-top:6px">${t("dept")}: ${esc(deptName(r.dept))}</div>`:""}</div>
+   <div style="height:14px"></div>
+   <div class="row"><button class="btn ghost" onclick="signupStep=1;render()">${t("notMe")}</button>
+   <button class="btn gold" onclick="signupStep=3;render()">${t("yesMe")}</button></div>`;
+ }else{
+  signupForm=`<label>${t("password")}</label><input id="suPass" type="password" autocomplete="new-password">
+   <label>${t("password2")}</label><input id="suPass2" type="password" autocomplete="new-password">
+   <label>${t("whatsapp")}</label><input id="suWa" inputmode="tel" placeholder="01xxxxxxxxx">
+   <label>${t("telegram")} (${t("optional")})</label><input id="suTg" placeholder="@username">
+   <div class="err" id="authErr"></div>
+   <div style="height:14px"></div>
+   <div class="row"><button class="btn ghost" onclick="signupStep=2;render()">${t("back")}</button>
+   <button class="btn" onclick="signupFinish()">${t("createAccount")}</button></div>`;
+ }
+ return `<div class="auth-card">
+  <div style="text-align:center;font-size:40px">🔄</div>
+  <h1>SwapMNU</h1><p class="sub">${t("authSub")}</p>
+  <div class="tabs">
+   <button class="${authTab==="login"?"on":""}" onclick="authTab='login';render()">${t("login")}</button>
+   <button class="${authTab==="signup"?"on":""}" onclick="authTab='signup';signupStep=1;render()">${t("signup")}</button>
+  </div>
+  ${authTab==="signup"?`<div class="steps"><i class="${signupStep>=1?"on":""}"></i><i class="${signupStep>=2?"on":""}"></i><i class="${signupStep>=3?"on":""}"></i></div>`:""}
+  ${authTab==="login"?loginForm:signupForm}
+ </div>`;
+}
+function showErr(msg){const e=$("authErr");if(e){e.textContent=msg;e.style.display="block";}}
+function doLogin(){
+ const code=$("liCode").value.trim().toUpperCase(),pass=$("liPass").value;
+ const u=S.users[code];
+ if(!u||u.pass!==pass){showErr(t("loginErr"));return;}
+ S.session=code;save();view="home";chatLog=[];render();
+}
+function signupCheck(){
+ const code=$("suCode").value.trim().toUpperCase();
+ if(!ROSTER[code]||S.users[code]){showErr(t("codeErr"));return;}
+ signupCode=code;signupStep=2;render();
+}
+function signupFinish(){
+ const p1=$("suPass").value,p2=$("suPass2").value,wa=$("suWa").value.trim(),tg=$("suTg").value.trim().replace(/^@/,"");
+ if(p1.length<6){showErr(t("passShort"));return;}
+ if(p1!==p2){showErr(t("passMatch"));return;}
+ if(!wa&&!tg){showErr(t("needContact"));return;}
+ const r=ROSTER[signupCode];
+ S.users[signupCode]={code:signupCode,name:r.name,fac:r.fac,dept:r.dept||"",pass:p1,wa:wa.replace(/\D/g,""),tg,role:"student"};
+ S.session=signupCode;save();view="home";chatLog=[];render();
+}
+function wantedMatches(){
+ const u=me();if(!u)return[];
+ const wants=S.wanted[u.code]||[];if(!wants.length)return[];
+ return myListings().filter(l=>l.seller!==u.name&&wants.some(w=>matchText(l,w)));
+}
+function matchText(l,q){
+ q=q.trim().toLowerCase();if(!q)return false;
+ const hay=(l.title+" "+l.desc+" "+catName(l.cat)).toLowerCase();
+ return q.split(/\s+/).some(w=>w.length>1&&hay.includes(w));
+}
+function homeHtml(){
+ const u=me(),all=myListings(),matches=wantedMatches();
+ let list=all.filter(l=>
+  (filters.cat==="all"||l.cat===filters.cat)&&
+  (filters.type==="all"||l.type===filters.type)&&
+  (filters.cond==="all"||l.cond===filters.cond)&&
+  (!filters.q||matchText(l,filters.q)));
+ if(filters.sort==="low")list.sort((a,b)=>(a.type==="sale"?a.price:1e12)-(b.type==="sale"?b.price:1e12));
+ else if(filters.sort==="high")list.sort((a,b)=>(b.type==="sale"?b.price:-1)-(a.type==="sale"?a.price:-1));
+ else list.sort((a,b)=>b.created-a.created);
+ const chip=(group,val,label)=>`<button class="chip ${filters[group]===val?"on":""}" onclick="filters.${group}='${val}';render()">${label}</button>`;
+ return `
+ <section class="hero">
+  <span class="faculty-tag">${fac(u.fac).icon} ${t("yourFaculty")}: ${esc(facName(u.fac))}${u.dept?" · "+esc(u.dept):""}</span>
+  <h1>${t("heroTitle")}</h1><p>${t("heroSub")}</p>
+  <div class="stats">
+   <span class="stat">✅ <b>${S.completed}</b> ${t("completed")}</span>
+   <span class="stat">📦 <b>${all.length}</b> ${t("available")}</span>
+  </div>
+ </section>
+ ${matches.length?`<div style="height:12px"></div><div class="banner">${t("wantedBanner").replace("{n}",matches.length)} <button class="btn small gold" style="float:inline-end" onclick="go('wanted')">${t("viewWanted")}</button></div>`:""}
+ <div class="searchrow"><input id="q" placeholder="${t("searchPh")}" value="${esc(filters.q)}" oninput="filters.q=this.value;renderFeedOnly()"></div>
+ <div class="chips">
+  ${chip("type","all",t("all"))}${chip("type","sale",t("sale"))}${chip("type","swap",t("swap"))}${chip("type","free",t("free"))}
+  <button class="chip" onclick="go('wanted')">🔔 ${t("wanted")}</button>
+ </div>
  <div class="filters">
- <select onchange="F.cat=this.value;render()"><option value="all">${L.allCats}</option>${Object.keys(CATS).map(c=>`<option value="${c}" ${F.cat===c?"selected":""}>${CATS[c]} ${L.cats[c]}</option>`).join("")}</select>
- <select onchange="F.cond=this.value;render()"><option value="all">${L.allCond}</option>${["new","likeNew","used"].map(c=>`<option value="${c}" ${F.cond===c?"selected":""}>${L[c]}</option>`).join("")}</select>
- <select onchange="F.term=this.value;render()"><option value="all">${L.allTerms}</option><option value="term1" ${F.term==="term1"?"selected":""}>${L.term1}</option><option value="term2" ${F.term==="term2"?"selected":""}>${L.term2}</option></select>
- <select onchange="F.sort=this.value;render()">${[["newest",L.newest],["priceAsc",L.priceAsc],["priceDesc",L.priceDesc]].map(([v,lb])=>`<option value="${v}" ${F.sort===v?"selected":""}>${lb}</option>`).join("")}</select>
- </div><div id="gridWrap">${gridHTML(list)}</div>`}
-function gridHTML(list){const L=t();return list.length?`<div class="grid">${list.map(cardHTML).join("")}</div>`
- :`<div class="empty"><span class="big">🔍</span><b>${L.noItems}</b><br>${L.noItemsSub}</div>`}
-function refreshGrid(){const g=$("#gridWrap");if(g)g.innerHTML=gridHTML(filtered(DB.listings))}
-function toggleFav(id){const k=DB.session;DB.favs[k]=DB.favs[k]||[];
- const i=DB.favs[k].indexOf(id);i>=0?DB.favs[k].splice(i,1):DB.favs[k].push(id);saveDB();render()}
-function favsHTML(){const L=t();const ids=DB.favs[DB.session]||[];
- const list=DB.listings.filter(l=>ids.includes(l.id)&&l.status==="active");
- return `<h2 class="sec">❤️ ${L.favs}</h2>`+(list.length?`<div class="grid">${list.map(cardHTML).join("")}</div>`
- :`<div class="empty"><span class="big">🤍</span><b>${L.favEmpty}</b><br>${L.favEmptySub}</div>`)}
-/* ---------- Detail ---------- */
-function openItem(id){detailId=id;location.hash="item="+id;render();window.scrollTo(0,0)}
-function detailHTML(l){if(!l)return homeHTML();const L=t();const mine=l.sellerId===DB.session;
- const msg=encodeURIComponent(`${L.msgWa} «${l.title}». ${L.msgWa2}`);
- const hrs=isReserved(l)?Math.max(1,Math.ceil((l.reservedUntil-Date.now())/3600e3)):0;
- return `<button class="iconbtn" onclick="detailId=null;location.hash='';render()">← ${L.back}</button>
- <div style="height:12px"></div><div class="detail-img">${l.photo?`<img src="${l.photo}" alt="">`:CATS[l.cat]}</div>
- <h2 style="font-size:20px;line-height:1.4">${esc(l.title)}</h2>${priceHTML(l)}
- ${l.type==="sale"&&l.ref?`<div class="ref">${L.refPrice}: ${L.approx}${l.ref} ${L.egp}</div>`:""}
- <div class="badges"><span class="badge ${l.term}">${l.term==="term1"?L.term1:L.term2}</span><span class="badge">${CATS[l.cat]} ${L.cats[l.cat]}</span>
- <span class="badge">${L[l.cond]}</span>${l.type==="swap"?`<span class="badge swap">⇄ ${L.swap}</span>`:""}${l.type==="free"?`<span class="badge freeb">🎁 ${L.free}</span>`:""}
- ${isReserved(l)?`<span class="badge reserved">🔒 ${L.reserved} • ${L.hoursLeft} ${hrs} ${L.hour}</span>`:""}</div>
- <p style="margin-top:14px">${esc(l.desc)}</p>
- <div class="card seller"><div class="avatar">${esc(l.seller.trim()[0])}</div>
- <div class="grow"><b>${esc(l.seller)}</b><br>${starsHTML(l.sellerId)}</div>
- <button class="iconbtn" onclick="toggleFav(${l.id})">${(DB.favs[DB.session]||[]).includes(l.id)?"❤️":"🤍"}</button></div>
- ${mine?"":`<div class="contactrow">
- <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${l.wa}?text=${msg}">💬 ${L.waBtn}</a>
- <a class="btn tg" target="_blank" rel="noopener" href="https://t.me/${esc(l.tg)}">✈️ ${L.tgBtn}</a></div>`}
- <div class="row" style="flex-wrap:wrap">
- ${!mine&&!isReserved(l)?`<button class="btn accent grow" onclick="reserve(${l.id})">🔒 ${L.reserve}</button>`:""}
- ${!mine&&isReserved(l)&&l.reservedBy===DB.session?`<button class="btn danger grow" onclick="release(${l.id})">${L.cancelReserve} (${L.reservedByMe})</button>`:""}
- ${mine&&isReserved(l)?`<button class="btn danger grow" onclick="release(${l.id})">${L.releaseReserve}</button>`:""}
- <button class="btn ghost grow" onclick="shareItem(${l.id},'${esc(l.title).replace(/'/g,"")}')">🔗 ${L.share}</button>
- ${mine?"":`<button class="btn ghost" onclick="reportModal(${l.id})">🚩 ${L.report}</button>`}</div>
- ${!mine&&l.status==="active"?`<button class="btn block" style="margin-top:10px" onclick="completeAndRate(${l.id})">⭐ ${L.completeRate}</button>`:""}
- <div class="note">🏫 ${L.offlineNote}</div>`}
-function reserve(id){const l=DB.listings.find(x=>x.id===id);l.reservedBy=DB.session;l.reservedUntil=Date.now()+24*3600e3;saveDB();render();toast("🔒 "+t().reserved+" — 24 "+t().hour)}
-function release(id){const l=DB.listings.find(x=>x.id===id);l.reservedBy=null;l.reservedUntil=null;saveDB();render()}
-async function shareItem(id,title){const url=location.origin+location.pathname+"#item="+id;
- if(navigator.share){try{await navigator.share({title:"SwapMNU",text:title,url});return}catch(e){}}
- try{await navigator.clipboard.writeText(url);toast(t().linkCopied)}catch(e){prompt(t().copyLink,url)}}
-function openModal(html){$("#sheet").innerHTML=html;$("#modal").classList.add("on")}
-function closeModal(){$("#modal").classList.remove("on")}
-$("#modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
-function reportModal(id){const L=t();openModal(`<h3>🚩 ${L.report}</h3><label>${L.reportReason}</label>
- <textarea id="repReason" rows="3" placeholder="${L.reportPh}"></textarea>
- <button class="btn block" style="margin-top:14px" onclick="sendReport(${id})">${L.sendReport}</button>`)}
-function sendReport(id){const r=$("#repReason").value.trim();if(!r)return;
- DB.reports.push({id:Date.now(),listingId:id,by:DB.session,reason:r,at:Date.now()});saveDB();closeModal();toast(t().reportSent)}
-let rateVal=0,rateTarget=null;
-function completeAndRate(id){const l=DB.listings.find(x=>x.id===id);rateTarget=l;rateVal=0;
- openModal(`<h3 style="text-align:center">⭐ ${t().rateTitle}</h3>
- <p style="text-align:center;color:var(--muted)">${esc(l.seller)}</p>
- <div class="rate-stars">${[1,2,3,4,5].map(n=>`<button onclick="rateVal=${n};document.querySelectorAll('.rate-stars button').forEach((b,i)=>b.classList.toggle('on',i<${n}))">★</button>`).join("")}</div>
- <button class="btn block" onclick="submitRate()">${t().rateSend}</button>`)}
-function submitRate(){if(!rateVal||!rateTarget)return;const l=rateTarget;
- let u=DB.users.find(x=>x.id===l.sellerId);
- if(!u){u={id:l.sellerId,name:l.seller,ratings:[]};DB.users.push(u)}
- u.ratings=u.ratings||[];u.ratings.push(rateVal);
- l.status=l.type==="swap"?"swapped":l.type==="free"?"given":"sold";l.reservedBy=null;l.reservedUntil=null;
- DB.completed++;saveDB();closeModal();detailId=null;location.hash="";view="home";render();toast(t().thanks)}
-/* ---------- Create / Edit ---------- */
-const TPLS={kit:{icon:"📐",cat:"drawing",type:"sale",price:650,ref:600,titleAr:"طقم أدوات رسم هندسي كامل",titleEn:"Full engineering drawing kit",descAr:"مسطرة T + مثلثات + برجل + شنطة أدوات، بحالة ممتازة.",descEn:"T-square, triangles, compass and tool bag, excellent condition."},
-books:{icon:"📚",cat:"books",type:"sale",price:450,ref:420,titleAr:"كتب ترم أول كاملة",titleEn:"Full Term 1 books bundle",descAr:"رياضيات + فيزياء + ميكانيكا، بحالة جيدة.",descEn:"Math, physics and mechanics, good condition."},
-coat:{icon:"🥼",cat:"lab",type:"sale",price:220,ref:200,titleAr:"بالطو معمل أبيض",titleEn:"White lab coat",descAr:"مقاس M، اتلبس مرات قليلة ومغسول.",descEn:"Size M, worn a few times, washed."},
-calc:{icon:"🧮",cat:"calc",type:"sale",price:750,ref:720,titleAr:"آلة حاسبة Casio fx-991ES Plus",titleEn:"Casio fx-991ES Plus calculator",descAr:"شغالة تمام مع الغطاء الأصلي.",descEn:"Works perfectly, original cover included."}};
-let draft=null;
-function newDraft(tpl){const p=tpl?TPLS[tpl]:null;
- draft={title:p?(lang==="ar"?p.titleAr:p.titleEn):"",cat:p?p.cat:"drawing",type:p?p.type:"sale",
- price:p?p.price:"",swapFor:"",cond:"likeNew",term:me()?me().term:"term1",
- desc:p?(lang==="ar"?p.descAr:p.descEn):"",ref:p?p.ref:0,photo:null}}
-function createHTML(){const L=t();if(!draft)newDraft(null);const d=draft;
- return `<h2 class="sec" style="margin-top:2px">➕ ${editId?L.edit:L.create}</h2>
- ${editId?"":`<p style="color:var(--muted);font-size:13px;margin-bottom:8px">${L.tplTitle}</p>
- <div class="templates">${Object.keys(TPLS).map(k=>`<button class="tpl" onclick="newDraft('${k}');render()"><span class="ic">${TPLS[k].icon}</span>${L.tpls[k]}</button>`).join("")}</div>
- <p style="color:var(--muted);font-size:13px">${L.custom}</p>`}
- <div class="card" style="padding:6px 16px 18px;margin-top:10px">
- <label>${L.title}</label><input id="cTitle" value="${esc(d.title)}" placeholder="${L.titlePh}">
- <label>${L.cat}</label><select id="cCat">${Object.keys(CATS).map(c=>`<option value="${c}" ${d.cat===c?"selected":""}>${CATS[c]} ${L.cats[c]}</option>`).join("")}</select>
- <label>${L.type}</label><div class="seg" id="cType">
-  <button data-v="sale" class="${d.type==="sale"?"on":""}" onclick="segPick(this);typeToggle()">💰 ${L.sale}</button>
-  <button data-v="swap" class="${d.type==="swap"?"on":""}" onclick="segPick(this);typeToggle()">⇄ ${L.swap}</button>
-  <button data-v="free" class="${d.type==="free"?"on":""}" onclick="segPick(this);typeToggle()">🎁 ${L.free}</button></div>
- <div id="priceWrap" style="display:${d.type==="sale"?"block":"none"}"><label>${L.price}</label><input id="cPrice" type="number" inputmode="numeric" value="${d.price}">
- ${d.ref?`<div class="ref" style="margin-top:4px">${L.refPrice}: ${L.approx}${d.ref} ${L.egp}</div>`:""}</div>
- <div id="swapWrap" style="display:${d.type==="swap"?"block":"none"}"><label>${L.swapFor}</label><input id="cSwap" value="${esc(d.swapFor)}" placeholder="${L.swapForPh}"></div>
- <label>${L.cond}</label><div class="seg" id="cCond">${["new","likeNew","used"].map(c=>`<button data-v="${c}" class="${d.cond===c?"on":""}" onclick="segPick(this)">${L[c]}</button>`).join("")}</div>
- <label>${L.termTag}</label><div class="seg" id="cTerm">
-  <button data-v="term1" class="${d.term==="term1"?"on":""}" onclick="segPick(this)">${L.term1}</button>
-  <button data-v="term2" class="${d.term==="term2"?"on":""}" onclick="segPick(this)">${L.term2}</button></div>
- <label>${L.desc}</label><textarea id="cDesc" rows="3" placeholder="${L.descPh}">${esc(d.desc)}</textarea>
- <label>${L.photo}</label><input type="file" accept="image/*" onchange="photoPick(this)">
- <div id="photoPrev">${d.photo?`<img src="${d.photo}" style="width:100%;height:150px;object-fit:cover;border-radius:10px;margin-top:8px">`:""}</div>
- <div class="err" id="cErr"></div>
- <button class="btn accent block" style="margin-top:16px" onclick="publish()">${editId?L.save:L.publish}</button></div>`}
-function typeToggle(){const v=segVal("cType");$("#priceWrap").style.display=v==="sale"?"block":"none";$("#swapWrap").style.display=v==="swap"?"block":"none"}
-function photoPick(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{draft.photo=r.result;$("#photoPrev").innerHTML=`<img src="${r.result}" style="width:100%;height:150px;object-fit:cover;border-radius:10px;margin-top:8px">`};r.readAsDataURL(f)}
-function publish(){const L=t();const title=$("#cTitle").value.trim(),type=segVal("cType");
- const price=+$("#cPrice").value||0,swapFor=$("#cSwap").value.trim();
- const err=m=>{const e=$("#cErr");e.textContent=m;e.style.display="block"};
- if(!title)return err(L.errFill);
- if(type==="sale"&&price<=0)return err(L.errFill);
- if(type==="swap"&&!swapFor)return err(L.errFill);
- const u=me();const data={title,cat:$("#cCat").value,type,price:type==="sale"?price:0,swapFor:type==="swap"?swapFor:"",
-  cond:segVal("cCond"),term:segVal("cTerm"),desc:$("#cDesc").value.trim(),photo:draft.photo,
-  ref:draft.ref||(type==="sale"?Math.round(price*0.92/10)*10:0)};
- if(editId){Object.assign(DB.listings.find(l=>l.id===editId),data);editId=null;draft=null;saveDB();view="profile";render();toast(L.updated);return}
- const item={id:DB.nextId++,sellerId:u.id,seller:u.name,...data,createdAt:Date.now(),status:"active",
-  reservedBy:null,reservedUntil:null,wa:u.wa,tg:u.tg||"swapmnu_demo"};
- DB.listings.unshift(item);draft=null;saveDB();view="home";F={q:"",cat:"all",type:"all",cond:"all",term:"all",sort:"newest"};render();toast(L.published);
- const m=wantedMatches().filter(x=>x.id===item.id);if(m.length)setTimeout(()=>toast("🔔 "+L.alertMatch),600)}
-/* ---------- Wanted ---------- */
-function wantedMatches(){if(!DB.session)return[];const ws=DB.wanted[DB.session]||[];
- return DB.listings.filter(l=>l.status==="active"&&l.sellerId!==DB.session&&ws.some(w=>
-  (w.cat==="all"||l.cat===w.cat)&&(!w.kw||(l.title+" "+l.desc).toLowerCase().includes(w.kw.toLowerCase()))))}
-function wantedHTML(){const L=t();const ws=DB.wanted[DB.session]||[];const matches=wantedMatches();
- return `<h2 class="sec" style="margin-top:2px">🔔 ${L.wantedTitle}</h2><p style="color:var(--muted);font-size:13px">${L.wantedSub}</p>
- <div class="card" style="padding:6px 16px 18px;margin-top:12px">
- <label>${L.keyword}</label><input id="wKw" placeholder="${L.keywordPh}">
- <label>${L.cat}</label><select id="wCat"><option value="all">${L.allCats}</option>${Object.keys(CATS).map(c=>`<option value="${c}">${CATS[c]} ${L.cats[c]}</option>`).join("")}</select>
- <button class="btn accent block" style="margin-top:16px" onclick="addWanted()">${L.addWanted}</button></div>
- <h2 class="sec">${L.myWanted}</h2>
- ${ws.length?ws.map((w,i)=>{const n=matches.filter(l=>(w.cat==="all"||l.cat===w.cat)&&(!w.kw||(l.title+" "+l.desc).toLowerCase().includes(w.kw.toLowerCase()))).length;
-  return `<div class="card mylist"><div class="grow"><b>${esc(w.kw||L.all)}</b> <span class="badge">${w.cat==="all"?L.allCats:L.cats[w.cat]}</span>
-  <div class="ref">${n} ${L.matches}</div></div><button class="iconbtn" onclick="delWanted(${i})">🗑️</button></div>`}).join("")
- :`<div class="empty"><span class="big">🔔</span>${L.noWanted}</div>`}
- ${matches.length?`<h2 class="sec">🎯 ${L.matches}</h2><div class="grid">${matches.map(cardHTML).join("")}</div>`:""}`}
-function addWanted(){const kw=$("#wKw").value.trim(),cat=$("#wCat").value;if(!kw&&cat==="all")return;
- DB.wanted[DB.session]=DB.wanted[DB.session]||[];DB.wanted[DB.session].push({kw,cat});saveDB();render()}
-function delWanted(i){DB.wanted[DB.session].splice(i,1);saveDB();render()}
-/* ---------- Profile / Admin ---------- */
-function profileHTML(){const L=t();const u=me();
- const mine=DB.listings.filter(l=>l.sellerId===u.id);
- const statusBadge=l=>l.status!=="active"?`<span class="badge done">${L[l.status]||l.status}</span>`
-  :isReserved(l)?`<span class="badge reserved">🔒 ${L.reserved}</span>`:"";
- return `<div class="card seller" style="margin-top:2px"><div class="avatar">${esc(u.name.trim()[0])}</div>
- <div class="grow"><b style="font-size:17px">${esc(u.name)}</b><br>
- <span style="color:var(--muted);font-size:12.5px">${u.id} • ${L.depts[u.dept]||""} • ${u.term==="term1"?L.term1:L.term2}</span><br>${starsHTML(u.id)}</div></div>
- <h2 class="sec">📦 ${L.myListings}</h2>
- ${mine.length?mine.map(l=>`<div class="card mylist"><div class="thumb">${l.photo?`<img src="${l.photo}">`:CATS[l.cat]}</div>
-  <div class="grow"><b style="font-size:14px">${esc(l.title)}</b>${priceHTML(l)}
-  <div class="badges"><span class="badge ${l.term}">${l.term==="term1"?L.term1:L.term2}</span>${statusBadge(l)}</div>
-  ${l.status==="active"?`<div class="row" style="margin-top:8px;flex-wrap:wrap">
-   <button class="iconbtn" onclick="startEdit(${l.id})">✏️ ${L.edit}</button>
-   <button class="iconbtn" onclick="markDone(${l.id})">✅ ${l.type==="swap"?L.markSwapped:l.type==="free"?L.markGiven:L.markSold}</button>
-   ${isReserved(l)?`<button class="iconbtn" onclick="release(${l.id})">🔓 ${L.releaseReserve}</button>`:""}
-   <button class="iconbtn" onclick="delItem(${l.id})">🗑️ ${L.del}</button></div>`:""}</div></div>`).join("")
- :`<div class="empty"><span class="big">📦</span>${L.noMine}</div>`}
- <h2 class="sec">📞 ${L.contact}</h2>
- <div class="card" style="padding:6px 16px 18px">
- <label>${L.wa}</label><input id="pWa" value="${esc(u.wa)}" inputmode="tel">
- <label>${L.tg}</label><input id="pTg" value="${esc(u.tg||"")}">
- <button class="btn block" style="margin-top:14px" onclick="saveContact()">${L.updateContact}</button></div>
- ${u.admin?`<h2 class="sec">🛡️ ${L.admin} — ${L.reports} (${DB.reports.length})</h2>
- ${DB.reports.length?DB.reports.map(r=>{const l=DB.listings.find(x=>x.id===r.listingId);
-  return `<div class="card mylist"><div class="grow"><b>${l?esc(l.title):"—"}</b>
-  <div style="font-size:13px;color:var(--red)">🚩 ${esc(r.reason)}</div>
-  <div class="ref">${r.by} • ${new Date(r.at).toLocaleDateString(lang==="ar"?"ar-EG":"en-GB")}</div></div>
-  <div class="row"><button class="iconbtn" onclick="dismissReport(${r.id})">${L.dismiss}</button>
-  ${l?`<button class="iconbtn" onclick="adminDel(${r.id},${l.id})">🗑️ ${L.delListing}</button>`:""}</div></div>`}).join("")
- :`<div class="card" style="padding:16px;color:var(--muted)">${L.noReports}</div>`}`:""}
- <button class="btn danger block" style="margin-top:22px" onclick="DB.session=null;saveDB();view='home';render()">🚪 ${L.logout}</button>`}
-function startEdit(id){const l=DB.listings.find(x=>x.id===id);editId=id;
- draft={title:l.title,cat:l.cat,type:l.type,price:l.price,swapFor:l.swapFor,cond:l.cond,term:l.term,desc:l.desc,ref:l.ref,photo:l.photo};
- view="add";render();window.scrollTo(0,0)}
-function markDone(id){const l=DB.listings.find(x=>x.id===id);
- l.status=l.type==="swap"?"swapped":l.type==="free"?"given":"sold";l.reservedBy=null;l.reservedUntil=null;
- DB.completed++;saveDB();render();toast("✅ "+t().doneOps+": "+DB.completed)}
-function delItem(id){if(!confirm(t().confirmDel))return;DB.listings=DB.listings.filter(l=>l.id!==id);saveDB();render();toast(t().deleted)}
-function saveContact(){const u=me();u.wa=$("#pWa").value.replace(/\D/g,"");u.tg=$("#pTg").value.trim().replace("@","");
- DB.listings.forEach(l=>{if(l.sellerId===u.id){l.wa=u.wa;l.tg=u.tg}});saveDB();toast(t().updated)}
-function dismissReport(id){DB.reports=DB.reports.filter(r=>r.id!==id);saveDB();render()}
-function adminDel(rid,lid){DB.listings=DB.listings.filter(l=>l.id!==lid);DB.reports=DB.reports.filter(r=>r.id!==rid);saveDB();render();toast(t().deleted)}
-/* ---------- Chrome actions / init ---------- */
-$("#langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";DB.lang=lang;saveDB();render()};
-$("#themeBtn").onclick=()=>{DB.theme=DB.theme==="dark"?"light":"dark";saveDB();applyChrome()};
-function fromHash(){const m=location.hash.match(/item=(\d+)/);
- if(m&&me()){const l=DB.listings.find(x=>x.id===+m[1]);if(l){detailId=l.id;render();return}}}
-window.addEventListener("hashchange",fromHash);
-render();fromHash();
+  <select onchange="filters.cat=this.value;render()">
+   <option value="all">${t("category")}: ${t("all")}</option>
+   ${CATS.map(c=>`<option value="${c.id}" ${filters.cat===c.id?"selected":""}>${c.icon} ${c[S.lang]}</option>`).join("")}
+  </select>
+  <select onchange="filters.cond=this.value;render()">
+   <option value="all">${t("anyCond")}</option>
+   <option value="new" ${filters.cond==="new"?"selected":""}>${t("condNew")}</option>
+   <option value="like_new" ${filters.cond==="like_new"?"selected":""}>${t("condLike")}</option>
+   <option value="used" ${filters.cond==="used"?"selected":""}>${t("condUsed")}</option>
+  </select>
+  <select onchange="filters.sort=this.value;render()">
+   <option value="new" ${filters.sort==="new"?"selected":""}>${t("sortNew")}</option>
+   <option value="low" ${filters.sort==="low"?"selected":""}>${t("sortLow")}</option>
+   <option value="high" ${filters.sort==="high"?"selected":""}>${t("sortHigh")}</option>
+  </select>
+  <button class="btn gold" onclick="go('assistant')">🤖 ${t("assistantName")}</button>
+ </div>
+ <div id="feed">${list.length?`<div class="grid">${list.map(cardHtml).join("")}</div>`:`<div class="empty">${t("noResults")}</div>`}</div>`;
+}
+function renderFeedOnly(){
+ const q=$("q"),pos=q?q.selectionStart:0;
+ render();
+ const nq=$("q");if(nq){nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}}
+}
+function favsHtml(){
+ const u=me(),ids=S.favs[u.code]||[];
+ const list=myListings().filter(l=>ids.includes(l.id));
+ return `<h2 class="sec">♥ ${t("favs")}</h2>${list.length?`<div class="grid">${list.map(cardHtml).join("")}</div>`:`<div class="empty">${t("noFavs")}</div>`}`;
+}
+function toggleFav(id){
+ const u=me();S.favs[u.code]=S.favs[u.code]||[];
+ const i=S.favs[u.code].indexOf(id);
+ if(i>=0)S.favs[u.code].splice(i,1);else S.favs[u.code].push(id);
+ save();render();
+}
+function wantedHtml(){
+ const u=me(),wants=S.wanted[u.code]||[],matches=wantedMatches();
+ return `<h2 class="sec">🔔 ${t("wanted")}</h2><p class="muted">${t("wantedSub")}</p>
+ <div class="searchrow"><input id="wantInput" placeholder="${t("wantedPh")}"><button class="btn gold" style="flex:none;width:auto" onclick="addWanted()">${t("addWanted")}</button></div>
+ ${wants.length?wants.map((w,i)=>`<div class="list-row"><div class="grow">🔎 ${esc(w)}</div><button class="btn small ghost" onclick="delWanted(${i})">${t("del")}</button></div>`).join(""):`<div class="empty">${t("noWanted")}</div>`}
+ <h2 class="sec">${t("matches")}</h2>
+ ${matches.length?`<div class="grid">${matches.map(cardHtml).join("")}</div>`:`<div class="empty">${t("noResults")}</div>`}`;
+}
+function addWanted(){
+ const v=$("wantInput").value.trim();if(!v)return;
+ const u=me();S.wanted[u.code]=S.wanted[u.code]||[];S.wanted[u.code].push(v);save();render();
+}
+function delWanted(i){const u=me();S.wanted[u.code].splice(i,1);save();render();}
+function postHtml(edit){
+ const l=edit||{title:"",desc:"",cat:"tools",type:"sale",price:"",swapFor:"",cond:"used",photo:""};
+ return `<h2 class="sec">➕ ${t("postTitle")}</h2>
+ <div class="card">
+  <label>${t("title")}</label><input id="pTitle" placeholder="${t("titlePh")}" value="${esc(l.title)}">
+  <label>${t("category")}</label>
+  <select id="pCat">${CATS.map(c=>`<option value="${c.id}" ${l.cat===c.id?"selected":""}>${c.icon} ${c[S.lang]}</option>`).join("")}</select>
+  <label>${t("type")}</label>
+  <select id="pType" onchange="document.getElementById('pPriceRow').style.display=this.value==='sale'?'block':'none';document.getElementById('pSwapRow').style.display=this.value==='swap'?'block':'none'">
+   <option value="sale" ${l.type==="sale"?"selected":""}>${t("sale")}</option>
+   <option value="swap" ${l.type==="swap"?"selected":""}>${t("swap")}</option>
+   <option value="free" ${l.type==="free"?"selected":""}>${t("free")}</option>
+  </select>
+  <div id="pPriceRow" style="display:${l.type==="sale"?"block":"none"}"><label>${t("price")}</label><input id="pPrice" type="number" min="0" value="${l.price||""}"></div>
+  <div id="pSwapRow" style="display:${l.type==="swap"?"block":"none"}"><label>${t("swapWant")}</label><input id="pSwap" value="${esc(l.swapFor||"")}"></div>
+  <label>${t("condition")}</label>
+  <select id="pCond">
+   <option value="new" ${l.cond==="new"?"selected":""}>${t("condNew")}</option>
+   <option value="like_new" ${l.cond==="like_new"?"selected":""}>${t("condLike")}</option>
+   <option value="used" ${l.cond==="used"?"selected":""}>${t("condUsed")}</option>
+  </select>
+  <label>${t("description")}</label><textarea id="pDesc" rows="3" placeholder="${t("descPh")}">${esc(l.desc)}</textarea>
+  <label>${t("photo")}</label><input id="pPhoto" type="file" accept="image/*">
+  <div id="photoPrev">${l.photo?`<img src="${l.photo}" style="max-width:140px;border-radius:12px;margin-top:8px">`:""}</div>
+  <div class="err" id="postErr"></div>
+  <div style="height:14px"></div>
+  <button class="btn" onclick="publishListing()">${edit?t("save"):t("publish")}</button>
+ </div>`;
+}
+function publishListing(){
+ const u=me(),title=$("pTitle").value.trim(),desc=$("pDesc").value.trim(),type=$("pType").value;
+ const price=Number($("pPrice").value||0),swapFor=$("pSwap").value.trim();
+ const err=$("postErr");
+ if(!title||!desc||(type==="sale"&&!(price>0))||(type==="swap"&&!swapFor)){err.textContent=t("fillAll");err.style.display="block";return;}
+ const cat=$("pCat").value;
+ const ref=type==="sale"?Math.round(price*1.12/10)*10:0;
+ if(editingId){
+  const l=S.listings.find(x=>x.id===editingId);
+  Object.assign(l,{title,desc,cat,type,price,swapFor,cond:$("pCond").value,ref,photo:window._photoData||l.photo||""});
+  editingId="";
+ }else{
+  S.listings.unshift({id:"u"+Date.now(),fac:u.fac,dept:u.dept||"",title,desc,cat,type,price,swapFor,ref,cond:$("pCond").value,
+   seller:u.name,rating:(S.ratings[u.code]||{avg:5}).avg,wa:u.wa,tg:u.tg,status:"available",reservedBy:"",reservedUntil:0,
+   created:Date.now(),icon:(CATS.find(c=>c.id===cat)||{}).icon||"📦",photo:window._photoData||""});
+ }
+ window._photoData="";save();toast(t("published"));go("home");
+}
+function profileHtml(){
+ const u=me(),mine=S.listings.filter(l=>l.seller===u.name&&l.fac===u.fac);
+ const reports=S.reports;
+ return `<section class="hero">
+  <span class="faculty-tag">${fac(u.fac).icon} ${esc(facName(u.fac))}${u.dept?" · "+esc(u.dept):""}</span>
+  <h1>${esc(u.name)}${u.role==="admin"?" · "+t("adminTag"):""}</h1>
+  <p>${t("codeLabel")}: <span class="mnu-ltr">${esc(u.code)}</span>${u.dept?" · "+esc(deptName(u.dept)):""}</p>
+ </section>
+ <h2 class="sec">${t("updateContact")}</h2>
+ <div class="card">
+  <label>${t("whatsapp")}</label><input id="cWa" value="${esc(u.wa||"")}" inputmode="tel">
+  <label>${t("telegram")}</label><input id="cTg" value="${esc(u.tg||"")}">
+  <div style="height:12px"></div><button class="btn ghost" onclick="saveContact()">${t("save")}</button>
+ </div>
+ <h2 class="sec">${t("myListings")}</h2>
+ ${mine.length?mine.map(l=>`<div class="list-row"><div class="thumb" style="width:42px;height:42px;font-size:21px">${esc(l.icon||"📦")}</div>
+   <div class="grow"><b>${esc(l.title)}</b><div class="muted">${l.status==="completed"?t("done"):typeName(l.type)+(isReserved(l)?" · 🔒 "+t("reserved"):"")}</div></div>
+   ${l.status!=="completed"?`<button class="btn small ghost" onclick="editListing('${l.id}')">${t("edit")}</button>
+   <button class="btn small gold" onclick="completeListing('${l.id}')">${t("markDone")}</button>`:""}
+   <button class="btn small danger" onclick="deleteListing('${l.id}')">${t("del")}</button></div>`).join("")
+  :`<div class="empty">${t("noResults")}</div>`}
+ ${u.role==="admin"?`<h2 class="sec">🛡️ ${t("adminPanel")}</h2>
+  ${reports.length?reports.map((r,i)=>{const l=S.listings.find(x=>x.id===r.listingId);return `<div class="list-row"><div class="grow"><b>${esc(l?l.title:r.listingId)}</b><div class="muted">${esc(r.reason)} · ${esc(r.by)}</div></div>
+   <button class="btn small ghost" onclick="dismissReport(${i})">${t("dismiss")}</button>
+   <button class="btn small danger" onclick="adminDelete('${r.listingId}',${i})">${t("delListing")}</button></div>`;}).join("")
+  :`<div class="empty">${t("noReports")}</div>`}`:""}
+ <div style="height:18px"></div>
+ <button class="btn danger" onclick="logout()">${t("logout")}</button>`;
+}
+function saveContact(){const u=me();u.wa=$("cWa").value.replace(/\D/g,"");u.tg=$("cTg").value.trim().replace(/^@/,"");save();toast(t("saved"));}
+function editListing(id){editingId=id;view="post";applyChrome();$("app").innerHTML=postHtml(S.listings.find(l=>l.id===id));attachPhoto();window.scrollTo({top:0});}
+function attachPhoto(){const inp=$("pPhoto");if(!inp)return;inp.addEventListener("change",function(){const f=this.files[0];if(!f)return;const r=new FileReader();r.onload=function(){window._photoData=r.result;$("photoPrev").innerHTML='<img src="'+r.result+'" style="max-width:140px;border-radius:12px;margin-top:8px">';};r.readAsDataURL(f);});}
+function deleteListing(id){S.listings=S.listings.filter(l=>l.id!==id);save();render();}
+function completeListing(id){const l=S.listings.find(x=>x.id===id);if(l&&l.status!=="completed"){l.status="completed";S.completed++;save();}render();}
+function dismissReport(i){S.reports.splice(i,1);save();render();}
+function adminDelete(id,i){S.listings=S.listings.filter(l=>l.id!==id);S.reports.splice(i,1);save();render();}
+function logout(){S.session="";save();view="home";chatLog=[];render();}
+function openSheet(html){$("sheetBox").innerHTML=html;$("sheetWrap").classList.add("open");}
+function closeSheet(){$("sheetWrap").classList.remove("open");if(location.hash.startsWith("#item="))history.replaceState(null,"",location.pathname+location.search);}
+$("sheetWrap").addEventListener("click",e=>{if(e.target.id==="sheetWrap")closeSheet();});
+function openDetail(id){
+ const l=S.listings.find(x=>x.id===id);if(!l)return;
+ const u=me();
+ if(l.fac!==u.fac&&u.role!=="admin"){toast(t("noResults"));return;}
+ history.replaceState(null,"","#item="+id);
+ const res=isReserved(l),mine=l.seller===u.name,hrs=res?Math.max(1,Math.ceil((l.reservedUntil-Date.now())/3600e3)):0;
+ const msg=encodeURIComponent(t("hiMsg").replace("{name}",l.seller).replace("{title}",l.title));
+ openSheet(`
+  <button class="close-x" onclick="closeSheet()">✕</button>
+  <div class="thumb" style="width:76px;height:76px;font-size:40px">${l.photo?`<img src="${l.photo}" alt="">`:esc(l.icon||"📦")}</div>
+  <h2 style="margin-top:10px">${esc(l.title)}</h2>
+  <div class="badges">
+   <span class="badge fac">${fac(l.fac).icon} ${esc(facName(l.fac))}${l.dept?" · "+esc(l.dept):""}</span>
+   <span class="badge ${l.type}">${typeName(l.type)}</span>
+   <span class="badge">${catName(l.cat)}</span><span class="badge">${condName(l.cond)}</span>
+   ${res?`<span class="badge reserved">🔒 ${t("reserved")} · ${t("hoursLeft").replace("{n}",hrs)}</span>`:""}
+  </div>
+  <div style="margin-top:10px">${priceHtml(l)}</div>
+  <label>${t("description")}</label><p style="margin:0">${esc(l.desc)}</p>
+  <label>${t("seller")}</label>
+  <div class="list-row" style="margin:0"><div class="grow"><b>${esc(l.seller)}</b><div class="muted">${esc(facName(l.fac))}${l.dept?" · "+esc(deptName(l.dept)):""}</div></div><span class="stars">${stars(l.rating)}</span></div>
+  <p class="muted">📍 ${t("offlineNote")}</p>
+  ${!mine?`<div class="row">
+    ${l.wa?`<a class="btn wa" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${esc(l.wa)}?text=${msg}">${t("contactWa")}</a>`:""}
+    ${l.tg?`<a class="btn tg" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://t.me/${esc(l.tg)}">${t("contactTg")}</a>`:""}
+   </div><div style="height:9px"></div>
+   ${res&&l.reservedBy===u.code?`<button class="btn gold" onclick="rateFlow('${l.id}')">${t("completeRate")}</button><div style="height:9px"></div>
+     <button class="btn ghost" onclick="unreserve('${l.id}')">${t("cancelReserve")}</button>`
+    :res?`<button class="btn ghost" disabled>🔒 ${t("reserved")}</button>`
+    :`<button class="btn" onclick="reserve('${l.id}')">${t("reserve24")}</button>`}
+   <div style="height:9px"></div>
+   <div class="row"><button class="btn ghost" onclick="shareListing('${l.id}')">🔗 ${t("share")}</button>
+   <button class="btn ghost" onclick="reportFlow('${l.id}')">🚩 ${t("report")}</button></div>`
+  :`<div class="row"><button class="btn ghost" onclick="shareListing('${l.id}')">🔗 ${t("share")}</button>
+    ${res?`<button class="btn gold" onclick="unreserve('${l.id}')">${t("releaseReserve")}</button>`:""}</div>`}
+ `);
+}
+function reserve(id){const l=S.listings.find(x=>x.id===id);l.reservedBy=me().code;l.reservedUntil=Date.now()+24*3600e3;save();toast(t("reservedOk"));openDetail(id);render();}
+function unreserve(id){const l=S.listings.find(x=>x.id===id);l.reservedBy="";l.reservedUntil=0;save();toast(t("reserveReleased"));openDetail(id);render();}
+async function shareListing(id){
+ const l=S.listings.find(x=>x.id===id);
+ const url=location.origin+location.pathname+"#item="+id;
+ try{if(navigator.share){await navigator.share({title:"SwapMNU — "+l.title,text:l.title,url});return;}}catch(e){}
+ try{await navigator.clipboard.writeText(url);toast(t("copied"));}catch(e){prompt(t("share"),url);}
+}
+function reportFlow(id){
+ openSheet(`<button class="close-x" onclick="closeSheet()">✕</button><h2>🚩 ${t("report")}</h2>
+  <label>${t("reportWhy")}</label><textarea id="repReason" rows="3"></textarea>
+  <div style="height:14px"></div><button class="btn danger" onclick="sendReport('${id}')">${t("reportSend")}</button>`);
+}
+function sendReport(id){
+ S.reports.push({listingId:id,reason:$("repReason").value.trim()||"—",by:me().name,at:Date.now()});
+ save();closeSheet();toast(t("reported"));
+}
+let rateVal=5;
+function rateFlow(id){
+ const l=S.listings.find(x=>x.id===id);rateVal=5;
+ openSheet(`<button class="close-x" onclick="closeSheet()">✕</button><h2>⭐ ${t("rateSeller")}</h2>
+  <p class="muted">${t("rateQ").replace("{name}",esc(l.seller))}</p>
+  <div class="rate-stars" id="rateStars">${[1,2,3,4,5].map(n=>`<button class="${n<=5?"on":""}" onclick="setRate(${n})">★</button>`).join("")}</div>
+  <button class="btn gold" onclick="sendRate('${id}')">${t("rateSend")}</button>`);
+}
+function setRate(n){rateVal=n;[...$("rateStars").children].forEach((b,i)=>b.classList.toggle("on",i<n));}
+function sendRate(id){
+ const l=S.listings.find(x=>x.id===id);
+ l.rating=rateVal;l.status="completed";l.reservedBy="";l.reservedUntil=0;S.completed++;
+ save();closeSheet();toast(t("thanksRate"));render();
+}
+function assistantHtml(){
+ const u=me();
+ if(!chatLog.length)chatLog=[{who:"bot",text:t("hello").replace("{name}",u.name.split(" ")[0]).replace("{fac}",facName(u.fac))}];
+ return `<h2 class="sec">🤖 ${t("assistantName")}</h2><p class="muted">${t("assistantSub")} · ${fac(u.fac).icon} ${esc(facName(u.fac))}</p>
+ <div class="quick">
+  <button class="chip" onclick="askQuick(this.textContent)">${t("q1")}</button>
+  <button class="chip" onclick="askQuick(this.textContent)">${t("q2")}</button>
+  <button class="chip" onclick="askQuick(this.textContent)">${t("q3")}</button>
+  <button class="chip" onclick="askQuick(this.textContent)">${t("q4")}</button>
+ </div>
+ <div class="chat" id="chatBox">${chatLog.map(m=>`<div class="msg ${m.who}">${esc(m.text)}${m.items?m.items.map(id=>{const l=S.listings.find(x=>x.id===id);return l?`<div class="mini"><b>${esc(l.icon||"📦")} ${esc(l.title)}</b><br>${l.type==="sale"?l.price.toLocaleString()+" "+t("egp"):l.type==="swap"?"🔄 "+t("swapFor")+": "+esc(l.swapFor):"🎁 "+t("free")} · ${esc(l.seller)}<br><button class="btn small ghost" style="margin-top:6px" onclick="openDetail('${l.id}')">${t("details")}</button></div>`:"";}).join(""):""}</div>`).join("")}</div>
+ <div class="chatbar"><input id="chatInput" placeholder="${t("chatPh")}" onkeydown="if(event.key==='Enter')sendChat()">
+ <button class="btn gold" onclick="sendChat()">${t("send")}</button></div>`;
+}
+function scrollChat(){setTimeout(()=>window.scrollTo({top:document.body.scrollHeight}),30);}
+function askQuick(q){$("chatInput").value=q;sendChat();}
+function sendChat(){
+ const inp=$("chatInput"),q=inp.value.trim();if(!q)return;
+ chatLog.push({who:"me",text:q});
+ chatLog.push(assistantReply(q));
+ render();
+}
+function assistantReply(q){
+ const s=q.toLowerCase(),list=myListings();
+ const has=(...ws)=>ws.some(w=>s.includes(w));
+ if(has("مجان","free","ببلاش")){
+  const free=list.filter(l=>l.type==="free");
+  return free.length?{who:"bot",text:t("freeList"),items:free.map(l=>l.id)}:{who:"bot",text:t("noFree")};
+ }
+ if(has("أرخص","ارخص","cheapest","أقل سعر","اقل سعر")){
+  const sale=list.filter(l=>l.type==="sale").sort((a,b)=>a.price-b.price).slice(0,3);
+  return sale.length?{who:"bot",text:t("cheapest"),items:sale.map(l=>l.id)}:{who:"bot",text:t("notFound")};
+ }
+ if(has("انشر","أنشر","post","أبيع","ابيع","إعلان جديد","اعلان جديد"))return{who:"bot",text:t("howPost")};
+ if(has("احجز","أحجز","حجز","reserve"))return{who:"bot",text:t("howReserve")};
+ if(has("تواصل","واتساب","تيليجرام","whatsapp","telegram","contact","أكلم","اكلم"))return{who:"bot",text:t("howContact")};
+ if(has("كلية","كليتي","faculty","ليه مش شايف"))return{who:"bot",text:t("howFaculty")};
+ if(has("سعر","الأسعار","price")&&!list.some(l=>matchText(l,q)))return{who:"bot",text:t("howPrice")};
+ const hits=list.filter(l=>matchText(l,q)).slice(0,5);
+ if(hits.length)return{who:"bot",text:t("foundN").replace("{n}",hits.length),items:hits.map(l=>l.id)};
+ if(has("سلام","أهلا","اهلا","هاي","hi","hello"))return{who:"bot",text:t("hello").replace("{name}",me().name.split(" ")[0]).replace("{fac}",facName(me().fac))};
+ return{who:"bot",text:t("notFound")+" "+t("fallback")};
+}
+$("langBtn").addEventListener("click",()=>{S.lang=S.lang==="ar"?"en":"ar";chatLog=[];save();render();});
+$("themeBtn").addEventListener("click",()=>{S.theme=S.theme==="dark"?"light":"dark";save();applyChrome();});
+render();
+if(location.hash.startsWith("#item=")&&me())openDetail(location.hash.slice(6));
 </script>
 </body>
 </html>
