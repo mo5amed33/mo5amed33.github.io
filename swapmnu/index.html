@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A2145">
-<title>SwapMNU — سوق ومبادلة طلاب جامعة المنصورة الأهلية</title>
+<title>SwapMNU — منصة تبادل طلاب الجامعة</title>
 <style>
 :root{
   --mnu-navy:#0A2145; --mnu-golden:#CC9831; --mnu-white:#FFFFFF; --mnu-off-white:#F7F7F7;
@@ -83,7 +83,7 @@ article.card:active{transform:scale(.985)}
 html[data-theme="dark"] .badge.sale,html[data-theme="dark"] .badge.swap,html[data-theme="dark"] .badge.free,html[data-theme="dark"] .badge.reserved{background:var(--surface2)}
 .price{font-size:18px;font-weight:800}
 .price small{font-size:12px;color:var(--muted);font-weight:600}
-.ref{font-size:12px;color:var(--muted)}
+
 .seller{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
 .stars{color:var(--gold);letter-spacing:1px}
 .btn{background:var(--mnu-navy);color:#fff;border:1px solid var(--mnu-navy);border-radius:11px;padding:10px 16px;font-weight:700;width:100%}
@@ -91,7 +91,7 @@ html[data-theme="dark"] .btn{background:var(--gold);color:#0A2145;border-color:v
 .btn.ghost{background:var(--surface);color:var(--text);border-color:var(--border)}
 .btn.gold{background:linear-gradient(135deg,#CC9831,#E3B95C);color:#0A2145;border-color:var(--gold)}
 .btn.wa{background:#1FA855;border-color:#1FA855;color:#fff}
-.btn.tg{background:#229ED9;border-color:#229ED9;color:#fff}
+
 .btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
 .btn.small{width:auto;padding:7px 13px;font-size:13px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
@@ -145,9 +145,7 @@ html[data-theme="dark"] .msg.me{background:var(--gold);color:#0A2145}
 .chatbar button{flex:none;width:auto}
 .quick{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
 .quick::-webkit-scrollbar{display:none}
-footer{border-top:1px solid var(--border);background:var(--surface);margin-top:26px}
-.fwrap{max-width:1080px;margin:0 auto;padding:22px 14px 110px;text-align:center;color:var(--muted);font-size:13px}
-.fwrap b{color:var(--text)}
+footer{border-top:3px solid var(--gold);background:linear-gradient(180deg,#0A2145,#06152D);margin-top:30px} .fwrap{max-width:1080px;margin:0 auto;padding:26px 16px calc(118px + env(safe-area-inset-bottom));text-align:center;color:#C7D3E6;font-size:13px;line-height:1.9} .fwrap b{color:#fff;font-size:15px} .fwrap a{color:#E3B95C;text-decoration:none} .fwrap .muted{color:#93A7C4}
 .rate-stars{font-size:30px;display:flex;gap:6px;justify-content:center;margin:12px 0}
 .rate-stars button{background:none;border:none;color:var(--border);padding:0}
 .rate-stars button.on{color:var(--gold)}
@@ -185,7 +183,7 @@ footer .flogo{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2
 <body>
 <header><div class="hwrap">
   <img class="crest" id="crestImg" alt="MNU">
-  <div class="brand"><b>SwapMNU</b><span id="brandSub"></span></div>
+  <div class="brand"><b>SwapMNU</b></div>
   <span class="demo-badge" id="demoBadge"></span>
   <button class="icon-btn" id="themeBtn" aria-label="Theme">🌙</button>
   <button class="icon-btn" id="langBtn">EN</button>
@@ -278,37 +276,34 @@ function seedListings(){
  ];
 }
 const T={
-ar:{brandSub:"سوق ومبادلة طلاب جامعة المنصورة الأهلية",demo:"تجريبي",login:"دخول",signup:"حساب جديد",
-authSub:"سوق طلاب الجامعة — بيع وبدّل أدواتك وكتبك مع زمايلك في كليتك",
+ar:{demo:"تجريبي",login:"دخول",signup:"حساب جديد",
+authSub:"منصة تبادل طلاب الجامعة — أدوات وكتب مع زمايلك في كليتك",
 code:"كود الجامعة",codePh:"مثال: ENG1001",password:"كلمة المرور",password2:"تأكيد كلمة المرور",
 next:"التالي",back:"رجوع",confirmYou:"ده انت؟",yesMe:"أيوه، ده أنا",notMe:"لأ، الكود غلط",
-faculty:"الكلية",dept:"القسم",whatsapp:"رقم واتساب",telegram:"يوزر تيليجرام",optional:"اختياري",
+faculty:"الكلية",dept:"القسم",whatsapp:"رقم واتساب",optional:"اختياري",
 createAccount:"إنشاء الحساب",loginBtn:"دخول",codeErr:"الكود مش صحيح أو مسجل قبل كده. اتأكد وحاول تاني.",
 loginErr:"الكود أو كلمة المرور غلط.",passShort:"كلمة المرور 6 حروف على الأقل.",passMatch:"كلمتين المرور مش زي بعض.",
-needContact:"حط رقم واتساب أو يوزر تيليجرام عشان زمايلك يوصلوا لك.",
+needContact:"حط رقم واتساب عشان زمايلك يوصلوا لك.",
 demoHint:"أكواد تجريبية للدخول: ENG1001 / MED1001 / PHA1001 — الباسورد demo1234",
 home:"الرئيسية",favs:"المفضلة",post:"نشر",assistant:"المساعد",profile:"حسابي",
-heroTitle:"بيع وبدّل مع زمايلك في الكلية",heroSub:"أدوات وكتب وبالطو — الدفع والتسليم وش لوش جوه الجامعة.",
-completed:"عملية تمت بنجاح",available:"إعلان متاح في كليتك",
+greet:"أهلًا يا {name}",
 searchPh:"دور على أداة، كتاب، بالطو…",all:"الكل",sale:"بيع",swap:"تبديل",free:"مجانًا 🎁",
 condNew:"جديد",condLike:"شبه جديد",condUsed:"مستعمل",anyCond:"أي حالة",
 sortNew:"الأحدث",sortLow:"السعر: من الأقل",sortHigh:"السعر: من الأعلى",
-egp:"جنيه",refPrice:"السعر الاسترشادي للمستعمل",approx:"حوالي",swapFor:"عايز بداله",
+egp:"جنيه",swapFor:"عايز بداله",
 reserved:"محجوز",hoursLeft:"فاضل {n} ساعة",details:"التفاصيل",noResults:"مفيش إعلانات مطابقة في كليتك دلوقتي.",
 wantedBanner:"🔔 فيه {n} إعلان مطابق للي بتدور عليه",viewWanted:"شوفهم",
 reserve24:"احجز 24 ساعة",cancelReserve:"إلغاء الحجز",releaseReserve:"فك الحجز",
-contactWa:"تواصل واتساب",contactTg:"تواصل تيليجرام",share:"مشاركة",report:"إبلاغ",
+contactWa:"تواصل واتساب",share:"مشاركة",
 offlineNote:"الدفع والتسليم وش لوش جوه الجامعة. اتفقوا على مكان وميعاد في الكلية.",
 seller:"البائع",condition:"الحالة",category:"التصنيف",type:"النوع",description:"الوصف",
 hiMsg:"أهلًا {name}، شفت إعلانك «{title}» على SwapMNU ومهتم بيه. لسه متاح؟",
-copied:"اتنسخ رابط الإعلان ✅",reported:"وصل بلاغك للإدارة، شكرًا ✅",reportWhy:"سبب الإبلاغ",
-reportSend:"إرسال البلاغ",reservedOk:"اتحجز لك 24 ساعة ✅",reserveReleased:"اتلغى الحجز",
+copied:"اتنسخ رابط الإعلان ✅",reservedOk:"اتحجز لك 24 ساعة ✅",reserveReleased:"اتلغى الحجز",
 postTitle:"انشر إعلان",title:"العنوان",titlePh:"مثال: عدة رسم هندسي كاملة",descPh:"اكتب حالة الحاجة وأي تفاصيل مهمة…",
 price:"السعر (جنيه)",swapWant:"عايز إيه بداله؟",photo:"صورة (اختياري)",publish:"نشر الإعلان",
 fillAll:"كمّل كل الخانات المطلوبة.",published:"اتنشر إعلانك ✅",
 myListings:"إعلاناتي",edit:"تعديل",del:"حذف",markDone:"تم البيع/التبديل",done:"تمت ✅",
 save:"حفظ",saved:"اتحفظ ✅",logout:"تسجيل خروج",updateContact:"تحديث بيانات التواصل",
-adminPanel:"لوحة الإدارة — البلاغات",noReports:"مفيش بلاغات.",dismiss:"تجاهل",delListing:"حذف الإعلان",
 wanted:"بدوّر على",wantedSub:"اكتب اللي محتاجه وهننبهك لما ينزل إعلان مطابق في كليتك.",
 wantedPh:"مثال: بالطو، آلة حاسبة، كتاب…",addWanted:"ضيف تنبيه",matches:"إعلانات مطابقة",
 noWanted:"لسه ما ضفتش حاجة بتدور عليها.",noFavs:"لسه ما حفظتش إعلانات في المفضلة. اضغط القلب على أي إعلان.",
@@ -320,9 +315,9 @@ hello:"أهلًا {name} 👋 أنا مساعد SwapMNU. أقدر أدور لك 
 foundN:"لقيت {n} إعلان في كليتك:",notFound:"دورت في إعلانات كليتك وملقيتش حاجة مطابقة دلوقتي. جرّب كلمة تانية، أو ضيفها في «بدوّر على» وهننبهك لما تنزل.",
 howPost:"عشان تنشر إعلان: اضغط زر «نشر» تحت، اكتب العنوان والتصنيف والنوع (بيع/تبديل/مجانًا) والسعر والوصف، وبعدين «نشر الإعلان». إعلانك هيظهر لزمايلك في كليتك بس.",
 howReserve:"الحجز: افتح الإعلان واضغط «احجز 24 ساعة»، كده الحاجة بتتحجز لك يوم كامل لحد ما تقابلوا في الجامعة. تقدر تلغي الحجز في أي وقت من نفس الإعلان.",
-howContact:"التواصل: افتح الإعلان وهتلاقي زر واتساب وزر تيليجرام، بيفتحوا محادثة مع البائع برسالة جاهزة فيها اسم الإعلان. الدفع والتسليم وش لوش جوه الجامعة.",
+howContact:"التواصل: افتح الإعلان وهتلاقي زر واتساب، بيفتح محادثة مع البائع برسالة جاهزة فيها اسم الإعلان. الدفع والتسليم وش لوش جوه الجامعة.",
 howFaculty:"انت بتشوف إعلانات كليتك بس، وكليتك بتتحدد تلقائيًا من كود الجامعة بتاعك ومش بتتغير. ده عشان كل كلية ليها أدواتها واحتياجاتها.",
-howPrice:"الأسعار اللي بقولها من الإعلانات الموجودة فعلًا في كليتك، وتحت كل إعلان بيع هتلاقي السعر الاسترشادي للمستعمل عشان تقارن.",
+howPrice:"الأسعار اللي بقولها من الإعلانات الموجودة فعلًا في كليتك دلوقتي.",
 fallback:"أقدر أساعدك تدور في إعلانات كليتك، أو أشرح لك النشر والحجز والتواصل. جرّب تسألني عن حاجة بتدور عليها.",
 q1:"فيه إيه مجانًا؟",q2:"إزاي أنشر إعلان؟",q3:"إزاي أحجز؟",q4:"أرخص حاجة موجودة؟",
 cheapest:"أرخص إعلانات البيع في كليتك دلوقتي:",
@@ -331,37 +326,34 @@ footerUni:"جامعة المنصورة الأهلية",footerAddr:"مدينة ج
 footerRights:"© جميع الحقوق محفوظة لجامعة المنصورة الأهلية",
 footerNote:"SwapMNU نسخة تجريبية بأكواد وإعلانات تجريبية.",
 yourFaculty:"كليتك",codeLabel:"الكود",adminTag:"إدارة"},
-en:{brandSub:"Mansoura National University student marketplace",demo:"Demo",login:"Log in",signup:"Sign up",
-authSub:"The university student marketplace — sell and swap tools and books with your faculty mates",
+en:{demo:"Demo",login:"Log in",signup:"Sign up",
+authSub:"University student exchange platform — tools and books with your faculty mates",
 code:"University code",codePh:"e.g. ENG1001",password:"Password",password2:"Confirm password",
 next:"Next",back:"Back",confirmYou:"Is this you?",yesMe:"Yes, that's me",notMe:"No, wrong code",
-faculty:"Faculty",dept:"Department",whatsapp:"WhatsApp number",telegram:"Telegram username",optional:"optional",
+faculty:"Faculty",dept:"Department",whatsapp:"WhatsApp number",optional:"optional",
 createAccount:"Create account",loginBtn:"Log in",codeErr:"This code is incorrect or already registered. Check it and try again.",
 loginErr:"Wrong code or password.",passShort:"Password must be at least 6 characters.",passMatch:"Passwords do not match.",
-needContact:"Add a WhatsApp number or Telegram username so mates can reach you.",
+needContact:"Add a WhatsApp number so mates can reach you.",
 demoHint:"Demo logins: ENG1001 / MED1001 / PHA1001 — password demo1234",
 home:"Home",favs:"Favorites",post:"Post",assistant:"Assistant",profile:"Profile",
-heroTitle:"Sell & swap with your faculty mates",heroSub:"Tools, books and lab coats — payment and handover face-to-face on campus.",
-completed:"completed deals",available:"listings in your faculty",
+greet:"Hello, {name}",
 searchPh:"Search for a tool, book, lab coat…",all:"All",sale:"Sale",swap:"Swap",free:"Free 🎁",
 condNew:"New",condLike:"Like new",condUsed:"Used",anyCond:"Any condition",
 sortNew:"Newest",sortLow:"Price: low to high",sortHigh:"Price: high to low",
-egp:"EGP",refPrice:"Typical used price",approx:"~",swapFor:"Wants in exchange",
+egp:"EGP",swapFor:"Wants in exchange",
 reserved:"Reserved",hoursLeft:"{n}h left",details:"Details",noResults:"No matching listings in your faculty right now.",
 wantedBanner:"🔔 {n} listing(s) match what you're looking for",viewWanted:"View",
 reserve24:"Reserve 24h",cancelReserve:"Cancel reservation",releaseReserve:"Release",
-contactWa:"WhatsApp",contactTg:"Telegram",share:"Share",report:"Report",
+contactWa:"WhatsApp",share:"Share",
 offlineNote:"Payment and handover happen face-to-face on campus. Agree on a place and time at the faculty.",
 seller:"Seller",condition:"Condition",category:"Category",type:"Type",description:"Description",
 hiMsg:"Hi {name}, I saw your listing \"{title}\" on SwapMNU and I'm interested. Is it still available?",
-copied:"Listing link copied ✅",reported:"Report sent to admin, thanks ✅",reportWhy:"Report reason",
-reportSend:"Send report",reservedOk:"Reserved for you for 24h ✅",reserveReleased:"Reservation cancelled",
+copied:"Listing link copied ✅",reservedOk:"Reserved for you for 24h ✅",reserveReleased:"Reservation cancelled",
 postTitle:"Post a listing",title:"Title",titlePh:"e.g. Full engineering drawing kit",descPh:"Describe the condition and any important details…",
 price:"Price (EGP)",swapWant:"What do you want in exchange?",photo:"Photo (optional)",publish:"Publish listing",
 fillAll:"Please fill all required fields.",published:"Your listing is live ✅",
 myListings:"My listings",edit:"Edit",del:"Delete",markDone:"Mark sold/swapped",done:"Done ✅",
 save:"Save",saved:"Saved ✅",logout:"Log out",updateContact:"Update contact info",
-adminPanel:"Admin — reports",noReports:"No reports.",dismiss:"Dismiss",delListing:"Delete listing",
 wanted:"Looking for",wantedSub:"Write what you need and we'll alert you when a matching listing appears in your faculty.",
 wantedPh:"e.g. lab coat, calculator, book…",addWanted:"Add alert",matches:"Matching listings",
 noWanted:"You haven't added anything you're looking for yet.",noFavs:"No favorites yet. Tap the heart on any listing.",
@@ -373,9 +365,9 @@ hello:"Hi {name} 👋 I'm the SwapMNU Assistant. I search only {fac} listings an
 foundN:"Found {n} listing(s) in your faculty:",notFound:"I searched your faculty listings and found no match right now. Try another word, or add it to \"Looking for\" and we'll alert you.",
 howPost:"To post: tap the Post button below, fill title, category, type (sale/swap/free), price and description, then Publish. Your listing shows only to your faculty mates.",
 howReserve:"Reservation: open a listing and tap \"Reserve 24h\" — it's held for you for a full day until you meet on campus. You can cancel anytime from the same listing.",
-howContact:"Contact: open a listing and use the WhatsApp or Telegram button — it opens a chat with the seller with a ready message naming the item. Payment and handover are face-to-face on campus.",
+howContact:"Contact: open a listing and use the WhatsApp button — it opens a chat with the seller with a ready message naming the item. Payment and handover are face-to-face on campus.",
 howFaculty:"You only see your own faculty's listings. Your faculty is set automatically from your university code and can't be changed, since each faculty has its own tools and needs.",
-howPrice:"Prices I mention come from real listings in your faculty, and every sale listing shows a typical used-price hint so you can compare.",
+howPrice:"Prices I mention come from real listings in your faculty right now.",
 fallback:"I can search your faculty listings, or explain posting, reserving and contacting. Try asking for something you're looking for.",
 q1:"What's free?",q2:"How do I post?",q3:"How do I reserve?",q4:"Cheapest available?",
 cheapest:"Cheapest sale listings in your faculty right now:",
@@ -385,7 +377,7 @@ footerRights:"© All rights reserved to Mansoura National University",
 footerNote:"SwapMNU demo with fake codes and listings.",
 yourFaculty:"Your faculty",codeLabel:"Code",adminTag:"Admin"}
 };
-const LS="swapmnu_v4";
+const LS="swapmnu_v5";
 let S;
 function defaultState(){
  const users={};
@@ -395,7 +387,7 @@ function defaultState(){
    users[code]={code,name:r.name,fac:r.fac,dept:r.dept||"",pass:"demo1234",wa:"201000000000",tg:"swapmnu_demo",role:"student"};
  });
  users["ADMIN01"]={code:"ADMIN01",name:"إدارة SwapMNU",fac:"eng",dept:"",pass:"admin1234",wa:"201000000000",tg:"swapmnu_demo",role:"admin"};
- return {lang:"ar",theme:"light",users,listings:seedListings(),session:"",favs:{},wanted:{},reports:[],completed:128,ratings:{}};
+ return {lang:"ar",theme:"light",users,listings:seedListings(),session:"",favs:{},wanted:{},completed:128,ratings:{}};
 }
 function load(){try{const raw=localStorage.getItem(LS);S=raw?JSON.parse(raw):defaultState();}catch(e){S=defaultState();}}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
@@ -416,7 +408,7 @@ function condName(c){return c==="new"?t("condNew"):c==="like_new"?t("condLike"):
 function typeName(ty){return ty==="sale"?t("sale"):ty==="swap"?t("swap"):t("free");}
 function isReserved(l){return l.reservedUntil&&l.reservedUntil>Date.now();}
 function priceHtml(l){
- if(l.type==="sale")return `<div class="price">${l.price.toLocaleString()} <small>${t("egp")}</small></div>`+(l.ref?`<div class="ref">${t("refPrice")}: ${t("approx")}${l.ref.toLocaleString()} ${t("egp")}</div>`:"");
+ if(l.type==="sale")return `<div class="price">${l.price.toLocaleString()} <small>${t("egp")}</small></div>`;
  if(l.type==="swap")return `<div class="price" style="font-size:15px">🔄 ${t("swapFor")}: ${esc(l.swapFor)}</div>`;
  return `<div class="price">🎁 ${t("free")}</div>`;
 }
@@ -447,14 +439,10 @@ function applyChrome(){
  document.documentElement.dir=S.lang==="ar"?"rtl":"ltr";
  document.documentElement.dataset.theme=S.theme;
  $("crestImg").src=ASSETS.logo;
- $("brandSub").textContent=t("brandSub");
  $("demoBadge").textContent=t("demo");
  $("langBtn").textContent=S.lang==="ar"?"EN":"عربي";
  $("themeBtn").textContent=S.theme==="dark"?"☀️":"🌙";
- $("footerBox").innerHTML=`<img class="flogo" src="${ASSETS.logo}" alt="MNU"><br><b>${t("footerUni")}</b><br>${t("footerAddr")}<br>
-  <span class="mnu-ltr">info@mansnu.edu.eg</span> · <span class="mnu-ltr">01067705333</span> ·
-  <a href="https://www.mansnu.edu.eg" target="_blank" rel="noopener" class="mnu-ltr">mansnu.edu.eg</a><br>
-  ${t("footerRights")}<br><span class="muted">${t("footerNote")}</span>`;
+ $("footerBox").innerHTML=`<img class="flogo" src="${ASSETS.logo}" alt="MNU"><div><b>${t("footerUni")}</b></div><div>${t("footerAddr")}</div><div><span class="mnu-ltr">info@mansnu.edu.eg</span> · <span class="mnu-ltr">01067705333</span> · <a href="https://www.mansnu.edu.eg" target="_blank" rel="noopener" class="mnu-ltr">mansnu.edu.eg</a></div><div>${t("footerRights")}</div><div class="muted">${t("footerNote")}</div>`;
  const nav=$("bottomNav");
  if(me()){
   nav.style.display="block";
@@ -498,7 +486,6 @@ function authHtml(){
   signupForm=`<label>${t("password")}</label><input id="suPass" type="password" autocomplete="new-password">
    <label>${t("password2")}</label><input id="suPass2" type="password" autocomplete="new-password">
    <label>${t("whatsapp")}</label><input id="suWa" inputmode="tel" placeholder="01xxxxxxxxx">
-   <label>${t("telegram")} (${t("optional")})</label><input id="suTg" placeholder="@username">
    <div class="err" id="authErr"></div>
    <div style="height:14px"></div>
    <div class="row"><button class="btn ghost" onclick="signupStep=2;render()">${t("back")}</button>
@@ -531,10 +518,10 @@ function signupCheck(){
  signupCode=code;signupStep=2;render();
 }
 function signupFinish(){
- const p1=$("suPass").value,p2=$("suPass2").value,wa=$("suWa").value.trim(),tg=$("suTg").value.trim().replace(/^@/,"");
+ const p1=$("suPass").value,p2=$("suPass2").value,wa=$("suWa").value.trim(),tg="";
  if(p1.length<6){showErr(t("passShort"));return;}
  if(p1!==p2){showErr(t("passMatch"));return;}
- if(!wa&&!tg){showErr(t("needContact"));return;}
+ if(!wa){showErr(t("needContact"));return;}
  const r=ROSTER[signupCode];
  S.users[signupCode]={code:signupCode,name:r.name,fac:r.fac,dept:r.dept||"",pass:p1,wa:wa.replace(/\D/g,""),tg,role:"student"};
  S.session=signupCode;save();view="home";chatLog=[];render();
@@ -562,14 +549,11 @@ function homeHtml(){
  const chip=(group,val,label)=>`<button class="chip ${filters[group]===val?"on":""}" onclick="filters.${group}='${val}';render()">${label}</button>`;
  return `
  <section class="hero">
-  <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="">
-  <span class="faculty-tag">${fac(u.fac).icon} ${t("yourFaculty")}: ${esc(facName(u.fac))}${u.dept?" · "+esc(u.dept):""}</span>
-  <h1>${t("heroTitle")}</h1><p>${t("heroSub")}</p>
-  <div class="stats">
-   <span class="stat">✅ <b>${S.completed}</b> ${t("completed")}</span>
-   <span class="stat">📦 <b>${all.length}</b> ${t("available")}</span>
-  </div>
- </section>
+   <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="">
+   <span class="faculty-tag">${fac(u.fac).icon} ${t("yourFaculty")}: ${esc(facName(u.fac))}</span>
+   ${u.dept?`<p>${esc(deptName(u.dept))}</p>`:""}
+   <h1>${t("greet").replace("{name}",esc(u.name.split(" ")[0]))}</h1>
+  </section>
  ${matches.length?`<div style="height:12px"></div><div class="banner">${t("wantedBanner").replace("{n}",matches.length)} <button class="btn small gold" style="float:inline-end" onclick="go('wanted')">${t("viewWanted")}</button></div>`:""}
  <div class="searchrow"><input id="q" placeholder="${t("searchPh")}" value="${esc(filters.q)}" oninput="filters.q=this.value;renderFeedOnly()"></div>
  <div class="chips">
@@ -673,7 +657,6 @@ function publishListing(){
 }
 function profileHtml(){
  const u=me(),mine=S.listings.filter(l=>l.seller===u.name&&l.fac===u.fac);
- const reports=S.reports;
  return `<section class="hero">
   <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="">
   <span class="faculty-tag">${fac(u.fac).icon} ${esc(facName(u.fac))}${u.dept?" · "+esc(u.dept):""}</span>
@@ -683,7 +666,6 @@ function profileHtml(){
  <h2 class="sec">${t("updateContact")}</h2>
  <div class="card">
   <label>${t("whatsapp")}</label><input id="cWa" value="${esc(u.wa||"")}" inputmode="tel">
-  <label>${t("telegram")}</label><input id="cTg" value="${esc(u.tg||"")}">
   <div style="height:12px"></div><button class="btn ghost" onclick="saveContact()">${t("save")}</button>
  </div>
  <h2 class="sec">${t("myListings")}</h2>
@@ -693,21 +675,14 @@ function profileHtml(){
    <button class="btn small gold" onclick="completeListing('${l.id}')">${t("markDone")}</button>`:""}
    <button class="btn small danger" onclick="deleteListing('${l.id}')">${t("del")}</button></div>`).join("")
   :`<div class="empty">${t("noResults")}</div>`}
- ${u.role==="admin"?`<h2 class="sec">🛡️ ${t("adminPanel")}</h2>
-  ${reports.length?reports.map((r,i)=>{const l=S.listings.find(x=>x.id===r.listingId);return `<div class="list-row"><div class="grow"><b>${esc(l?l.title:r.listingId)}</b><div class="muted">${esc(r.reason)} · ${esc(r.by)}</div></div>
-   <button class="btn small ghost" onclick="dismissReport(${i})">${t("dismiss")}</button>
-   <button class="btn small danger" onclick="adminDelete('${r.listingId}',${i})">${t("delListing")}</button></div>`;}).join("")
-  :`<div class="empty">${t("noReports")}</div>`}`:""}
  <div style="height:18px"></div>
  <button class="btn danger" onclick="logout()">${t("logout")}</button>`;
 }
-function saveContact(){const u=me();u.wa=$("cWa").value.replace(/\D/g,"");u.tg=$("cTg").value.trim().replace(/^@/,"");save();toast(t("saved"));}
+function saveContact(){const u=me();u.wa=$("cWa").value.replace(/\D/g,"");save();toast(t("saved"));}
 function editListing(id){editingId=id;view="post";applyChrome();$("app").innerHTML=postHtml(S.listings.find(l=>l.id===id));attachPhoto();window.scrollTo({top:0});}
 function attachPhoto(){const inp=$("pPhoto");if(!inp)return;inp.addEventListener("change",function(){const f=this.files[0];if(!f)return;const r=new FileReader();r.onload=function(){window._photoData=r.result;$("photoPrev").innerHTML='<img src="'+r.result+'" style="max-width:140px;border-radius:12px;margin-top:8px">';};r.readAsDataURL(f);});}
 function deleteListing(id){S.listings=S.listings.filter(l=>l.id!==id);save();render();}
 function completeListing(id){const l=S.listings.find(x=>x.id===id);if(l&&l.status!=="completed"){l.status="completed";S.completed++;save();}render();}
-function dismissReport(i){S.reports.splice(i,1);save();render();}
-function adminDelete(id,i){S.listings=S.listings.filter(l=>l.id!==id);S.reports.splice(i,1);save();render();}
 function logout(){S.session="";save();view="home";chatLog=[];render();}
 function openSheet(html){$("sheetBox").innerHTML=html;$("sheetWrap").classList.add("open");}
 function closeSheet(){$("sheetWrap").classList.remove("open");if(location.hash.startsWith("#item="))history.replaceState(null,"",location.pathname+location.search);}
@@ -736,15 +711,13 @@ function openDetail(id){
   <p class="muted">📍 ${t("offlineNote")}</p>
   ${!mine?`<div class="row">
     ${l.wa?`<a class="btn wa" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${esc(l.wa)}?text=${msg}">${t("contactWa")}</a>`:""}
-    ${l.tg?`<a class="btn tg" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://t.me/${esc(l.tg)}">${t("contactTg")}</a>`:""}
    </div><div style="height:9px"></div>
    ${res&&l.reservedBy===u.code?`<button class="btn gold" onclick="rateFlow('${l.id}')">${t("completeRate")}</button><div style="height:9px"></div>
      <button class="btn ghost" onclick="unreserve('${l.id}')">${t("cancelReserve")}</button>`
     :res?`<button class="btn ghost" disabled>🔒 ${t("reserved")}</button>`
     :`<button class="btn" onclick="reserve('${l.id}')">${t("reserve24")}</button>`}
    <div style="height:9px"></div>
-   <div class="row"><button class="btn ghost" onclick="shareListing('${l.id}')">🔗 ${t("share")}</button>
-   <button class="btn ghost" onclick="reportFlow('${l.id}')">🚩 ${t("report")}</button></div>`
+   <div class="row"><button class="btn ghost" onclick="shareListing('${l.id}')">🔗 ${t("share")}</button></div>`
   :`<div class="row"><button class="btn ghost" onclick="shareListing('${l.id}')">🔗 ${t("share")}</button>
     ${res?`<button class="btn gold" onclick="unreserve('${l.id}')">${t("releaseReserve")}</button>`:""}</div>`}
  `);
@@ -756,15 +729,6 @@ async function shareListing(id){
  const url=location.origin+location.pathname+"#item="+id;
  try{if(navigator.share){await navigator.share({title:"SwapMNU — "+l.title,text:l.title,url});return;}}catch(e){}
  try{await navigator.clipboard.writeText(url);toast(t("copied"));}catch(e){prompt(t("share"),url);}
-}
-function reportFlow(id){
- openSheet(`<button class="close-x" onclick="closeSheet()">✕</button><h2>🚩 ${t("report")}</h2>
-  <label>${t("reportWhy")}</label><textarea id="repReason" rows="3"></textarea>
-  <div style="height:14px"></div><button class="btn danger" onclick="sendReport('${id}')">${t("reportSend")}</button>`);
-}
-function sendReport(id){
- S.reports.push({listingId:id,reason:$("repReason").value.trim()||"—",by:me().name,at:Date.now()});
- save();closeSheet();toast(t("reported"));
 }
 let rateVal=5;
 function rateFlow(id){
@@ -816,7 +780,7 @@ function assistantReply(q){
  }
  if(has("انشر","أنشر","post","أبيع","ابيع","إعلان جديد","اعلان جديد"))return{who:"bot",text:t("howPost")};
  if(has("احجز","أحجز","حجز","reserve"))return{who:"bot",text:t("howReserve")};
- if(has("تواصل","واتساب","تيليجرام","whatsapp","telegram","contact","أكلم","اكلم"))return{who:"bot",text:t("howContact")};
+ if(has("تواصل","واتساب","whatsapp","contact","أكلم","اكلم"))return{who:"bot",text:t("howContact")};
  if(has("كلية","كليتي","faculty","ليه مش شايف"))return{who:"bot",text:t("howFaculty")};
  if(has("سعر","الأسعار","price")&&!list.some(l=>matchText(l,q)))return{who:"bot",text:t("howPrice")};
  const hits=list.filter(l=>matchText(l,q)).slice(0,5);
