@@ -311,8 +311,6 @@ html[data-theme="dark"] .chip.on{background:var(--mnu-navy);color:#fff;border-co
 html[data-theme="dark"] .chip.free-chip{background:#2A2110;color:#F3D27A}
 html[data-theme="dark"] .chip.free-chip.on{background:linear-gradient(145deg,#E3B95C,#CC9831);color:#0A2145}
 .chip-row-label{font-size:12px;font-weight:800;color:var(--muted);margin:2px 2px 0}
-.filter-stack{margin-bottom:12px}
-.filter-stack .chips{padding-bottom:9px}
 .choice-chips{padding:2px 2px 8px}
 .card-photo .status-badges{position:absolute;top:8px;inset-inline-start:8px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:2}
 .badge.new-badge{background:linear-gradient(145deg,#E3B95C,#CC9831);color:#0A2145;border-color:transparent;box-shadow:0 6px 16px rgba(204,152,49,.35)}
@@ -325,6 +323,20 @@ html[data-theme="dark"] .badge.reserved{background:#B3261E;color:#fff}
 .notif-item b{display:block;line-height:1.35}
 .notif-item small{display:block;color:var(--muted);margin-top:2px;line-height:1.45}
 .notif-item .n-dot{width:9px;height:9px;border-radius:50%;background:#D92D20;flex:none;margin-top:7px}
+
+/* v10 one filter row + full-bleed hero merged with top bar */
+main{overflow-x:clip}
+body.home-hero header{background:#081C3D;border-bottom:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.home-hero .brand b{color:#fff}
+body.home-hero .icon-btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28);color:#fff;box-shadow:none}
+body.home-hero .bell-badge{border-color:#081C3D}
+body.home-hero main{padding-top:0}
+.hero{width:100vw;margin-inline:calc(50% - 50vw);margin-top:0;border-radius:0 0 30px 30px;padding:10px max(20px,calc(50vw - 520px)) 28px;box-shadow:0 18px 38px rgba(10,33,69,.22);background:linear-gradient(180deg,#081C3D,#0A2145 45%,#123A75)}
+.filter-row{flex-wrap:nowrap;align-items:center;padding-bottom:12px}
+.filter-btn{margin-inline-start:auto;position:relative}
+.filter-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
+.chip.on .filter-dot{background:#F3D27A}
+.sheet-chips{flex-wrap:wrap;overflow:visible;padding-bottom:12px}
 </style>
 </head>
 <body>
@@ -471,7 +483,7 @@ freeList:"الإعلانات المجانية في كليتك:",noFree:"مفيش
 footerUni:"جامعة المنصورة الأهلية",footerAddr:"مدينة جمصة — محافظة الدقهلية، جمهورية مصر العربية",
 footerRights:"© جميع الحقوق محفوظة لجامعة المنصورة الأهلية",
 footerNote:"SwapMNU — منصة تبادل طلاب الجامعة.",
-codeLabel:"الكود",adminTag:"إدارة",notifications:"التنبيهات",noNotifications:"مفيش تنبيهات جديدة.",newListingNotif:"إعلان جديد في كليتك",wantedMatchNotif:"ظهر إعلان مطابق للي بتدور عليه",reservationExpiring:"حجزك قرب يخلص",newBadge:"جديد"},
+codeLabel:"الكود",adminTag:"إدارة",notifications:"التنبيهات",noNotifications:"مفيش تنبيهات جديدة.",newListingNotif:"إعلان جديد في كليتك",wantedMatchNotif:"ظهر إعلان مطابق للي بتدور عليه",reservationExpiring:"حجزك قرب يخلص",newBadge:"جديد",filter:"فلترة",sortBy:"الترتيب",resetFilters:"إعادة تعيين",showResults:"عرض النتائج"},
 en:{login:"Log in",signup:"Sign up",
 authSub:"University student exchange platform — tools and books with your faculty mates",
 code:"University code",codePh:"e.g. ENG1001",password:"Password",password2:"Confirm password",
@@ -521,7 +533,7 @@ freeList:"Free listings in your faculty:",noFree:"No free listings in your facul
 footerUni:"Mansoura National University",footerAddr:"Gamasa City — Dakahlia Governorate, Egypt",
 footerRights:"© All rights reserved to Mansoura National University",
 footerNote:"SwapMNU — university student exchange platform.",
-codeLabel:"Code",adminTag:"Admin",notifications:"Notifications",noNotifications:"No new notifications.",newListingNotif:"New listing in your faculty",wantedMatchNotif:"A listing matches what you're looking for",reservationExpiring:"Your reservation is expiring soon",newBadge:"New"}
+codeLabel:"Code",adminTag:"Admin",notifications:"Notifications",noNotifications:"No new notifications.",newListingNotif:"New listing in your faculty",wantedMatchNotif:"A listing matches what you're looking for",reservationExpiring:"Your reservation is expiring soon",newBadge:"New",filter:"Filter",sortBy:"Sort",resetFilters:"Reset",showResults:"Show results"}
 };
 const LS="swapmnu_v5";
 let S;
@@ -609,6 +621,7 @@ const ICONS={
  sortNew:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>',
  sortLow:'<svg viewBox="0 0 24 24"><path d="M7 4v13m0 0-3.5-3.5M7 17l3.5-3.5M17 20V7m0 0 3.5 3.5M17 7l-3.5 3.5"/></svg>',
  sortHigh:'<svg viewBox="0 0 24 24"><path d="M7 20V7m0 0L3.5 10.5M7 7l3.5 3.5M17 4v13m0 0 3.5-3.5M17 17l-3.5-3.5"/></svg>',
+ filter:'<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>',
  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>'
 };
 function isNewListing(l){return Date.now()-l.created<=2*24*3600e3;}
@@ -655,6 +668,7 @@ function go(v){view=v;if(v==="profile")profilePanel="";render();window.scrollTo(
 function openPanel(p){view="profile";profilePanel=p;render();window.scrollTo({top:0});}
 function render(){
  document.body.dataset.view=view;
+ document.body.classList.toggle("home-hero",!!me()&&view==="home");
  applyChrome();
  if(!me()){$("app").innerHTML=authHtml();return;}
  if(view==="home")$("app").innerHTML=homeHtml();
@@ -756,18 +770,23 @@ function homeHtml(){
   </section>
  ${matches.length?`<div style="height:12px"></div><div class="banner">${t("wantedBanner").replace("{n}",matches.length)} <button class="btn small gold" style="float:inline-end" onclick="openPanel('wanted')">${t("viewWanted")}</button></div>`:""}
  <div class="searchrow"><input id="q" placeholder="${t("searchPh")}" value="${esc(filters.q)}" oninput="filters.q=this.value;renderFeedOnly()"></div>
- <div class="chips">
+ <div class="chips filter-row">
   ${chip("type","all",t("all"),"all")}${chip("type","sale",t("sale"),"sale")}${chip("type","swap",t("swap"),"swap")}${chip("type","free",t("free"),"free")}
-  <button class="chip" onclick="openPanel('wanted')">${ICONS.wanted}<span>${t("wanted")}</span></button>
- </div>
- <div class="filter-stack">
-  <div class="chip-row-label">${t("category")}</div>
-  <div class="chips">${chip("cat","all",t("all"),"all")}${CATS.map(c=>chip("cat",c.id,c[S.lang],c.id)).join("")}</div>
-  <div class="chip-row-label">${t("condition")}</div>
-  <div class="chips">${chip("cond","all",t("anyCond"),"all")}${chip("cond","new",t("condNew"),"condNew")}${chip("cond","like_new",t("condLike"),"condLike")}${chip("cond","used",t("condUsed"),"condUsed")}</div>
-  <div class="chips">${chip("sort","new",t("sortNew"),"sortNew")}${chip("sort","low",t("sortLow"),"sortLow")}${chip("sort","high",t("sortHigh"),"sortHigh")}</div>
+  <button class="chip filter-btn ${(filters.cat!=="all"||filters.cond!=="all"||filters.sort!=="new")?"on":""}" onclick="openFilters()">${ICONS.filter}<span>${t("filter")}</span>${(filters.cat!=="all"||filters.cond!=="all"||filters.sort!=="new")?'<i class="filter-dot"></i>':""}</button>
  </div>
  <div id="feed">${list.length?`<div class="grid">${list.map(cardHtml).join("")}</div>`:`<div class="empty">${t("noResults")}</div>`}</div>`;
+}
+function openFilters(){
+ const chip=(group,val,label,icon)=>`<button class="chip ${filters[group]===val?"on":""}" onclick="filters.${group}='${val}';render();openFilters()">${icon?ICONS[icon]:""}<span>${label}</span></button>`;
+ openSheet(`<button class="close-x" onclick="closeSheet()">✕</button><h2>${t("filter")}</h2>
+  <div class="chip-row-label">${t("category")}</div>
+  <div class="chips sheet-chips">${chip("cat","all",t("all"),"all")}${CATS.map(c=>chip("cat",c.id,c[S.lang],c.id)).join("")}</div>
+  <div class="chip-row-label">${t("condition")}</div>
+  <div class="chips sheet-chips">${chip("cond","all",t("anyCond"),"all")}${chip("cond","new",t("condNew"),"condNew")}${chip("cond","like_new",t("condLike"),"condLike")}${chip("cond","used",t("condUsed"),"condUsed")}</div>
+  <div class="chip-row-label">${t("sortBy")}</div>
+  <div class="chips sheet-chips">${chip("sort","new",t("sortNew"),"sortNew")}${chip("sort","low",t("sortLow"),"sortLow")}${chip("sort","high",t("sortHigh"),"sortHigh")}</div>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="filters.cat='all';filters.cond='all';filters.sort='new';render();openFilters()">${t("resetFilters")}</button>
+  <button class="btn gold" onclick="closeSheet()">${t("showResults")}</button></div>`);
 }
 function renderFeedOnly(){
  const q=$("q"),pos=q?q.selectionStart:0;
