@@ -72,7 +72,6 @@ article.card:active{transform:scale(.985)}
 .badge.sale{background:#E5F3EC;color:var(--ok);border-color:#BFE3D2}
 .badge.swap{background:#E8EEF9;color:#2456A6;border-color:#C7D6F2}
 .badge.free{background:#F3E8FD;color:#7B2CBF;border-color:#E0C8FA}
-.badge.reserved{background:#FFF1DE;color:var(--warn);border-color:#F2D5A8}
 .price{font-size:18px;font-weight:800}
 .price small{font-size:12px;color:var(--muted);font-weight:600}
 
@@ -81,7 +80,6 @@ article.card:active{transform:scale(.985)}
 .btn{background:var(--mnu-navy);color:#fff;border:1px solid var(--mnu-navy);border-radius:11px;padding:10px 16px;font-weight:700;width:100%}
 .btn.ghost{background:var(--surface);color:var(--text);border-color:var(--border)}
 .btn.gold{background:linear-gradient(135deg,#CC9831,#E3B95C);color:#0A2145;border-color:var(--gold)}
-.btn.wa{background:#1FA855;border-color:#1FA855;color:#fff}
 
 .btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
 .btn.small{width:auto;padding:7px 13px;font-size:13px}
@@ -295,7 +293,6 @@ body[data-view="assistant"] main{padding-bottom:170px}
 .choice-chips{padding:2px 2px 8px}
 .card-photo .status-badges{position:absolute;top:8px;inset-inline-start:8px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:2}
 .badge.new-badge{background:linear-gradient(145deg,#E3B95C,#CC9831);color:#0A2145;border-color:transparent;box-shadow:0 6px 16px rgba(204,152,49,.35)}
-.badge.reserved{background:#B3261E;color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(179,38,30,.28)}
 .notif-list{display:grid;gap:10px;margin-top:14px}
 .notif-item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:start;background:var(--surface2);border:1px solid var(--border);border-radius:18px;padding:14px;color:var(--text)}
 .notif-item .n-ic{width:42px;height:42px;flex:none;border-radius:14px;background:var(--gold-soft);color:var(--warn);display:grid;place-items:center}
@@ -334,6 +331,15 @@ footer .flogo{width:62px;height:62px;border:2px solid var(--gold);box-shadow:0 1
 .footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin:6px 0}
 .locked-phone input{background:var(--surface2);color:var(--muted);cursor:not-allowed}
 .locked-phone p{margin:10px 2px 0}
+
+/* v13 detail actions: elegant WhatsApp pill */
+.detail-actions{display:grid;gap:10px;margin-top:14px}
+.wa-btn{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:999px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#0E7A4F,#1FA855 58%,#25C05F);border:1px solid rgba(255,255,255,.35);box-shadow:0 14px 30px rgba(18,140,84,.28),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .18s ease,box-shadow .18s ease}
+.wa-btn:active{transform:scale(.985)}
+.wa-btn .wa-ic{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.wa-btn .wa-ic svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wa-btn .wa-label{flex:1;text-align:start;font-size:16px;font-weight:800;letter-spacing:.1px}
+.wa-btn .wa-arrow{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(10,33,69,.18);font-size:20px;line-height:1}
 </style>
 </head>
 <body>
@@ -391,7 +397,7 @@ const ROSTER={
 function seedListings(){
  const now=Date.now(),h=3600e3;
  const PH={e1:"drawing",e2:"calculator",e3:"uniform",e4:"book",e5:"screwdriver",e6:"notes",e7:"drawing",e8:"laptop",m1:"stethoscope",m2:"book",m3:"uniform",d1:"dental",d2:"dentalbook",d3:"dental",p1:"scale",p2:"pharmbook",p3:"uniform",n1:"bp",n2:"uniform",n3:"notes",h1:"microscope",h2:"book",h3:"testtubes",c1:"calculator",c2:"notes",c3:"oldbook",a1:"notes",a2:"dictionary",a3:"recorder",y1:"resistance",y2:"therapybook",y3:"exball"};
- const L=(id,fac,dept,title,desc,cat,type,price,swapFor,ref,cond,seller,rating,agoH,icon)=>({id,fac,dept:dept||"",title,desc,cat,type,price:price||0,swapFor:swapFor||"",ref:ref||0,cond,seller,rating,wa:"201000000000",tg:"swapmnu_demo",status:"available",reservedBy:"",reservedUntil:0,created:now-agoH*h,icon,photo:PH[id]?ASSETS["item-"+PH[id]]:""});
+ const L=(id,fac,dept,title,desc,cat,type,price,swapFor,ref,cond,seller,rating,agoH,icon)=>({id,fac,dept:dept||"",title,desc,cat,type,price:price||0,swapFor:swapFor||"",ref:ref||0,cond,seller,rating,wa:"201000000000",tg:"swapmnu_demo",status:"available",created:now-agoH*h,icon,photo:PH[id]?ASSETS["item-"+PH[id]]:""});
  return [
   L("e1","eng","BCE","عدة رسم هندسي كاملة","لوحة رسم + مسطرة حرف T + مثلثات + برجل، حالة ممتازة","tools","sale",650,"",700,"like_new","عبد الرحمن سامح",5,5,"📐"),
   L("e2","eng","CCE","آلة حاسبة Casio fx-991ES Plus","شغالة تمام، مع الغطا والعلبة","elec","sale",450,"",500,"used","زياد طارق",4,26,"🧮"),
@@ -443,13 +449,11 @@ searchPh:"دور على أداة، كتاب، بالطو…",all:"الكل",sale
 condNew:"جديد",condLike:"شبه جديد",condUsed:"مستعمل",anyCond:"أي حالة",
 sortNew:"الأحدث",sortLow:"السعر: من الأقل",sortHigh:"السعر: من الأعلى",
 egp:"جنيه",swapFor:"عايز بداله",
-reserved:"محجوز",hoursLeft:"فاضل {n} ساعة",details:"التفاصيل",noResults:"مفيش إعلانات مطابقة في الكلية دلوقتي.",
-reserve24:"احجز 24 ساعة",cancelReserve:"إلغاء الحجز",releaseReserve:"فك الحجز",
-contactWa:"تواصل واتساب",share:"مشاركة",
+details:"التفاصيل",noResults:"مفيش إعلانات مطابقة في الكلية دلوقتي.",
+contactWa:"تواصل واتساب",
 offlineNote:"الدفع والتسليم وش لوش جوه الجامعة. اتفقوا على مكان وميعاد في الكلية.",
 seller:"البائع",condition:"الحالة",category:"التصنيف",type:"النوع",description:"الوصف",
 hiMsg:"أهلًا {name}، شفت إعلانك «{title}» على SwapMNU ومهتم بيه. لسه متاح؟",
-copied:"اتنسخ رابط الإعلان ✅",reservedOk:"اتحجز لك 24 ساعة ✅",reserveReleased:"اتلغى الحجز",
 postTitle:"انشر إعلان",title:"العنوان",titlePh:"مثال: عدة رسم هندسي كاملة",descPh:"اكتب حالة الحاجة وأي تفاصيل مهمة…",
 price:"السعر (جنيه)",swapWant:"عايز إيه بداله؟",photo:"صورة (اختياري)",publish:"نشر الإعلان",
 fillAll:"كمّل كل الخانات المطلوبة.",published:"اتنشر إعلانك ✅",
@@ -463,18 +467,17 @@ chatPh:"اكتب سؤالك…",send:"إرسال",
 hello:"أهلًا {name} 👋 أنا مساعد SwapMNU. أقدر أدور لك في إعلانات كلية {fac} بس، وأجاوبك عن طريقة الاستخدام. اسألني عن إعلانات الكلية.",
 foundN:"لقيت {n} إعلان في الكلية:",notFound:"دورت في إعلانات الكلية وملقيتش حاجة مطابقة دلوقتي. جرّب كلمة تانية.",
 howPost:"عشان تنشر إعلان: اضغط زر «نشر» تحت، اكتب العنوان والتصنيف والنوع (بيع/تبديل/مجانًا) والسعر والوصف، وبعدين «نشر الإعلان». إعلانك هيظهر لزمايلك في الكلية بس.",
-howReserve:"الحجز: افتح الإعلان واضغط «احجز 24 ساعة»، كده الحاجة بتتحجز لك يوم كامل لحد ما تقابلوا في الجامعة. تقدر تلغي الحجز في أي وقت من نفس الإعلان.",
 howContact:"التواصل: افتح الإعلان وهتلاقي زر واتساب، بيفتح محادثة مع البائع برسالة جاهزة فيها اسم الإعلان. الدفع والتسليم وش لوش جوه الجامعة.",
 howFaculty:"انت بتشوف إعلانات الكلية بس، والكلية بتتحدد تلقائيًا من كود الجامعة بتاعك ومش بتتغير. ده عشان كل كلية ليها أدواتها واحتياجاتها.",
 howPrice:"الأسعار اللي بقولها من الإعلانات الموجودة فعلًا في الكلية دلوقتي.",
-fallback:"أقدر أساعدك تدور في إعلانات الكلية، أو أشرح لك النشر والحجز والتواصل. جرّب تسألني عن حاجة محتاجها.",
-q1:"فيه إيه مجانًا؟",q2:"إزاي أنشر إعلان؟",q3:"إزاي أحجز؟",q4:"أرخص حاجة موجودة؟",
+fallback:"أقدر أساعدك تدور في إعلانات الكلية، أو أشرح لك النشر والتواصل. جرّب تسألني عن حاجة محتاجها.",
+q1:"فيه إيه مجانًا؟",q2:"إزاي أنشر إعلان؟",q3:"إزاي أتواصل مع البائع؟",q4:"أرخص حاجة موجودة؟",
 cheapest:"أرخص إعلانات البيع في الكلية دلوقتي:",
 freeList:"الإعلانات المجانية في الكلية:",noFree:"مفيش إعلانات مجانية في الكلية دلوقتي.",
 footerUni:"جامعة المنصورة الأهلية",footerAddr:"مدينة جمصة — محافظة الدقهلية، جمهورية مصر العربية",
 footerRights:"© جميع الحقوق محفوظة لجامعة المنصورة الأهلية",
 footerNote:"SwapMNU — منصة تبادل طلاب الجامعة.",
-codeLabel:"الكود",adminTag:"إدارة",notifications:"التنبيهات",noNotifications:"مفيش تنبيهات جديدة.",newListingNotif:"إعلان جديد في الكلية",reservationExpiring:"حجزك قرب يخلص",newBadge:"جديد",filter:"فلترة",sortBy:"الترتيب",resetFilters:"إعادة تعيين",showResults:"عرض النتائج"}
+codeLabel:"الكود",adminTag:"إدارة",notifications:"التنبيهات",noNotifications:"مفيش تنبيهات جديدة.",newListingNotif:"إعلان جديد في الكلية",newBadge:"جديد",filter:"فلترة",sortBy:"الترتيب",resetFilters:"إعادة تعيين",showResults:"عرض النتائج"}
 };
 const LS="swapmnu_v6";
 let S;
@@ -505,7 +508,6 @@ function toast(msg){const el=$("toast");el.textContent=msg;el.style.display="blo
 function stars(n){n=Math.round(n||0);return "★".repeat(n)+"☆".repeat(5-n);}
 function condName(c){return c==="new"?t("condNew"):c==="like_new"?t("condLike"):t("condUsed");}
 function typeName(ty){return ty==="sale"?t("sale"):ty==="swap"?t("swap"):t("free");}
-function isReserved(l){return l.reservedUntil&&l.reservedUntil>Date.now();}
 function priceHtml(l){
  if(l.type==="sale")return `<div class="price">${l.price.toLocaleString()} <small>${t("egp")}</small></div>`;
  if(l.type==="swap")return `<div class="price" style="font-size:15px">${t("swapFor")}: ${esc(l.swapFor)}</div>`;
@@ -513,12 +515,11 @@ function priceHtml(l){
 }
 function cardHtml(l){
  const u=me(),fav=(S.favs[u.code]||[]).includes(l.id);
- const res=isReserved(l),hrs=res?Math.max(1,Math.ceil((l.reservedUntil-Date.now())/3600e3)):0;
  return `<article class="card">
   <div class="card-photo" onclick="openDetail('${l.id}')">
    ${l.photo?`<img src="${l.photo}" alt="" loading="lazy">`:`<div class="ph-ic">${esc(l.icon||"📦")}</div>`}
    <button class="heart ${fav?"on":""}" onclick="event.stopPropagation();toggleFav('${l.id}')" aria-label="fav">${ICONS.heart}</button>
-   <span class="status-badges">${isNewListing(l)?`<span class="badge new-badge">${t("newBadge")}</span>`:""}${res?`<span class="badge reserved">${t("reserved")}</span>`:""}</span>
+   <span class="status-badges">${isNewListing(l)?`<span class="badge new-badge">${t("newBadge")}</span>`:""}</span>
    <span class="badge fac">${esc(facName(l.fac))}${l.dept?" · "+esc(l.dept):""}</span>
   </div>
   <div class="card-body">
@@ -526,7 +527,6 @@ function cardHtml(l){
    <div class="badges">
     <span class="badge ${l.type}">${typeName(l.type)}</span>
     <span class="badge">${condName(l.cond)}</span>
-    ${res?`<span class="badge reserved">${t("reserved")} · ${t("hoursLeft").replace("{n}",hrs)}</span>`:""}
    </div>
    ${priceHtml(l)}
    <div class="seller"><span>👤 ${esc(l.seller)}</span><span class="stars">${stars(l.rating)}</span></div>
@@ -562,6 +562,7 @@ const ICONS={
  sortLow:'<svg viewBox="0 0 24 24"><path d="M7 4v13m0 0-3.5-3.5M7 17l3.5-3.5M17 20V7m0 0 3.5 3.5M17 7l-3.5 3.5"/></svg>',
  sortHigh:'<svg viewBox="0 0 24 24"><path d="M7 20V7m0 0L3.5 10.5M7 7l3.5 3.5M17 4v13m0 0 3.5-3.5M17 17l-3.5-3.5"/></svg>',
  filter:'<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>',
+ whatsapp:'<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5Z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.6c.2 0 .4.1.5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6a6.8 6.8 0 0 0 2.5 2.5l.6-.5c.2-.1.4-.2.6-.1l1.7.7c.3.1.4.3.4.5v.6c0 .3-.1.6-.5.8-2.9 1.2-7.7-3.6-6.5-6.5Z"/></svg>',
  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>'
 };
 function isNewListing(l){return Date.now()-l.created<=2*24*3600e3;}
@@ -569,7 +570,6 @@ function notifications(){
  const u=me();if(!u)return[];
  const read=new Set(S.notifRead[u.code]||[]),out=[];
  myListings().filter(l=>l.seller!==u.name&&isNewListing(l)).sort((a,b)=>b.created-a.created).forEach(l=>out.push({id:"new:"+l.id,kind:"new",listing:l,title:t("newListingNotif"),sub:l.title,icon:"bell"}));
- S.listings.filter(l=>l.fac===u.fac&&l.reservedBy===u.code&&isReserved(l)&&l.reservedUntil-Date.now()<=6*3600e3).forEach(l=>out.push({id:"expiring:"+l.id+":"+l.reservedUntil,kind:"expiring",listing:l,title:t("reservationExpiring"),sub:l.title+" · "+t("hoursLeft").replace("{n}",Math.max(1,Math.ceil((l.reservedUntil-Date.now())/3600e3))),icon:"clock"}));
  return out.map(n=>({...n,read:read.has(n.id)}));
 }
 function unreadNotifications(){return notifications().filter(n=>!n.read).length;}
@@ -771,7 +771,7 @@ function publishListing(){
   editingId="";
  }else{
   S.listings.unshift({id:"u"+Date.now(),fac:u.fac,dept:u.dept||"",title,desc,cat,type,price,swapFor,ref,cond:postState.cond,
-   seller:u.name,rating:(S.ratings[u.code]||{avg:5}).avg,wa:u.wa,tg:u.tg,status:"available",reservedBy:"",reservedUntil:0,
+   seller:u.name,rating:(S.ratings[u.code]||{avg:5}).avg,wa:u.wa,tg:u.tg,status:"available",
    created:Date.now(),icon:(CATS.find(c=>c.id===cat)||{}).icon||"📦",photo:window._photoData||""});
  }
  window._photoData="";save();toast(t("published"));go("home");
@@ -783,7 +783,7 @@ function profileHtml(){
  const back=`<button class="panel-back" onclick="profilePanel='';render();window.scrollTo({top:0})"><span class="pb-arrow">‹</span> ${t("back")}</button>`;
  if(profilePanel==="listings")return `${back}<h2 class="sec">${t("myListings")}</h2>
   ${mine.length?mine.map(l=>`<div class="list-row"><div class="thumb" style="width:46px;height:46px;font-size:21px">${l.photo?`<img src="${l.photo}" alt="">`:esc(l.icon||"📦")}</div>
-   <div class="grow"><b>${esc(l.title)}</b><div class="muted">${l.status==="completed"?t("done"):typeName(l.type)+(isReserved(l)?" · "+t("reserved"):"")}</div></div>
+   <div class="grow"><b>${esc(l.title)}</b><div class="muted">${l.status==="completed"?t("done"):typeName(l.type)}</div></div>
    ${l.status!=="completed"?`<button class="btn small ghost" onclick="editListing('${l.id}')">${t("edit")}</button>
    <button class="btn small gold" onclick="completeListing('${l.id}')">${t("markDone")}</button>`:""}
    <button class="btn small danger" onclick="deleteListing('${l.id}')">${t("del")}</button></div>`).join("")
@@ -818,7 +818,7 @@ function openDetail(id){
  const u=me();
  if(l.fac!==u.fac&&u.role!=="admin"){toast(t("noResults"));return;}
  history.replaceState(null,"","#item="+id);
- const res=isReserved(l),mine=l.seller===u.name,hrs=res?Math.max(1,Math.ceil((l.reservedUntil-Date.now())/3600e3)):0;
+ const mine=l.seller===u.name;
  const msg=encodeURIComponent(t("hiMsg").replace("{name}",l.seller).replace("{title}",l.title));
  openSheet(`
   <button class="close-x" onclick="closeSheet()">✕</button>
@@ -828,33 +828,17 @@ function openDetail(id){
    <span class="badge fac">${fac(l.fac).icon} ${esc(facName(l.fac))}${l.dept?" · "+esc(l.dept):""}</span>
    <span class="badge ${l.type}">${typeName(l.type)}</span>
    <span class="badge">${catName(l.cat)}</span><span class="badge">${condName(l.cond)}</span>
-   ${res?`<span class="badge reserved">${t("reserved")} · ${t("hoursLeft").replace("{n}",hrs)}</span>`:""}
   </div>
   <div style="margin-top:10px">${priceHtml(l)}</div>
   <label>${t("description")}</label><p style="margin:0">${esc(l.desc)}</p>
   <label>${t("seller")}</label>
   <div class="list-row" style="margin:0"><div class="grow"><b>${esc(l.seller)}</b><div class="muted">${esc(facName(l.fac))}${l.dept?" · "+esc(deptName(l.dept)):""}</div></div><span class="stars">${stars(l.rating)}</span></div>
   <p class="muted">📍 ${t("offlineNote")}</p>
-  ${!mine?`<div class="row">
-    ${l.wa?`<a class="btn wa" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${esc(l.wa)}?text=${msg}">${t("contactWa")}</a>`:""}
-   </div><div style="height:9px"></div>
-   ${res&&l.reservedBy===u.code?`<button class="btn gold" onclick="rateFlow('${l.id}')">${t("completeRate")}</button><div style="height:9px"></div>
-     <button class="btn ghost" onclick="unreserve('${l.id}')">${t("cancelReserve")}</button>`
-    :res?`<button class="btn ghost" disabled>${t("reserved")}</button>`
-    :`<button class="btn" onclick="reserve('${l.id}')">${t("reserve24")}</button>`}
-   <div style="height:9px"></div>
-   <div class="row"><button class="btn ghost" onclick="shareListing('${l.id}')">🔗 ${t("share")}</button></div>`
-  :`<div class="row"><button class="btn ghost" onclick="shareListing('${l.id}')">🔗 ${t("share")}</button>
-    ${res?`<button class="btn gold" onclick="unreserve('${l.id}')">${t("releaseReserve")}</button>`:""}</div>`}
+  ${!mine?`<div class="detail-actions">
+    ${l.wa?`<a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/${esc(l.wa)}?text=${msg}"><span class="wa-ic">${ICONS.whatsapp}</span><span class="wa-label">${t("contactWa")}</span><span class="wa-arrow">‹</span></a>`:""}
+    <button class="btn gold" onclick="rateFlow('${l.id}')">${t("completeRate")}</button>
+   </div>`:""}
  `);
-}
-function reserve(id){const l=S.listings.find(x=>x.id===id);l.reservedBy=me().code;l.reservedUntil=Date.now()+24*3600e3;save();toast(t("reservedOk"));openDetail(id);render();}
-function unreserve(id){const l=S.listings.find(x=>x.id===id);l.reservedBy="";l.reservedUntil=0;save();toast(t("reserveReleased"));openDetail(id);render();}
-async function shareListing(id){
- const l=S.listings.find(x=>x.id===id);
- const url=location.origin+location.pathname+"#item="+id;
- try{if(navigator.share){await navigator.share({title:"SwapMNU — "+l.title,text:l.title,url});return;}}catch(e){}
- try{await navigator.clipboard.writeText(url);toast(t("copied"));}catch(e){prompt(t("share"),url);}
 }
 let rateVal=5;
 function rateFlow(id){
@@ -867,7 +851,7 @@ function rateFlow(id){
 function setRate(n){rateVal=n;[...$("rateStars").children].forEach((b,i)=>b.classList.toggle("on",i<n));}
 function sendRate(id){
  const l=S.listings.find(x=>x.id===id);
- l.rating=rateVal;l.status="completed";l.reservedBy="";l.reservedUntil=0;S.completed++;
+ l.rating=rateVal;l.status="completed";S.completed++;
  save();closeSheet();toast(t("thanksRate"));render();
 }
 function assistantHtml(){
@@ -899,9 +883,7 @@ function assistantReply(q){
   const sale=list.filter(l=>l.type==="sale").sort((a,b)=>a.price-b.price).slice(0,3);
   return sale.length?{who:"bot",text:t("cheapest"),items:sale.map(l=>l.id)}:{who:"bot",text:t("notFound")};
  }
- if(has("انشر","أنشر","post","أبيع","ابيع","إعلان جديد","اعلان جديد"))return{who:"bot",text:t("howPost")};
- if(has("احجز","أحجز","حجز","reserve"))return{who:"bot",text:t("howReserve")};
- if(has("تواصل","واتساب","whatsapp","contact","أكلم","اكلم"))return{who:"bot",text:t("howContact")};
+ if(has("انشر","أنشر","post","أبيع","ابيع","إعلان جديد","اعلان جديد"))return{who:"bot",text:t("howPost")}; if(has("تواصل","واتساب","whatsapp","contact","أكلم","اكلم"))return{who:"bot",text:t("howContact")};
  if(has("كلية","كليتي","faculty","ليه مش شايف"))return{who:"bot",text:t("howFaculty")};
  if(has("سعر","الأسعار","price")&&!list.some(l=>matchText(l,q)))return{who:"bot",text:t("howPrice")};
  const hits=list.filter(l=>matchText(l,q)).slice(0,5);
