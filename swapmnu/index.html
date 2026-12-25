@@ -33,7 +33,6 @@ header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--surfa
 .brand{flex:1;min-width:0}
 .brand b{display:block;font-size:17px;line-height:1.2}
 .brand span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.demo-badge{background:var(--gold-soft);color:var(--warn);border:1px solid var(--gold);font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;flex:none}
 .icon-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;min-width:38px;height:38px;padding:0 10px;font-weight:700}
 main{max-width:1080px;margin:0 auto;padding:14px 14px 110px;animation:viewIn .35s ease both}
 @keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -276,13 +275,32 @@ html[data-theme="dark"] .menu button.danger-row .m-ic{background:#3A1714}
 main{animation:viewIn .4s cubic-bezier(.22,.9,.3,1) both}
 article.card{animation:cardIn .45s cubic-bezier(.22,.9,.3,1) both}
 @keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+
+/* v8 collected edits 2026-12-25 */
+main{padding-top:12px}
+.hero{background:linear-gradient(150deg,#06152D,#0A2145 55%,#123A75);color:#fff;border-radius:28px;padding:22px 20px 20px;margin-top:-4px;box-shadow:0 20px 44px rgba(10,33,69,.28);position:relative;overflow:hidden}
+.hero::after{display:none}
+.hero::before{content:"";position:absolute;inset-inline-end:-50px;top:-60px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(204,152,49,.55),transparent 70%)}
+.hero>*{position:relative;z-index:1}
+.hero h1{color:#fff;font-size:30px;margin:8px 0 0}
+.hero p{color:#F3D27A;font-weight:700;font-size:14.5px}
+.hero .fac-logo{width:68px;height:68px;background:#fff}
+body[data-view="assistant"] footer{display:none}
+body[data-view="assistant"] main{padding-bottom:170px}
+.chat-screen{display:flex;flex-direction:column;min-height:calc(100dvh - 230px)}
+.chat-screen .ai-head{margin-bottom:14px}
+.chat-screen .chat{flex:1}
+.chatbar{position:fixed;bottom:calc(74px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(1044px,calc(100% - 24px));z-index:55;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);padding:10px 0}
+.chatbar input{flex:1}
+.panel-back{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:none;box-shadow:var(--shadow);border-radius:999px;padding:10px 18px;font-weight:800;color:var(--text);margin-bottom:6px}
+[dir="rtl"] .panel-back .pb-arrow{transform:scaleX(-1)}
+.fab{display:none!important}
 </style>
 </head>
 <body>
 <header><div class="hwrap">
   <img class="crest" id="crestImg" alt="MNU">
   <div class="brand"><b>SwapMNU</b></div>
-  <span class="demo-badge" id="demoBadge"></span>
   <button class="icon-btn" id="themeBtn" aria-label="Theme">🌙</button>
   <button class="icon-btn" id="langBtn">EN</button>
 </div></header>
@@ -290,7 +308,6 @@ article.card{animation:cardIn .45s cubic-bezier(.22,.9,.3,1) both}
 <footer><div class="fwrap" id="footerBox"></div></footer>
 <nav class="bottom" id="bottomNav" style="display:none"><div class="nwrap" id="navWrap"></div></nav>
 <div class="sheet-wrap" id="sheetWrap"><div class="sheet" id="sheetBox"></div></div>
-<button class="fab" id="aiFab" onclick="go('assistant')" aria-label="Assistant">✦</button>
 <div class="toast" id="toast"></div>
 <script>
 "use strict";
@@ -374,7 +391,7 @@ function seedListings(){
  ];
 }
 const T={
-ar:{demo:"تجريبي",login:"دخول",signup:"حساب جديد",
+ar:{login:"دخول",signup:"حساب جديد",
 authSub:"منصة تبادل طلاب الجامعة — أدوات وكتب مع زمايلك في كليتك",
 code:"كود الجامعة",codePh:"مثال: ENG1001",password:"كلمة المرور",password2:"تأكيد كلمة المرور",
 next:"التالي",back:"رجوع",confirmYou:"ده انت؟",yesMe:"أيوه، ده أنا",notMe:"لأ، الكود غلط",
@@ -382,7 +399,7 @@ faculty:"الكلية",dept:"القسم",whatsapp:"رقم واتساب",optional
 createAccount:"إنشاء الحساب",loginBtn:"دخول",codeErr:"الكود مش صحيح أو مسجل قبل كده. اتأكد وحاول تاني.",
 loginErr:"الكود أو كلمة المرور غلط.",passShort:"كلمة المرور 6 حروف على الأقل.",passMatch:"كلمتين المرور مش زي بعض.",
 needContact:"حط رقم واتساب عشان زمايلك يوصلوا لك.",
-demoHint:"أكواد تجريبية للدخول: ENG1001 / MED1001 / PHA1001 — الباسورد demo1234",
+demoHint:"أكواد للدخول: ENG1001 / MED1001 / PHA1001 — الباسورد demo1234",
 home:"الرئيسية",favs:"المفضلة",post:"نشر",assistant:"المساعد",profile:"حسابي",
 greet:"أهلًا يا {name}",
 searchPh:"دور على أداة، كتاب، بالطو…",all:"الكل",sale:"بيع",swap:"تبديل",free:"مجانًا 🎁",
@@ -422,9 +439,9 @@ cheapest:"أرخص إعلانات البيع في كليتك دلوقتي:",
 freeList:"الإعلانات المجانية في كليتك:",noFree:"مفيش إعلانات مجانية في كليتك دلوقتي.",
 footerUni:"جامعة المنصورة الأهلية",footerAddr:"مدينة جمصة — محافظة الدقهلية، جمهورية مصر العربية",
 footerRights:"© جميع الحقوق محفوظة لجامعة المنصورة الأهلية",
-footerNote:"SwapMNU نسخة تجريبية بأكواد وإعلانات تجريبية.",
-yourFaculty:"كليتك",codeLabel:"الكود",adminTag:"إدارة"},
-en:{demo:"Demo",login:"Log in",signup:"Sign up",
+footerNote:"SwapMNU — منصة تبادل طلاب الجامعة.",
+codeLabel:"الكود",adminTag:"إدارة"},
+en:{login:"Log in",signup:"Sign up",
 authSub:"University student exchange platform — tools and books with your faculty mates",
 code:"University code",codePh:"e.g. ENG1001",password:"Password",password2:"Confirm password",
 next:"Next",back:"Back",confirmYou:"Is this you?",yesMe:"Yes, that's me",notMe:"No, wrong code",
@@ -432,7 +449,7 @@ faculty:"Faculty",dept:"Department",whatsapp:"WhatsApp number",optional:"optiona
 createAccount:"Create account",loginBtn:"Log in",codeErr:"This code is incorrect or already registered. Check it and try again.",
 loginErr:"Wrong code or password.",passShort:"Password must be at least 6 characters.",passMatch:"Passwords do not match.",
 needContact:"Add a WhatsApp number so mates can reach you.",
-demoHint:"Demo logins: ENG1001 / MED1001 / PHA1001 — password demo1234",
+demoHint:"Logins: ENG1001 / MED1001 / PHA1001 — password demo1234",
 home:"Home",favs:"Favorites",post:"Post",assistant:"Assistant",profile:"Profile",
 greet:"Hello, {name}",
 searchPh:"Search for a tool, book, lab coat…",all:"All",sale:"Sale",swap:"Swap",free:"Free 🎁",
@@ -472,8 +489,8 @@ cheapest:"Cheapest sale listings in your faculty right now:",
 freeList:"Free listings in your faculty:",noFree:"No free listings in your faculty right now.",
 footerUni:"Mansoura National University",footerAddr:"Gamasa City — Dakahlia Governorate, Egypt",
 footerRights:"© All rights reserved to Mansoura National University",
-footerNote:"SwapMNU demo with fake codes and listings.",
-yourFaculty:"Your faculty",codeLabel:"Code",adminTag:"Admin"}
+footerNote:"SwapMNU — university student exchange platform.",
+codeLabel:"Code",adminTag:"Admin"}
 };
 const LS="swapmnu_v5";
 let S;
@@ -490,7 +507,7 @@ function defaultState(){
 function load(){try{const raw=localStorage.getItem(LS);S=raw?JSON.parse(raw):defaultState();}catch(e){S=defaultState();}}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 load();
-let view="home",authTab="login",signupStep=1,signupCode="",filters={q:"",cat:"all",type:"all",cond:"all",sort:"new"},chatLog=[],editingId="";
+let view="home",profilePanel="",authTab="login",signupStep=1,signupCode="",filters={q:"",cat:"all",type:"all",cond:"all",sort:"new"},chatLog=[],editingId="";
 const $=id=>document.getElementById(id);
 const t=k=>T[S.lang][k]||k;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -542,6 +559,8 @@ const ICONS={
  phone:'<svg viewBox="0 0 24 24"><path d="M5 4h4l1.5 4.5L8 10.5a13 13 0 0 0 5.5 5.5l2-2.5L20 15v4a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 3 6.2 2 2 0 0 1 5 4Z"/></svg>',
  save:'<svg viewBox="0 0 24 24"><path d="M6 3.5h12V21l-6-4-6 4Z"/></svg>',
  out:'<svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="m10 8-4 4 4 4M6 12h11"/></svg>',
+ assistant:'<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/></svg>',
+ bell:'<svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>',
  heart:'<svg viewBox="0 0 24 24"><path d="M12 20.3C6.4 16.6 3 13.3 3 9.6 3 6.9 5 5 7.6 5c1.7 0 3.4 1 4.4 2.5C13 6 14.7 5 16.4 5 19 5 21 6.9 21 9.6c0 3.7-3.4 7-9 10.7Z"/></svg>'
 };
 function applyChrome(){
@@ -549,7 +568,6 @@ function applyChrome(){
  document.documentElement.dir=S.lang==="ar"?"rtl":"ltr";
  document.documentElement.dataset.theme=S.theme;
  $("crestImg").src=ASSETS.logo;
- $("demoBadge").textContent=t("demo");
  $("langBtn").textContent=S.lang==="ar"?"EN":"عربي";
  $("themeBtn").textContent=S.theme==="dark"?"☀️":"🌙";
  $("footerBox").innerHTML=`<img class="flogo" src="${ASSETS.logo}" alt="MNU"><div><b>${t("footerUni")}</b></div><div>${t("footerAddr")}</div><div><span class="mnu-ltr">info@mansnu.edu.eg</span> · <span class="mnu-ltr">01067705333</span> · <a href="https://www.mansnu.edu.eg" target="_blank" rel="noopener" class="mnu-ltr">mansnu.edu.eg</a></div><div>${t("footerRights")}</div><div class="muted">${t("footerNote")}</div>`;
@@ -557,13 +575,14 @@ function applyChrome(){
  if(me()){
   nav.style.display="block";
   const u=me(),matches=wantedMatches().length;
-  const items=[["home",t("home")],["favs",t("favs")],["post",t("post")],["wanted",t("wanted")],["profile",t("profile")]];
+  const items=[["home",t("home")],["favs",t("favs")],["post",t("post")],["assistant",t("assistant")],["profile",t("profile")]];
   $("navWrap").innerHTML=items.map(([v,label])=>`<button class="${view===v?"on":""}${v==="post"?" post-btn":""}" onclick="go('${v}')" aria-label="${label}"><span class="ic">${ICONS[v]}</span>${label}${v==="home"&&matches?`<span class="nbadge">${matches}</span>`:""}</button>`).join("");
  }else nav.style.display="none";
- $("aiFab").classList.toggle("show",!!me()&&view!=="assistant");
 }
-function go(v){view=v;render();window.scrollTo({top:0});}
+function go(v){view=v;if(v==="profile")profilePanel="";render();window.scrollTo({top:0});}
+function openPanel(p){view="profile";profilePanel=p;render();window.scrollTo({top:0});}
 function render(){
+ document.body.dataset.view=view;
  applyChrome();
  if(!me()){$("app").innerHTML=authHtml();return;}
  if(view==="home")$("app").innerHTML=homeHtml();
@@ -571,7 +590,7 @@ function render(){
  else if(view==="post"){$("app").innerHTML=postHtml();attachPhoto();}
  else if(view==="assistant")$("app").innerHTML=assistantHtml();
  else if(view==="profile")$("app").innerHTML=profileHtml();
- else if(view==="wanted")$("app").innerHTML=wantedHtml();
+ else if(view==="wanted"){view="profile";profilePanel="wanted";$("app").innerHTML=profileHtml();}
 }
 function authHtml(){
  const loginForm=`<label>${t("code")}</label><input id="liCode" placeholder="${t("codePh")}" autocomplete="username">
@@ -660,15 +679,14 @@ function homeHtml(){
  return `
  <section class="hero">
    <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="">
-   <span class="faculty-tag">${fac(u.fac).icon} ${t("yourFaculty")}: ${esc(facName(u.fac))}</span>
-   ${u.dept?`<p>${esc(deptName(u.dept))}</p>`:""}
+   <p>${u.dept?esc(deptName(u.dept)):esc(facName(u.fac))}</p>
    <h1>${t("greet").replace("{name}",esc(u.name.split(" ")[0]))}</h1>
   </section>
- ${matches.length?`<div style="height:12px"></div><div class="banner">${t("wantedBanner").replace("{n}",matches.length)} <button class="btn small gold" style="float:inline-end" onclick="go('wanted')">${t("viewWanted")}</button></div>`:""}
+ ${matches.length?`<div style="height:12px"></div><div class="banner">${t("wantedBanner").replace("{n}",matches.length)} <button class="btn small gold" style="float:inline-end" onclick="openPanel('wanted')">${t("viewWanted")}</button></div>`:""}
  <div class="searchrow"><input id="q" placeholder="${t("searchPh")}" value="${esc(filters.q)}" oninput="filters.q=this.value;renderFeedOnly()"></div>
  <div class="chips">
   ${chip("type","all",t("all"))}${chip("type","sale",t("sale"))}${chip("type","swap",t("swap"))}${chip("type","free",t("free"))}
-  <button class="chip" onclick="go('wanted')">🔔 ${t("wanted")}</button>
+  <button class="chip" onclick="openPanel('wanted')">🔔 ${t("wanted")}</button>
  </div>
  <div class="filters">
   <select onchange="filters.cat=this.value;render()">
@@ -767,8 +785,22 @@ function publishListing(){
 }
 function profileHtml(){
  const u=me(),mine=S.listings.filter(l=>l.seller===u.name&&l.fac===u.fac);
- const favCount=(S.favs[u.code]||[]).length;
+ const favIds=S.favs[u.code]||[],favList=myListings().filter(l=>favIds.includes(l.id));
+ const wantCount=(S.wanted[u.code]||[]).length;
  const rate=(S.ratings[u.code]||{avg:5}).avg;
+ const back=`<button class="panel-back" onclick="profilePanel='';render();window.scrollTo({top:0})"><span class="pb-arrow">‹</span> ${t("back")}</button>`;
+ if(profilePanel==="listings")return `${back}<h2 class="sec">${t("myListings")}</h2>
+  ${mine.length?mine.map(l=>`<div class="list-row"><div class="thumb" style="width:46px;height:46px;font-size:21px">${l.photo?`<img src="${l.photo}" alt="">`:esc(l.icon||"📦")}</div>
+   <div class="grow"><b>${esc(l.title)}</b><div class="muted">${l.status==="completed"?t("done"):typeName(l.type)+(isReserved(l)?" · 🔒 "+t("reserved"):"")}</div></div>
+   ${l.status!=="completed"?`<button class="btn small ghost" onclick="editListing('${l.id}')">${t("edit")}</button>
+   <button class="btn small gold" onclick="completeListing('${l.id}')">${t("markDone")}</button>`:""}
+   <button class="btn small danger" onclick="deleteListing('${l.id}')">${t("del")}</button></div>`).join("")
+  :`<div class="empty">${t("noResults")}</div>`}`;
+ if(profilePanel==="wa")return `${back}<h2 class="sec">${t("whatsapp")}</h2>
+  <div class="card"><label>${t("whatsapp")}</label><input id="cWa" value="${esc(u.wa||"")}" inputmode="tel">
+  <div style="height:12px"></div><button class="btn ghost" onclick="saveContact()">${t("save")}</button></div>`;
+ if(profilePanel==="favs")return `${back}<h2 class="sec">♥ ${t("favs")}</h2>${favList.length?`<div class="grid">${favList.map(cardHtml).join("")}</div>`:`<div class="empty">${t("noFavs")}</div>`}`;
+ if(profilePanel==="wanted")return `${back}`+wantedHtml();
  return `<section class="id-card"><div class="id-top">
   <img class="id-ava" src="${ASSETS[fac(u.fac).logo]}" alt="">
   <div><h1>${esc(u.name)}${u.role==="admin"?" · "+t("adminTag"):""}</h1>
@@ -776,23 +808,12 @@ function profileHtml(){
   <div class="id-sub">${t("codeLabel")}: <span class="mnu-ltr">${esc(u.code)}</span></div>
   <span class="id-rate">★ ${Number(rate).toFixed(1)}</span></div></div></section>
  <nav class="menu">
-  <button onclick="document.getElementById('myList').scrollIntoView({behavior:'smooth'})"><span class="m-ic">${ICONS.list}</span>${t("myListings")}<span class="m-val">${mine.length}</span><span class="m-arrow">›</span></button>
-  <button onclick="document.getElementById('waBox').scrollIntoView({behavior:'smooth'})"><span class="m-ic">${ICONS.phone}</span>${t("whatsapp")}<span class="m-val mnu-ltr">${esc(u.wa||"—")}</span><span class="m-arrow">›</span></button>
-  <button onclick="go('favs')"><span class="m-ic">${ICONS.save}</span>${t("favs")}<span class="m-val">${favCount}</span><span class="m-arrow">›</span></button>
+  <button onclick="openPanel('listings')"><span class="m-ic">${ICONS.list}</span>${t("myListings")}<span class="m-val">${mine.length}</span><span class="m-arrow">›</span></button>
+  <button onclick="openPanel('wa')"><span class="m-ic">${ICONS.phone}</span>${t("whatsapp")}<span class="m-val mnu-ltr">${esc(u.wa||"—")}</span><span class="m-arrow">›</span></button>
+  <button onclick="openPanel('favs')"><span class="m-ic">${ICONS.save}</span>${t("favs")}<span class="m-val">${favIds.length}</span><span class="m-arrow">›</span></button>
+  <button onclick="openPanel('wanted')"><span class="m-ic">${ICONS.bell}</span>${t("wanted")}<span class="m-val">${wantCount}</span><span class="m-arrow">›</span></button>
   <button class="danger-row" onclick="logout()"><span class="m-ic">${ICONS.out}</span>${t("logout")}<span class="m-arrow">›</span></button>
- </nav>
- <h2 class="sec" id="waBox">${t("whatsapp")}</h2>
- <div class="card">
-  <label>${t("whatsapp")}</label><input id="cWa" value="${esc(u.wa||"")}" inputmode="tel">
-  <div style="height:12px"></div><button class="btn ghost" onclick="saveContact()">${t("save")}</button>
- </div>
- <h2 class="sec" id="myList">${t("myListings")}</h2>
- ${mine.length?mine.map(l=>`<div class="list-row"><div class="thumb" style="width:46px;height:46px;font-size:21px">${l.photo?`<img src="${l.photo}" alt="">`:esc(l.icon||"📦")}</div>
-   <div class="grow"><b>${esc(l.title)}</b><div class="muted">${l.status==="completed"?t("done"):typeName(l.type)+(isReserved(l)?" · 🔒 "+t("reserved"):"")}</div></div>
-   ${l.status!=="completed"?`<button class="btn small ghost" onclick="editListing('${l.id}')">${t("edit")}</button>
-   <button class="btn small gold" onclick="completeListing('${l.id}')">${t("markDone")}</button>`:""}
-   <button class="btn small danger" onclick="deleteListing('${l.id}')">${t("del")}</button></div>`).join("")
-  :`<div class="empty">${t("noResults")}</div>`}`;
+ </nav>`;
 }
 function saveContact(){const u=me();u.wa=$("cWa").value.replace(/\D/g,"");save();toast(t("saved"));}
 function editListing(id){editingId=id;view="post";applyChrome();$("app").innerHTML=postHtml(S.listings.find(l=>l.id===id));attachPhoto();window.scrollTo({top:0});}
@@ -863,11 +884,11 @@ function sendRate(id){
 function assistantHtml(){
  const u=me();
  if(!chatLog.length)chatLog=[{who:"bot",text:t("hello").replace("{name}",u.name.split(" ")[0]).replace("{fac}",facName(u.fac))}];
- return `<div class="ai-head"><div class="spark">✦</div><div><h2>${t("assistantName")}</h2><p>${t("assistantSub")} · ${esc(facName(u.fac))}</p></div><img src="${ASSETS[fac(u.fac).logo]}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;margin-inline-start:auto;border:2px solid var(--gold)"></div>
+ return `<div class="chat-screen"><div class="ai-head"><div class="spark">✦</div><div><h2>${t("assistantName")}</h2><p>${t("assistantSub")} · ${esc(facName(u.fac))}</p></div><img src="${ASSETS[fac(u.fac).logo]}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;margin-inline-start:auto;border:2px solid var(--gold)"></div>
  
  <div class="chat" id="chatBox">${chatLog.map(m=>`<div class="msg ${m.who}">${m.typing?'<span class="typing"><i></i><i></i><i></i></span>':esc(m.text)}${m.items?m.items.map(id=>{const l=S.listings.find(x=>x.id===id);return l?`<div class="mini">${l.photo?`<img src="${l.photo}" alt="">`:""}<div><b>${esc(l.title)}</b><br>${l.type==="sale"?l.price.toLocaleString()+" "+t("egp"):l.type==="swap"?"🔄 "+t("swapFor")+": "+esc(l.swapFor):"🎁 "+t("free")} · ${esc(l.seller)}<br><button class="btn small ghost" style="margin-top:6px" onclick="openDetail('${l.id}')">${t("details")}</button></div></div>`:"";}).join(""):""}</div>`).join("")}</div>
  <div class="chatbar"><input id="chatInput" placeholder="${t("chatPh")}" onkeydown="if(event.key==='Enter')sendChat()">
- <button class="btn gold" onclick="sendChat()">${t("send")}</button></div>`;
+ <button class="btn gold" onclick="sendChat()">${t("send")}</button></div></div>`;
 }
 function scrollChat(){const b=$("chatBox");if(b&&b.lastElementChild)b.lastElementChild.scrollIntoView({behavior:"smooth",block:"end"});}
 function askQuick(q){$("chatInput").value=q;sendChat();}
