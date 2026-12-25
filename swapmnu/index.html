@@ -295,12 +295,43 @@ body[data-view="assistant"] main{padding-bottom:170px}
 .panel-back{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:none;box-shadow:var(--shadow);border-radius:999px;padding:10px 18px;font-weight:800;color:var(--text);margin-bottom:6px}
 [dir="rtl"] .panel-back .pb-arrow{transform:scaleX(-1)}
 .fab{display:none!important}
+
+/* v9 notifications + modern chips + status badges */
+.icon-btn{position:relative;display:inline-grid;place-items:center}
+.icon-btn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bell-badge{position:absolute;top:-5px;inset-inline-end:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#D92D20;color:#fff;border:2px solid var(--surface);font-size:10.5px;font-weight:800;line-height:15px;display:grid;place-items:center}
+.chips{scrollbar-width:none}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 15px;border:1px solid color-mix(in srgb,var(--border) 80%,transparent);transition:background .2s ease,color .2s ease,transform .15s ease,box-shadow .2s ease}
+.chip svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chip:active{transform:scale(.96)}
+.chip.on{background:var(--mnu-navy);color:#fff;border-color:var(--mnu-navy);box-shadow:0 8px 20px rgba(10,33,69,.2)}
+html[data-theme="dark"] .chip.on{background:var(--mnu-navy);color:#fff;border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+.chip.free-chip{color:#8A5A00;background:linear-gradient(145deg,#FFF7DF,#F6ECD8);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+.chip.free-chip.on{background:linear-gradient(145deg,#E3B95C,#CC9831);color:#0A2145;border-color:var(--gold)}
+html[data-theme="dark"] .chip.free-chip{background:#2A2110;color:#F3D27A}
+html[data-theme="dark"] .chip.free-chip.on{background:linear-gradient(145deg,#E3B95C,#CC9831);color:#0A2145}
+.chip-row-label{font-size:12px;font-weight:800;color:var(--muted);margin:2px 2px 0}
+.filter-stack{margin-bottom:12px}
+.filter-stack .chips{padding-bottom:9px}
+.choice-chips{padding:2px 2px 8px}
+.card-photo .status-badges{position:absolute;top:8px;inset-inline-start:8px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:2}
+.badge.new-badge{background:linear-gradient(145deg,#E3B95C,#CC9831);color:#0A2145;border-color:transparent;box-shadow:0 6px 16px rgba(204,152,49,.35)}
+.badge.reserved{background:#B3261E;color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(179,38,30,.28)}
+html[data-theme="dark"] .badge.reserved{background:#B3261E;color:#fff}
+.notif-list{display:grid;gap:10px;margin-top:14px}
+.notif-item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:start;background:var(--surface2);border:1px solid var(--border);border-radius:18px;padding:14px;color:var(--text)}
+.notif-item .n-ic{width:42px;height:42px;flex:none;border-radius:14px;background:var(--gold-soft);color:var(--warn);display:grid;place-items:center}
+.notif-item .n-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.notif-item b{display:block;line-height:1.35}
+.notif-item small{display:block;color:var(--muted);margin-top:2px;line-height:1.45}
+.notif-item .n-dot{width:9px;height:9px;border-radius:50%;background:#D92D20;flex:none;margin-top:7px}
 </style>
 </head>
 <body>
 <header><div class="hwrap">
   <img class="crest" id="crestImg" alt="MNU">
   <div class="brand"><b>SwapMNU</b></div>
+  <button class="icon-btn" id="bellBtn" aria-label="Notifications" style="display:none"></button>
   <button class="icon-btn" id="themeBtn" aria-label="Theme">🌙</button>
   <button class="icon-btn" id="langBtn">EN</button>
 </div></header>
@@ -402,12 +433,12 @@ needContact:"حط رقم واتساب عشان زمايلك يوصلوا لك.",
 demoHint:"أكواد للدخول: ENG1001 / MED1001 / PHA1001 — الباسورد demo1234",
 home:"الرئيسية",favs:"المفضلة",post:"نشر",assistant:"المساعد",profile:"حسابي",
 greet:"أهلًا يا {name}",
-searchPh:"دور على أداة، كتاب، بالطو…",all:"الكل",sale:"بيع",swap:"تبديل",free:"مجانًا 🎁",
+searchPh:"دور على أداة، كتاب، بالطو…",all:"الكل",sale:"بيع",swap:"تبديل",free:"مجانًا",
 condNew:"جديد",condLike:"شبه جديد",condUsed:"مستعمل",anyCond:"أي حالة",
 sortNew:"الأحدث",sortLow:"السعر: من الأقل",sortHigh:"السعر: من الأعلى",
 egp:"جنيه",swapFor:"عايز بداله",
 reserved:"محجوز",hoursLeft:"فاضل {n} ساعة",details:"التفاصيل",noResults:"مفيش إعلانات مطابقة في كليتك دلوقتي.",
-wantedBanner:"🔔 فيه {n} إعلان مطابق للي بتدور عليه",viewWanted:"شوفهم",
+wantedBanner:"فيه {n} إعلان مطابق للي بتدور عليه",viewWanted:"شوفهم",
 reserve24:"احجز 24 ساعة",cancelReserve:"إلغاء الحجز",releaseReserve:"فك الحجز",
 contactWa:"تواصل واتساب",share:"مشاركة",
 offlineNote:"الدفع والتسليم وش لوش جوه الجامعة. اتفقوا على مكان وميعاد في الكلية.",
@@ -440,7 +471,7 @@ freeList:"الإعلانات المجانية في كليتك:",noFree:"مفيش
 footerUni:"جامعة المنصورة الأهلية",footerAddr:"مدينة جمصة — محافظة الدقهلية، جمهورية مصر العربية",
 footerRights:"© جميع الحقوق محفوظة لجامعة المنصورة الأهلية",
 footerNote:"SwapMNU — منصة تبادل طلاب الجامعة.",
-codeLabel:"الكود",adminTag:"إدارة"},
+codeLabel:"الكود",adminTag:"إدارة",notifications:"التنبيهات",noNotifications:"مفيش تنبيهات جديدة.",newListingNotif:"إعلان جديد في كليتك",wantedMatchNotif:"ظهر إعلان مطابق للي بتدور عليه",reservationExpiring:"حجزك قرب يخلص",newBadge:"جديد"},
 en:{login:"Log in",signup:"Sign up",
 authSub:"University student exchange platform — tools and books with your faculty mates",
 code:"University code",codePh:"e.g. ENG1001",password:"Password",password2:"Confirm password",
@@ -452,12 +483,12 @@ needContact:"Add a WhatsApp number so mates can reach you.",
 demoHint:"Logins: ENG1001 / MED1001 / PHA1001 — password demo1234",
 home:"Home",favs:"Favorites",post:"Post",assistant:"Assistant",profile:"Profile",
 greet:"Hello, {name}",
-searchPh:"Search for a tool, book, lab coat…",all:"All",sale:"Sale",swap:"Swap",free:"Free 🎁",
+searchPh:"Search for a tool, book, lab coat…",all:"All",sale:"Sale",swap:"Swap",free:"Free",
 condNew:"New",condLike:"Like new",condUsed:"Used",anyCond:"Any condition",
 sortNew:"Newest",sortLow:"Price: low to high",sortHigh:"Price: high to low",
 egp:"EGP",swapFor:"Wants in exchange",
 reserved:"Reserved",hoursLeft:"{n}h left",details:"Details",noResults:"No matching listings in your faculty right now.",
-wantedBanner:"🔔 {n} listing(s) match what you're looking for",viewWanted:"View",
+wantedBanner:"{n} listing(s) match what you're looking for",viewWanted:"View",
 reserve24:"Reserve 24h",cancelReserve:"Cancel reservation",releaseReserve:"Release",
 contactWa:"WhatsApp",share:"Share",
 offlineNote:"Payment and handover happen face-to-face on campus. Agree on a place and time at the faculty.",
@@ -490,7 +521,7 @@ freeList:"Free listings in your faculty:",noFree:"No free listings in your facul
 footerUni:"Mansoura National University",footerAddr:"Gamasa City — Dakahlia Governorate, Egypt",
 footerRights:"© All rights reserved to Mansoura National University",
 footerNote:"SwapMNU — university student exchange platform.",
-codeLabel:"Code",adminTag:"Admin"}
+codeLabel:"Code",adminTag:"Admin",notifications:"Notifications",noNotifications:"No new notifications.",newListingNotif:"New listing in your faculty",wantedMatchNotif:"A listing matches what you're looking for",reservationExpiring:"Your reservation is expiring soon",newBadge:"New"}
 };
 const LS="swapmnu_v5";
 let S;
@@ -502,12 +533,12 @@ function defaultState(){
    users[code]={code,name:r.name,fac:r.fac,dept:r.dept||"",pass:"demo1234",wa:"201000000000",tg:"swapmnu_demo",role:"student"};
  });
  users["ADMIN01"]={code:"ADMIN01",name:"إدارة SwapMNU",fac:"eng",dept:"",pass:"admin1234",wa:"201000000000",tg:"swapmnu_demo",role:"admin"};
- return {lang:"ar",theme:"light",users,listings:seedListings(),session:"",favs:{},wanted:{},completed:128,ratings:{}};
+ return {lang:"ar",theme:"light",users,listings:seedListings(),session:"",favs:{},wanted:{},completed:128,ratings:{},notifRead:{}};
 }
-function load(){try{const raw=localStorage.getItem(LS);S=raw?JSON.parse(raw):defaultState();}catch(e){S=defaultState();}}
+function load(){try{const raw=localStorage.getItem(LS);S=raw?JSON.parse(raw):defaultState();}catch(e){S=defaultState();}S.notifRead=S.notifRead||{};S.favs=S.favs||{};S.wanted=S.wanted||{};}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
 load();
-let view="home",profilePanel="",authTab="login",signupStep=1,signupCode="",filters={q:"",cat:"all",type:"all",cond:"all",sort:"new"},chatLog=[],editingId="";
+let view="home",profilePanel="",authTab="login",signupStep=1,signupCode="",filters={q:"",cat:"all",type:"all",cond:"all",sort:"new"},chatLog=[],editingId="",postState={cat:"tools",type:"sale",cond:"used"};
 const $=id=>document.getElementById(id);
 const t=k=>T[S.lang][k]||k;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -524,8 +555,8 @@ function typeName(ty){return ty==="sale"?t("sale"):ty==="swap"?t("swap"):t("free
 function isReserved(l){return l.reservedUntil&&l.reservedUntil>Date.now();}
 function priceHtml(l){
  if(l.type==="sale")return `<div class="price">${l.price.toLocaleString()} <small>${t("egp")}</small></div>`;
- if(l.type==="swap")return `<div class="price" style="font-size:15px">🔄 ${t("swapFor")}: ${esc(l.swapFor)}</div>`;
- return `<div class="price">🎁 ${t("free")}</div>`;
+ if(l.type==="swap")return `<div class="price" style="font-size:15px">${t("swapFor")}: ${esc(l.swapFor)}</div>`;
+ return `<div class="price">${t("free")}</div>`;
 }
 function cardHtml(l){
  const u=me(),fav=(S.favs[u.code]||[]).includes(l.id);
@@ -534,6 +565,7 @@ function cardHtml(l){
   <div class="card-photo" onclick="openDetail('${l.id}')">
    ${l.photo?`<img src="${l.photo}" alt="" loading="lazy">`:`<div class="ph-ic">${esc(l.icon||"📦")}</div>`}
    <button class="heart ${fav?"on":""}" onclick="event.stopPropagation();toggleFav('${l.id}')" aria-label="fav">${ICONS.heart}</button>
+   <span class="status-badges">${isNewListing(l)?`<span class="badge new-badge">${t("newBadge")}</span>`:""}${res?`<span class="badge reserved">${t("reserved")}</span>`:""}</span>
    <span class="badge fac">${esc(facName(l.fac))}${l.dept?" · "+esc(l.dept):""}</span>
   </div>
   <div class="card-body">
@@ -541,7 +573,7 @@ function cardHtml(l){
    <div class="badges">
     <span class="badge ${l.type}">${typeName(l.type)}</span>
     <span class="badge">${condName(l.cond)}</span>
-    ${res?`<span class="badge reserved">🔒 ${t("reserved")} · ${t("hoursLeft").replace("{n}",hrs)}</span>`:""}
+    ${res?`<span class="badge reserved">${t("reserved")} · ${t("hoursLeft").replace("{n}",hrs)}</span>`:""}
    </div>
    ${priceHtml(l)}
    <div class="seller"><span>👤 ${esc(l.seller)}</span><span class="stars">${stars(l.rating)}</span></div>
@@ -561,8 +593,47 @@ const ICONS={
  out:'<svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="m10 8-4 4 4 4M6 12h11"/></svg>',
  assistant:'<svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4Z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z"/></svg>',
  bell:'<svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg>',
- heart:'<svg viewBox="0 0 24 24"><path d="M12 20.3C6.4 16.6 3 13.3 3 9.6 3 6.9 5 5 7.6 5c1.7 0 3.4 1 4.4 2.5C13 6 14.7 5 16.4 5 19 5 21 6.9 21 9.6c0 3.7-3.4 7-9 10.7Z"/></svg>'
+ heart:'<svg viewBox="0 0 24 24"><path d="M12 20.3C6.4 16.6 3 13.3 3 9.6 3 6.9 5 5 7.6 5c1.7 0 3.4 1 4.4 2.5C13 6 14.7 5 16.4 5 19 5 21 6.9 21 9.6c0 3.7-3.4 7-9 10.7Z"/></svg>',
+ all:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>',
+ sale:'<svg viewBox="0 0 24 24"><path d="M4 4h7l9 9-7 7-9-9Z"/><circle cx="8.5" cy="8.5" r="1.4"/></svg>',
+ swap:'<svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>',
+ free:'<svg viewBox="0 0 24 24"><path d="M4 10h16v10H4zM12 10v10M3 6.5h18V10H3z"/><path d="M12 6.5c-4 0-4.5-4-2-4 1.8 0 2 2.2 2 4Zm0 0c4 0 4.5-4 2-4-1.8 0-2 2.2-2 4Z"/></svg>',
+ books:'<svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7Z"/><path d="M5 18.5A1.5 1.5 0 0 1 6.5 17H19v4H6.5A1.5 1.5 0 0 1 5 19.5Z"/></svg>',
+ tools:'<svg viewBox="0 0 24 24"><path d="m14.5 6.5 3-3 3 3-3 3M13 8 4.5 16.5a2.1 2.1 0 0 0 3 3L16 11"/><path d="m15 5 4 4"/></svg>',
+ coat:'<svg viewBox="0 0 24 24"><path d="m8 4-4 3 2 3 2-1v11h8V9l2 1 2-3-4-3a4 4 0 0 1-8 0Z"/></svg>',
+ elec:'<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg>',
+ other:'<svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>',
+ condNew:'<svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/></svg>',
+ condLike:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg>',
+ condUsed:'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/></svg>',
+ sortNew:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>',
+ sortLow:'<svg viewBox="0 0 24 24"><path d="M7 4v13m0 0-3.5-3.5M7 17l3.5-3.5M17 20V7m0 0 3.5 3.5M17 7l-3.5 3.5"/></svg>',
+ sortHigh:'<svg viewBox="0 0 24 24"><path d="M7 20V7m0 0L3.5 10.5M7 7l3.5 3.5M17 4v13m0 0 3.5-3.5M17 17l-3.5-3.5"/></svg>',
+ clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>'
 };
+function isNewListing(l){return Date.now()-l.created<=2*24*3600e3;}
+function notifications(){
+ const u=me();if(!u)return[];
+ const read=new Set(S.notifRead[u.code]||[]),out=[];
+ myListings().filter(l=>l.seller!==u.name&&isNewListing(l)).sort((a,b)=>b.created-a.created).forEach(l=>out.push({id:"new:"+l.id,kind:"new",listing:l,title:t("newListingNotif"),sub:l.title,icon:"bell"}));
+ wantedMatches().forEach(l=>out.push({id:"wanted:"+l.id,kind:"wanted",listing:l,title:t("wantedMatchNotif"),sub:l.title,icon:"wanted"}));
+ S.listings.filter(l=>l.fac===u.fac&&l.reservedBy===u.code&&isReserved(l)&&l.reservedUntil-Date.now()<=6*3600e3).forEach(l=>out.push({id:"expiring:"+l.id+":"+l.reservedUntil,kind:"expiring",listing:l,title:t("reservationExpiring"),sub:l.title+" · "+t("hoursLeft").replace("{n}",Math.max(1,Math.ceil((l.reservedUntil-Date.now())/3600e3))),icon:"clock"}));
+ return out.map(n=>({...n,read:read.has(n.id)}));
+}
+function unreadNotifications(){return notifications().filter(n=>!n.read).length;}
+function updateBell(){
+ const b=$("bellBtn");if(!b)return;
+ if(!me()){b.style.display="none";return;}
+ const n=unreadNotifications();
+ b.style.display="inline-grid";b.setAttribute("aria-label",t("notifications"));
+ b.innerHTML=ICONS.bell+(n?`<span class="bell-badge">${n>99?"99+":n}</span>`:"");
+}
+function openNotifications(){
+ const items=notifications();
+ openSheet(`<button class="close-x" onclick="closeSheet()">✕</button><h2>${t("notifications")}</h2>
+  ${items.length?`<div class="notif-list">${items.map(n=>`<button class="notif-item" onclick="openDetail('${n.listing.id}')"><span class="n-ic">${ICONS[n.icon]||ICONS.bell}</span><span style="flex:1"><b>${esc(n.title)}</b><small>${esc(n.sub)}</small></span>${n.read?"":'<span class="n-dot"></span>'}</button>`).join("")}</div>`:`<div class="empty">${t("noNotifications")}</div>`}`);
+ const u=me();S.notifRead[u.code]=[...new Set([...(S.notifRead[u.code]||[]),...items.map(n=>n.id)])];save();updateBell();
+}
 function applyChrome(){
  document.documentElement.lang=S.lang;
  document.documentElement.dir=S.lang==="ar"?"rtl":"ltr";
@@ -570,6 +641,7 @@ function applyChrome(){
  $("crestImg").src=ASSETS.logo;
  $("langBtn").textContent=S.lang==="ar"?"EN":"عربي";
  $("themeBtn").textContent=S.theme==="dark"?"☀️":"🌙";
+ updateBell();
  $("footerBox").innerHTML=`<img class="flogo" src="${ASSETS.logo}" alt="MNU"><div><b>${t("footerUni")}</b></div><div>${t("footerAddr")}</div><div><span class="mnu-ltr">info@mansnu.edu.eg</span> · <span class="mnu-ltr">01067705333</span> · <a href="https://www.mansnu.edu.eg" target="_blank" rel="noopener" class="mnu-ltr">mansnu.edu.eg</a></div><div>${t("footerRights")}</div><div class="muted">${t("footerNote")}</div>`;
  const nav=$("bottomNav");
  if(me()){
@@ -675,7 +747,7 @@ function homeHtml(){
  if(filters.sort==="low")list.sort((a,b)=>(a.type==="sale"?a.price:1e12)-(b.type==="sale"?b.price:1e12));
  else if(filters.sort==="high")list.sort((a,b)=>(b.type==="sale"?b.price:-1)-(a.type==="sale"?a.price:-1));
  else list.sort((a,b)=>b.created-a.created);
- const chip=(group,val,label)=>`<button class="chip ${filters[group]===val?"on":""}" onclick="filters.${group}='${val}';render()">${label}</button>`;
+ const chip=(group,val,label,icon)=>`<button class="chip ${val==="free"?"free-chip":""} ${filters[group]===val?"on":""}" onclick="filters.${group}='${val}';render()">${icon?ICONS[icon]:""}<span>${label}</span></button>`;
  return `
  <section class="hero">
    <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="">
@@ -685,25 +757,15 @@ function homeHtml(){
  ${matches.length?`<div style="height:12px"></div><div class="banner">${t("wantedBanner").replace("{n}",matches.length)} <button class="btn small gold" style="float:inline-end" onclick="openPanel('wanted')">${t("viewWanted")}</button></div>`:""}
  <div class="searchrow"><input id="q" placeholder="${t("searchPh")}" value="${esc(filters.q)}" oninput="filters.q=this.value;renderFeedOnly()"></div>
  <div class="chips">
-  ${chip("type","all",t("all"))}${chip("type","sale",t("sale"))}${chip("type","swap",t("swap"))}${chip("type","free",t("free"))}
-  <button class="chip" onclick="openPanel('wanted')">🔔 ${t("wanted")}</button>
+  ${chip("type","all",t("all"),"all")}${chip("type","sale",t("sale"),"sale")}${chip("type","swap",t("swap"),"swap")}${chip("type","free",t("free"),"free")}
+  <button class="chip" onclick="openPanel('wanted')">${ICONS.wanted}<span>${t("wanted")}</span></button>
  </div>
- <div class="filters">
-  <select onchange="filters.cat=this.value;render()">
-   <option value="all">${t("category")}: ${t("all")}</option>
-   ${CATS.map(c=>`<option value="${c.id}" ${filters.cat===c.id?"selected":""}>${c.icon} ${c[S.lang]}</option>`).join("")}
-  </select>
-  <select onchange="filters.cond=this.value;render()">
-   <option value="all">${t("anyCond")}</option>
-   <option value="new" ${filters.cond==="new"?"selected":""}>${t("condNew")}</option>
-   <option value="like_new" ${filters.cond==="like_new"?"selected":""}>${t("condLike")}</option>
-   <option value="used" ${filters.cond==="used"?"selected":""}>${t("condUsed")}</option>
-  </select>
-  <select onchange="filters.sort=this.value;render()">
-   <option value="new" ${filters.sort==="new"?"selected":""}>${t("sortNew")}</option>
-   <option value="low" ${filters.sort==="low"?"selected":""}>${t("sortLow")}</option>
-   <option value="high" ${filters.sort==="high"?"selected":""}>${t("sortHigh")}</option>
-  </select>
+ <div class="filter-stack">
+  <div class="chip-row-label">${t("category")}</div>
+  <div class="chips">${chip("cat","all",t("all"),"all")}${CATS.map(c=>chip("cat",c.id,c[S.lang],c.id)).join("")}</div>
+  <div class="chip-row-label">${t("condition")}</div>
+  <div class="chips">${chip("cond","all",t("anyCond"),"all")}${chip("cond","new",t("condNew"),"condNew")}${chip("cond","like_new",t("condLike"),"condLike")}${chip("cond","used",t("condUsed"),"condUsed")}</div>
+  <div class="chips">${chip("sort","new",t("sortNew"),"sortNew")}${chip("sort","low",t("sortLow"),"sortLow")}${chip("sort","high",t("sortHigh"),"sortHigh")}</div>
  </div>
  <div id="feed">${list.length?`<div class="grid">${list.map(cardHtml).join("")}</div>`:`<div class="empty">${t("noResults")}</div>`}</div>`;
 }
@@ -725,9 +787,9 @@ function toggleFav(id){
 }
 function wantedHtml(){
  const u=me(),wants=S.wanted[u.code]||[],matches=wantedMatches();
- return `<h2 class="sec">🔔 ${t("wanted")}</h2><p class="muted">${t("wantedSub")}</p>
+ return `<h2 class="sec">${t("wanted")}</h2><p class="muted">${t("wantedSub")}</p>
  <div class="searchrow"><input id="wantInput" placeholder="${t("wantedPh")}"><button class="btn gold" style="flex:none;width:auto" onclick="addWanted()">${t("addWanted")}</button></div>
- ${wants.length?wants.map((w,i)=>`<div class="list-row"><div class="grow">🔎 ${esc(w)}</div><button class="btn small ghost" onclick="delWanted(${i})">${t("del")}</button></div>`).join(""):`<div class="empty">${t("noWanted")}</div>`}
+ ${wants.length?wants.map((w,i)=>`<div class="list-row"><div class="grow">${esc(w)}</div><button class="btn small ghost" onclick="delWanted(${i})">${t("del")}</button></div>`).join(""):`<div class="empty">${t("noWanted")}</div>`}
  <h2 class="sec">${t("matches")}</h2>
  ${matches.length?`<div class="grid">${matches.map(cardHtml).join("")}</div>`:`<div class="empty">${t("noResults")}</div>`}`;
 }
@@ -736,27 +798,29 @@ function addWanted(){
  const u=me();S.wanted[u.code]=S.wanted[u.code]||[];S.wanted[u.code].push(v);save();render();
 }
 function delWanted(i){const u=me();S.wanted[u.code].splice(i,1);save();render();}
+function setPostField(group,val,btn){
+ postState[group]=val;
+ btn.parentElement.querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",b===btn));
+ if(group==="type"){
+  $("pPriceRow").style.display=val==="sale"?"block":"none";
+  $("pSwapRow").style.display=val==="swap"?"block":"none";
+ }
+}
 function postHtml(edit){
  const l=edit||{title:"",desc:"",cat:"tools",type:"sale",price:"",swapFor:"",cond:"used",photo:""};
+ postState={cat:l.cat,type:l.type,cond:l.cond};
+ const pchip=(group,val,label,icon)=>`<button type="button" class="chip ${val==="free"?"free-chip":""} ${postState[group]===val?"on":""}" onclick="setPostField('${group}','${val}',this)">${ICONS[icon]||""}<span>${label}</span></button>`;
  return `<h2 class="sec">➕ ${t("postTitle")}</h2>
  <div class="card">
   <label>${t("title")}</label><input id="pTitle" placeholder="${t("titlePh")}" value="${esc(l.title)}">
   <label>${t("category")}</label>
-  <select id="pCat">${CATS.map(c=>`<option value="${c.id}" ${l.cat===c.id?"selected":""}>${c.icon} ${c[S.lang]}</option>`).join("")}</select>
+  <div class="chips choice-chips">${CATS.map(c=>pchip("cat",c.id,c[S.lang],c.id)).join("")}</div>
   <label>${t("type")}</label>
-  <select id="pType" onchange="document.getElementById('pPriceRow').style.display=this.value==='sale'?'block':'none';document.getElementById('pSwapRow').style.display=this.value==='swap'?'block':'none'">
-   <option value="sale" ${l.type==="sale"?"selected":""}>${t("sale")}</option>
-   <option value="swap" ${l.type==="swap"?"selected":""}>${t("swap")}</option>
-   <option value="free" ${l.type==="free"?"selected":""}>${t("free")}</option>
-  </select>
+  <div class="chips choice-chips">${pchip("type","sale",t("sale"),"sale")}${pchip("type","swap",t("swap"),"swap")}${pchip("type","free",t("free"),"free")}</div>
   <div id="pPriceRow" style="display:${l.type==="sale"?"block":"none"}"><label>${t("price")}</label><input id="pPrice" type="number" min="0" value="${l.price||""}"></div>
   <div id="pSwapRow" style="display:${l.type==="swap"?"block":"none"}"><label>${t("swapWant")}</label><input id="pSwap" value="${esc(l.swapFor||"")}"></div>
   <label>${t("condition")}</label>
-  <select id="pCond">
-   <option value="new" ${l.cond==="new"?"selected":""}>${t("condNew")}</option>
-   <option value="like_new" ${l.cond==="like_new"?"selected":""}>${t("condLike")}</option>
-   <option value="used" ${l.cond==="used"?"selected":""}>${t("condUsed")}</option>
-  </select>
+  <div class="chips choice-chips">${pchip("cond","new",t("condNew"),"condNew")}${pchip("cond","like_new",t("condLike"),"condLike")}${pchip("cond","used",t("condUsed"),"condUsed")}</div>
   <label>${t("description")}</label><textarea id="pDesc" rows="3" placeholder="${t("descPh")}">${esc(l.desc)}</textarea>
   <label>${t("photo")}</label><input id="pPhoto" type="file" accept="image/*">
   <div id="photoPrev">${l.photo?`<img src="${l.photo}" style="max-width:140px;border-radius:12px;margin-top:8px">`:""}</div>
@@ -766,18 +830,18 @@ function postHtml(edit){
  </div>`;
 }
 function publishListing(){
- const u=me(),title=$("pTitle").value.trim(),desc=$("pDesc").value.trim(),type=$("pType").value;
+ const u=me(),title=$("pTitle").value.trim(),desc=$("pDesc").value.trim(),type=postState.type;
  const price=Number($("pPrice").value||0),swapFor=$("pSwap").value.trim();
  const err=$("postErr");
  if(!title||!desc||(type==="sale"&&!(price>0))||(type==="swap"&&!swapFor)){err.textContent=t("fillAll");err.style.display="block";return;}
- const cat=$("pCat").value;
+ const cat=postState.cat;
  const ref=type==="sale"?Math.round(price*1.12/10)*10:0;
  if(editingId){
   const l=S.listings.find(x=>x.id===editingId);
-  Object.assign(l,{title,desc,cat,type,price,swapFor,cond:$("pCond").value,ref,photo:window._photoData||l.photo||""});
+  Object.assign(l,{title,desc,cat,type,price,swapFor,cond:postState.cond,ref,photo:window._photoData||l.photo||""});
   editingId="";
  }else{
-  S.listings.unshift({id:"u"+Date.now(),fac:u.fac,dept:u.dept||"",title,desc,cat,type,price,swapFor,ref,cond:$("pCond").value,
+  S.listings.unshift({id:"u"+Date.now(),fac:u.fac,dept:u.dept||"",title,desc,cat,type,price,swapFor,ref,cond:postState.cond,
    seller:u.name,rating:(S.ratings[u.code]||{avg:5}).avg,wa:u.wa,tg:u.tg,status:"available",reservedBy:"",reservedUntil:0,
    created:Date.now(),icon:(CATS.find(c=>c.id===cat)||{}).icon||"📦",photo:window._photoData||""});
  }
@@ -791,7 +855,7 @@ function profileHtml(){
  const back=`<button class="panel-back" onclick="profilePanel='';render();window.scrollTo({top:0})"><span class="pb-arrow">‹</span> ${t("back")}</button>`;
  if(profilePanel==="listings")return `${back}<h2 class="sec">${t("myListings")}</h2>
   ${mine.length?mine.map(l=>`<div class="list-row"><div class="thumb" style="width:46px;height:46px;font-size:21px">${l.photo?`<img src="${l.photo}" alt="">`:esc(l.icon||"📦")}</div>
-   <div class="grow"><b>${esc(l.title)}</b><div class="muted">${l.status==="completed"?t("done"):typeName(l.type)+(isReserved(l)?" · 🔒 "+t("reserved"):"")}</div></div>
+   <div class="grow"><b>${esc(l.title)}</b><div class="muted">${l.status==="completed"?t("done"):typeName(l.type)+(isReserved(l)?" · "+t("reserved"):"")}</div></div>
    ${l.status!=="completed"?`<button class="btn small ghost" onclick="editListing('${l.id}')">${t("edit")}</button>
    <button class="btn small gold" onclick="completeListing('${l.id}')">${t("markDone")}</button>`:""}
    <button class="btn small danger" onclick="deleteListing('${l.id}')">${t("del")}</button></div>`).join("")
@@ -839,7 +903,7 @@ function openDetail(id){
    <span class="badge fac">${fac(l.fac).icon} ${esc(facName(l.fac))}${l.dept?" · "+esc(l.dept):""}</span>
    <span class="badge ${l.type}">${typeName(l.type)}</span>
    <span class="badge">${catName(l.cat)}</span><span class="badge">${condName(l.cond)}</span>
-   ${res?`<span class="badge reserved">🔒 ${t("reserved")} · ${t("hoursLeft").replace("{n}",hrs)}</span>`:""}
+   ${res?`<span class="badge reserved">${t("reserved")} · ${t("hoursLeft").replace("{n}",hrs)}</span>`:""}
   </div>
   <div style="margin-top:10px">${priceHtml(l)}</div>
   <label>${t("description")}</label><p style="margin:0">${esc(l.desc)}</p>
@@ -851,7 +915,7 @@ function openDetail(id){
    </div><div style="height:9px"></div>
    ${res&&l.reservedBy===u.code?`<button class="btn gold" onclick="rateFlow('${l.id}')">${t("completeRate")}</button><div style="height:9px"></div>
      <button class="btn ghost" onclick="unreserve('${l.id}')">${t("cancelReserve")}</button>`
-    :res?`<button class="btn ghost" disabled>🔒 ${t("reserved")}</button>`
+    :res?`<button class="btn ghost" disabled>${t("reserved")}</button>`
     :`<button class="btn" onclick="reserve('${l.id}')">${t("reserve24")}</button>`}
    <div style="height:9px"></div>
    <div class="row"><button class="btn ghost" onclick="shareListing('${l.id}')">🔗 ${t("share")}</button></div>`
@@ -886,7 +950,7 @@ function assistantHtml(){
  if(!chatLog.length)chatLog=[{who:"bot",text:t("hello").replace("{name}",u.name.split(" ")[0]).replace("{fac}",facName(u.fac))}];
  return `<div class="chat-screen"><div class="ai-head"><div class="spark">✦</div><div><h2>${t("assistantName")}</h2><p>${t("assistantSub")} · ${esc(facName(u.fac))}</p></div><img src="${ASSETS[fac(u.fac).logo]}" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;margin-inline-start:auto;border:2px solid var(--gold)"></div>
  
- <div class="chat" id="chatBox">${chatLog.map(m=>`<div class="msg ${m.who}">${m.typing?'<span class="typing"><i></i><i></i><i></i></span>':esc(m.text)}${m.items?m.items.map(id=>{const l=S.listings.find(x=>x.id===id);return l?`<div class="mini">${l.photo?`<img src="${l.photo}" alt="">`:""}<div><b>${esc(l.title)}</b><br>${l.type==="sale"?l.price.toLocaleString()+" "+t("egp"):l.type==="swap"?"🔄 "+t("swapFor")+": "+esc(l.swapFor):"🎁 "+t("free")} · ${esc(l.seller)}<br><button class="btn small ghost" style="margin-top:6px" onclick="openDetail('${l.id}')">${t("details")}</button></div></div>`:"";}).join(""):""}</div>`).join("")}</div>
+ <div class="chat" id="chatBox">${chatLog.map(m=>`<div class="msg ${m.who}">${m.typing?'<span class="typing"><i></i><i></i><i></i></span>':esc(m.text)}${m.items?m.items.map(id=>{const l=S.listings.find(x=>x.id===id);return l?`<div class="mini">${l.photo?`<img src="${l.photo}" alt="">`:""}<div><b>${esc(l.title)}</b><br>${l.type==="sale"?l.price.toLocaleString()+" "+t("egp"):l.type==="swap"?"🔄 "+t("swapFor")+": "+esc(l.swapFor):t("free")} · ${esc(l.seller)}<br><button class="btn small ghost" style="margin-top:6px" onclick="openDetail('${l.id}')">${t("details")}</button></div></div>`:"";}).join(""):""}</div>`).join("")}</div>
  <div class="chatbar"><input id="chatInput" placeholder="${t("chatPh")}" onkeydown="if(event.key==='Enter')sendChat()">
  <button class="btn gold" onclick="sendChat()">${t("send")}</button></div></div>`;
 }
@@ -922,6 +986,7 @@ function assistantReply(q){
 }
 $("langBtn").addEventListener("click",()=>{S.lang=S.lang==="ar"?"en":"ar";chatLog=[];save();render();});
 $("themeBtn").addEventListener("click",()=>{S.theme=S.theme==="dark"?"light":"dark";save();applyChrome();});
+$("bellBtn").addEventListener("click",openNotifications);
 render();
 if(location.hash.startsWith("#item=")&&me())openDetail(location.hash.slice(6));
 </script>
