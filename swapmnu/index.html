@@ -236,6 +236,46 @@ nav.bottom{background:color-mix(in srgb,var(--surface) 88%,transparent);border-t
 .banner{border:none;border-radius:18px;box-shadow:var(--shadow);padding:14px 16px}
 .empty{border:none;border-radius:24px;box-shadow:var(--shadow);padding:52px 18px}
 footer{border-top:none;margin-top:44px}
+
+/* Design system v7 — top professional (2026-12-25) */
+:root{--sp1:4px;--sp2:8px;--sp3:12px;--sp4:16px;--sp5:24px;--sp6:32px;--r-sm:14px;--r-md:18px;--r-lg:24px}
+.nwrap{align-items:flex-end;padding:0 6px}
+.nwrap button{gap:3px;padding:10px 2px;font-size:11.5px;transition:color .2s ease}
+.nwrap button .ic{display:grid;place-items:center;width:44px;height:30px;border-radius:999px;transition:background .25s ease,transform .2s ease}
+.nwrap button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nwrap button.on{color:var(--text)}
+.nwrap button.on .ic{background:var(--gold-soft);color:var(--gold)}
+.nwrap button.on svg{fill:color-mix(in srgb,var(--gold) 28%,transparent)}
+.nwrap button:active .ic{transform:scale(.92)}
+.nwrap button.post-btn{color:var(--text)}
+.nwrap button.post-btn .ic{width:58px;height:58px;border-radius:50%;background:linear-gradient(145deg,#E3B95C,#CC9831);color:#0A2145;margin-top:-26px;box-shadow:0 10px 24px rgba(204,152,49,.45),0 2px 6px rgba(10,33,69,.2);border:3px solid var(--surface)}
+.nwrap button.post-btn svg{width:27px;height:27px;stroke-width:2.2}
+.nwrap button.post-btn.on .ic{background:linear-gradient(145deg,#E3B95C,#CC9831);color:#0A2145}
+.id-card{background:linear-gradient(150deg,#0A2145,#123A75 75%,#1B4A8A);color:#fff;border-radius:28px;padding:24px 20px;box-shadow:0 20px 44px rgba(10,33,69,.28);position:relative;overflow:hidden}
+.id-card::after{content:"";position:absolute;inset-inline-end:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(204,152,49,.5),transparent 70%)}
+.id-top{display:flex;gap:16px;align-items:center;position:relative;z-index:1}
+.id-ava{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);background:#fff;flex:none}
+.id-card h1{margin:0;font-size:22px;line-height:1.3}
+.id-card .id-sub{color:#C9D6EA;font-size:13.5px;margin-top:3px}
+.id-rate{display:inline-flex;gap:5px;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;margin-top:10px;color:#F3D27A}
+.menu{margin-top:20px;background:var(--surface);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+.menu button{display:flex;align-items:center;gap:13px;width:100%;background:none;border:none;border-bottom:1px solid var(--border);padding:17px 18px;font-size:15.5px;font-weight:700;color:var(--text);text-align:start}
+.menu button:last-child{border-bottom:none}
+.menu .m-ic{width:40px;height:40px;border-radius:13px;background:var(--gold-soft);color:var(--warn);display:grid;place-items:center;flex:none}
+html[data-theme="dark"] .menu .m-ic{color:#E3B95C}
+.menu .m-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.menu .m-val{margin-inline-start:auto;color:var(--muted);font-size:13.5px;font-weight:600}
+.menu .m-arrow{color:var(--muted);font-size:20px;line-height:1}
+[dir="rtl"] .menu .m-arrow{transform:scaleX(-1)}
+.menu button.danger-row{color:var(--danger)}
+.menu button.danger-row .m-ic{background:#FDECEA;color:var(--danger)}
+html[data-theme="dark"] .menu button.danger-row .m-ic{background:#3A1714}
+.menu button:active{background:var(--surface2)}
+.card-photo .heart svg{width:19px;height:19px;fill:none;stroke:#0A2145;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.card-photo .heart.on svg{fill:#D6336C;stroke:#D6336C}
+main{animation:viewIn .4s cubic-bezier(.22,.9,.3,1) both}
+article.card{animation:cardIn .45s cubic-bezier(.22,.9,.3,1) both}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -476,7 +516,7 @@ function cardHtml(l){
  return `<article class="card">
   <div class="card-photo" onclick="openDetail('${l.id}')">
    ${l.photo?`<img src="${l.photo}" alt="" loading="lazy">`:`<div class="ph-ic">${esc(l.icon||"📦")}</div>`}
-   <button class="heart ${fav?"on":""}" onclick="event.stopPropagation();toggleFav('${l.id}')" aria-label="fav">${fav?"♥":"♡"}</button>
+   <button class="heart ${fav?"on":""}" onclick="event.stopPropagation();toggleFav('${l.id}')" aria-label="fav">${ICONS.heart}</button>
    <span class="badge fac">${esc(facName(l.fac))}${l.dept?" · "+esc(l.dept):""}</span>
   </div>
   <div class="card-body">
@@ -492,6 +532,18 @@ function cardHtml(l){
   </div>
  </article>`;
 }
+const ICONS={
+ home:'<svg viewBox="0 0 24 24"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h4v-6h3v6h4a1 1 0 0 0 1-1V9.5"/></svg>',
+ favs:'<svg viewBox="0 0 24 24"><path d="M12 20.3C6.4 16.6 3 13.3 3 9.6 3 6.9 5 5 7.6 5c1.7 0 3.4 1 4.4 2.5C13 6 14.7 5 16.4 5 19 5 21 6.9 21 9.6c0 3.7-3.4 7-9 10.7Z"/></svg>',
+ post:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+ wanted:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>',
+ profile:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>',
+ list:'<svg viewBox="0 0 24 24"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><circle cx="4" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg>',
+ phone:'<svg viewBox="0 0 24 24"><path d="M5 4h4l1.5 4.5L8 10.5a13 13 0 0 0 5.5 5.5l2-2.5L20 15v4a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 3 6.2 2 2 0 0 1 5 4Z"/></svg>',
+ save:'<svg viewBox="0 0 24 24"><path d="M6 3.5h12V21l-6-4-6 4Z"/></svg>',
+ out:'<svg viewBox="0 0 24 24"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="m10 8-4 4 4 4M6 12h11"/></svg>',
+ heart:'<svg viewBox="0 0 24 24"><path d="M12 20.3C6.4 16.6 3 13.3 3 9.6 3 6.9 5 5 7.6 5c1.7 0 3.4 1 4.4 2.5C13 6 14.7 5 16.4 5 19 5 21 6.9 21 9.6c0 3.7-3.4 7-9 10.7Z"/></svg>'
+};
 function applyChrome(){
  document.documentElement.lang=S.lang;
  document.documentElement.dir=S.lang==="ar"?"rtl":"ltr";
@@ -505,8 +557,8 @@ function applyChrome(){
  if(me()){
   nav.style.display="block";
   const u=me(),matches=wantedMatches().length;
-  const items=[["home","🏠",t("home")],["favs","♥",t("favs")],["post","➕",t("post")],["wanted","🔔",t("wanted")],["profile","👤",t("profile")]];
-  $("navWrap").innerHTML=items.map(([v,ic,label])=>`<button class="${view===v?"on":""}" onclick="go('${v}')"><span class="ic">${ic}</span>${label}${v==="home"&&matches?`<span class="nbadge">${matches}</span>`:""}</button>`).join("");
+  const items=[["home",t("home")],["favs",t("favs")],["post",t("post")],["wanted",t("wanted")],["profile",t("profile")]];
+  $("navWrap").innerHTML=items.map(([v,label])=>`<button class="${view===v?"on":""}${v==="post"?" post-btn":""}" onclick="go('${v}')" aria-label="${label}"><span class="ic">${ICONS[v]}</span>${label}${v==="home"&&matches?`<span class="nbadge">${matches}</span>`:""}</button>`).join("");
  }else nav.style.display="none";
  $("aiFab").classList.toggle("show",!!me()&&view!=="assistant");
 }
@@ -517,7 +569,7 @@ function render(){
  if(view==="home")$("app").innerHTML=homeHtml();
  else if(view==="favs")$("app").innerHTML=favsHtml();
  else if(view==="post"){$("app").innerHTML=postHtml();attachPhoto();}
- else if(view==="assistant")$("app").innerHTML=assistantHtml(),scrollChat();
+ else if(view==="assistant")$("app").innerHTML=assistantHtml();
  else if(view==="profile")$("app").innerHTML=profileHtml();
  else if(view==="wanted")$("app").innerHTML=wantedHtml();
 }
@@ -715,26 +767,32 @@ function publishListing(){
 }
 function profileHtml(){
  const u=me(),mine=S.listings.filter(l=>l.seller===u.name&&l.fac===u.fac);
- return `<section class="hero">
-  <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="">
-  <span class="faculty-tag">${fac(u.fac).icon} ${esc(facName(u.fac))}${u.dept?" · "+esc(u.dept):""}</span>
-  <h1>${esc(u.name)}${u.role==="admin"?" · "+t("adminTag"):""}</h1>
-  <p>${t("codeLabel")}: <span class="mnu-ltr">${esc(u.code)}</span>${u.dept?" · "+esc(deptName(u.dept)):""}</p>
- </section>
- <h2 class="sec">${t("updateContact")}</h2>
+ const favCount=(S.favs[u.code]||[]).length;
+ const rate=(S.ratings[u.code]||{avg:5}).avg;
+ return `<section class="id-card"><div class="id-top">
+  <img class="id-ava" src="${ASSETS[fac(u.fac).logo]}" alt="">
+  <div><h1>${esc(u.name)}${u.role==="admin"?" · "+t("adminTag"):""}</h1>
+  <div class="id-sub">${esc(facName(u.fac))}${u.dept?" · "+esc(deptName(u.dept)):""}</div>
+  <div class="id-sub">${t("codeLabel")}: <span class="mnu-ltr">${esc(u.code)}</span></div>
+  <span class="id-rate">★ ${Number(rate).toFixed(1)}</span></div></div></section>
+ <nav class="menu">
+  <button onclick="document.getElementById('myList').scrollIntoView({behavior:'smooth'})"><span class="m-ic">${ICONS.list}</span>${t("myListings")}<span class="m-val">${mine.length}</span><span class="m-arrow">›</span></button>
+  <button onclick="document.getElementById('waBox').scrollIntoView({behavior:'smooth'})"><span class="m-ic">${ICONS.phone}</span>${t("whatsapp")}<span class="m-val mnu-ltr">${esc(u.wa||"—")}</span><span class="m-arrow">›</span></button>
+  <button onclick="go('favs')"><span class="m-ic">${ICONS.save}</span>${t("favs")}<span class="m-val">${favCount}</span><span class="m-arrow">›</span></button>
+  <button class="danger-row" onclick="logout()"><span class="m-ic">${ICONS.out}</span>${t("logout")}<span class="m-arrow">›</span></button>
+ </nav>
+ <h2 class="sec" id="waBox">${t("whatsapp")}</h2>
  <div class="card">
   <label>${t("whatsapp")}</label><input id="cWa" value="${esc(u.wa||"")}" inputmode="tel">
   <div style="height:12px"></div><button class="btn ghost" onclick="saveContact()">${t("save")}</button>
  </div>
- <h2 class="sec">${t("myListings")}</h2>
- ${mine.length?mine.map(l=>`<div class="list-row"><div class="thumb" style="width:42px;height:42px;font-size:21px">${l.photo?`<img src="${l.photo}" alt="">`:esc(l.icon||"📦")}</div>
+ <h2 class="sec" id="myList">${t("myListings")}</h2>
+ ${mine.length?mine.map(l=>`<div class="list-row"><div class="thumb" style="width:46px;height:46px;font-size:21px">${l.photo?`<img src="${l.photo}" alt="">`:esc(l.icon||"📦")}</div>
    <div class="grow"><b>${esc(l.title)}</b><div class="muted">${l.status==="completed"?t("done"):typeName(l.type)+(isReserved(l)?" · 🔒 "+t("reserved"):"")}</div></div>
    ${l.status!=="completed"?`<button class="btn small ghost" onclick="editListing('${l.id}')">${t("edit")}</button>
    <button class="btn small gold" onclick="completeListing('${l.id}')">${t("markDone")}</button>`:""}
    <button class="btn small danger" onclick="deleteListing('${l.id}')">${t("del")}</button></div>`).join("")
-  :`<div class="empty">${t("noResults")}</div>`}
- <div style="height:18px"></div>
- <button class="btn danger" onclick="logout()">${t("logout")}</button>`;
+  :`<div class="empty">${t("noResults")}</div>`}`;
 }
 function saveContact(){const u=me();u.wa=$("cWa").value.replace(/\D/g,"");save();toast(t("saved"));}
 function editListing(id){editingId=id;view="post";applyChrome();$("app").innerHTML=postHtml(S.listings.find(l=>l.id===id));attachPhoto();window.scrollTo({top:0});}
@@ -811,14 +869,14 @@ function assistantHtml(){
  <div class="chatbar"><input id="chatInput" placeholder="${t("chatPh")}" onkeydown="if(event.key==='Enter')sendChat()">
  <button class="btn gold" onclick="sendChat()">${t("send")}</button></div>`;
 }
-function scrollChat(){setTimeout(()=>window.scrollTo({top:document.body.scrollHeight}),30);}
+function scrollChat(){const b=$("chatBox");if(b&&b.lastElementChild)b.lastElementChild.scrollIntoView({behavior:"smooth",block:"end"});}
 function askQuick(q){$("chatInput").value=q;sendChat();}
 function sendChat(){
  const inp=$("chatInput"),q=inp.value.trim();if(!q)return;
  chatLog.push({who:"me",text:q});
  chatLog.push({who:"bot",text:"",typing:true});
- render();
- setTimeout(()=>{chatLog=chatLog.filter(m=>!m.typing);chatLog.push(assistantReply(q));if(view==="assistant")render();},650);
+ render();scrollChat();
+ setTimeout(()=>{chatLog=chatLog.filter(m=>!m.typing);chatLog.push(assistantReply(q));if(view==="assistant"){render();scrollChat();}},650);
 }
 function assistantReply(q){
  const s=q.toLowerCase(),list=myListings();
