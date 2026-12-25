@@ -479,12 +479,13 @@ const FACULTIES=[
  {id:"phy",ar:"العلاج الطبيعي",icon:"🦴",logo:"fac-physical-therapy"}
 ];
 const DEPTS=[
- {id:"AIE",ar:"هندسة الذكاء الاصطناعي"},
- {id:"BME",ar:"الهندسة الطبية والحيوية"},
+ {id:"RSE",ar:"هندسة الطاقة المتجددة والمستدامة"},
  {id:"MTE",ar:"هندسة الميكاترونيكس"},
- {id:"CCE",ar:"هندسة الاتصالات والحاسبات"},
+ {id:"AIE",ar:"هندسة الذكاء الاصطناعي"},
  {id:"BCE",ar:"هندسة البناء والتشييد"},
- {id:"SAE",ar:"هندسة العمارة المستدامة"}
+ {id:"SAE",ar:"هندسة العمارة المستدامة"},
+ {id:"BME",ar:"الهندسة الطبية والحيوية"},
+ {id:"CCE",ar:"هندسة الحاسبات والاتصالات"}
 ];
 const CATS=[
  {id:"books",ar:"كتب وملازم",icon:"📖"},
@@ -609,7 +610,7 @@ const t=k=>T.ar[k]||k;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fac=id=>FACULTIES.find(f=>f.id===id);
 const facName=id=>fac(id)?fac(id).ar:"";
-const deptName=id=>{const d=DEPTS.find(x=>x.id===id);return d?d.id:"";};
+const deptName=id=>{const d=DEPTS.find(x=>x.id===id);return d?d.id+" · "+d.ar:"";};
 const catName=id=>{const c=CATS.find(x=>x.id===id);return c?c.ar:id;};
 const me=()=>S.users[S.session]||null;
 function myListings(){const u=me();if(!u)return[];return S.listings.filter(l=>l.fac===u.fac&&l.status!=="completed");}
@@ -809,7 +810,7 @@ function homeHtml(){
    <div class="hero-person">
     <div>
      <h1>${t("greet").replace("{name}",esc(u.name.split(" ")[0]))}</h1>
-     <p>${u.dept?esc(deptName(u.dept)):esc(facName(u.fac))}</p>
+     <p>${u.dept?esc(u.dept):esc(facName(u.fac))}</p>
     </div>
     <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="">
    </div>
@@ -910,7 +911,7 @@ function profileHtml(){
  return `<section class="id-card"><div class="id-top">
   <img class="id-ava" src="${ASSETS[fac(u.fac).logo]}" alt="">
   <div><h1>${esc(u.name)}${u.role==="admin"?" · "+t("adminTag"):""}</h1>
-  <div class="id-sub">${esc(facName(u.fac))}${u.dept?" · "+esc(deptName(u.dept)):""}</div>
+  <div class="id-sub">${u.dept?esc(deptName(u.dept)):esc(facName(u.fac))}</div>
   <div class="id-sub">${t("codeLabel")}: <span class="mnu-ltr">${esc(u.code)}</span></div>
   </div></div></section>
  <nav class="menu">
@@ -953,7 +954,7 @@ function openDetail(id){
   <div style="margin-top:10px">${priceHtml(l)}</div>
   <label>${t("description")}</label><p style="margin:0">${esc(l.desc)}</p>
   <label>${t("seller")}</label>
-  <div class="list-row" style="margin:0"><div class="grow"><b>${esc(l.seller)}</b><div class="muted">${esc(facName(l.fac))}${l.dept?" · "+esc(deptName(l.dept)):""}</div></div></div>
+  <div class="list-row" style="margin:0"><div class="grow"><b>${esc(l.seller)}</b><div class="muted">${l.dept?esc(deptName(l.dept)):esc(facName(l.fac))}</div></div></div>
   <p class="muted">${t("offlineNote")}</p>
   ${!mine?`<div class="detail-actions">
     ${l.wa?`<a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/${esc(l.wa)}?text=${msg}"><span class="wa-ic">${ICONS.whatsapp}</span><span class="wa-label">${t("contactWa")}</span><span class="wa-arrow">‹</span></a>`:""}
