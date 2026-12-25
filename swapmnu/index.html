@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0A2145">
+<meta name="theme-color" content="#FFF6E9">
 <title>SwapMNU — منصة تبادل طلاب الجامعة</title>
 <style>
 :root{
@@ -379,6 +379,26 @@ body.home-hero .hero-person{gap:10px}
 body.home-hero .logo-on-light{display:none}
 body.home-hero .logo-on-dark{display:block}
 .hero .fac-logo{margin-inline-start:auto}
+
+/* v18: light warm home top (DailyFlutterUI spirit), chips row unchanged */
+body.home-hero{background:#FDFBF7}
+body.home-hero header{background:linear-gradient(180deg,#FFF3E2,#FFF9EF);border-bottom:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+body.home-hero .hwrap{padding:14px 20px 4px}
+body.home-hero .brand-logo{height:30px}
+body.home-hero .logo-on-light{display:block}
+body.home-hero .logo-on-dark{display:none}
+body.home-hero .icon-btn{background:#fff;border:1px solid rgba(204,152,49,.22);color:#0A2145;border-radius:50%;width:42px;height:42px;min-width:42px;padding:0;display:grid;place-items:center;box-shadow:0 8px 22px rgba(10,33,69,.08)}
+body.home-hero .bell-badge{border-color:#FFF9EF}
+body.home-hero main{padding-top:0}
+.hero{width:100vw;margin-inline:calc(50% - 50vw);margin-top:0;background:radial-gradient(420px 190px at 88% -40px,rgba(204,152,49,.20),transparent 65%),radial-gradient(360px 180px at 4% 0,rgba(10,33,69,.07),transparent 65%),linear-gradient(180deg,#FFF9EF 0%,#FFF4E4 58%,#FDFBF7 100%);color:#0A2145;border-radius:0 0 30px 30px;border-bottom:none;padding:16px max(20px,calc(50vw - 520px)) 20px;box-shadow:none}
+.hero::before{display:none}
+.hero-person{display:flex;align-items:center;gap:13px}
+.hero .fac-logo{width:48px;height:48px;margin-inline-start:0;border:none;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;filter:none;flex:none}
+.hero h1{font-size:22px;line-height:1.3;margin:0;color:#0A2145;font-weight:800}
+.hero p{color:#7A6A4F;font-size:12.5px;font-weight:700;margin:3px 0 0}
+.hero .searchrow{margin:18px 0 0}
+.hero .searchrow input{width:100%;background:#fff;border:1px solid rgba(204,152,49,.18);border-radius:999px;padding:14px 20px;font-size:14.5px;box-shadow:0 12px 28px rgba(10,33,69,.08);color:#0A2145}
+.hero .searchrow input::placeholder{color:#9AA6B8}
 </style>
 </head>
 <body>
@@ -735,11 +755,11 @@ function homeHtml(){
  return `
  <section class="hero">
    <div class="hero-person">
+    <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="">
     <div>
      <h1>${t("greet").replace("{name}",esc(u.name.split(" ")[0]))}</h1>
      <p>${u.dept?esc(deptName(u.dept)):esc(facName(u.fac))}</p>
     </div>
-    <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="">
    </div>
    <div class="searchrow"><input id="q" placeholder="${t("searchPh")}" value="${esc(filters.q)}" oninput="filters.q=this.value;renderFeedOnly()"></div>
   </section>
