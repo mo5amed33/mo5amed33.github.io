@@ -76,7 +76,6 @@ article.card:active{transform:scale(.985)}
 .price small{font-size:12px;color:var(--muted);font-weight:600}
 
 .seller{font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
-.stars{color:var(--gold);letter-spacing:1px}
 .btn{background:var(--mnu-navy);color:#fff;border:1px solid var(--mnu-navy);border-radius:11px;padding:10px 16px;font-weight:700;width:100%}
 .btn.ghost{background:var(--surface);color:var(--text);border-color:var(--border)}
 .btn.gold{background:linear-gradient(135deg,#CC9831,#E3B95C);color:#0A2145;border-color:var(--gold)}
@@ -132,9 +131,6 @@ label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
 .quick{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
 .quick::-webkit-scrollbar{display:none}
 footer{border-top:3px solid var(--gold);background:linear-gradient(180deg,#0A2145,#06152D);margin-top:30px} .fwrap{max-width:1080px;margin:0 auto;padding:26px 16px calc(118px + env(safe-area-inset-bottom));text-align:center;color:#C7D3E6;font-size:13px;line-height:1.9} .fwrap b{color:#fff;font-size:15px} .fwrap a{color:#E3B95C;text-decoration:none} .fwrap .muted{color:#93A7C4}
-.rate-stars{font-size:30px;display:flex;gap:6px;justify-content:center;margin:12px 0}
-.rate-stars button{background:none;border:none;color:var(--border);padding:0}
-.rate-stars button.on{color:var(--gold)}
 .list-row{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:11px 13px;margin-bottom:9px}
 .list-row .grow{flex:1;min-width:0}
 h2.sec{font-size:18px;margin:20px 0 10px}
@@ -240,7 +236,6 @@ footer{border-top:none;margin-top:44px}
 .id-ava{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);background:#fff;flex:none}
 .id-card h1{margin:0;font-size:22px;line-height:1.3}
 .id-card .id-sub{color:#C9D6EA;font-size:13.5px;margin-top:3px}
-.id-rate{display:inline-flex;gap:5px;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700;margin-top:10px;color:#F3D27A}
 .menu{margin-top:20px;background:var(--surface);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
 .menu button{display:flex;align-items:center;gap:13px;width:100%;background:none;border:none;border-bottom:1px solid var(--border);padding:17px 18px;font-size:15.5px;font-weight:700;color:var(--text);text-align:start}
 .menu button:last-child{border-bottom:none}
@@ -340,6 +335,18 @@ footer .flogo{width:62px;height:62px;border:2px solid var(--gold);box-shadow:0 1
 .wa-btn .wa-ic svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wa-btn .wa-label{flex:1;text-align:start;font-size:16px;font-weight:800;letter-spacing:.1px}
 .wa-btn .wa-arrow{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(10,33,69,.18);font-size:20px;line-height:1}
+
+/* v15 home proposal 2: short navy hero, rounded bottom, search inside */
+body.home-hero header{background:#0A2145}
+.hero{background:linear-gradient(180deg,#0A2145 0%,#16407C 100%);border-radius:0 0 28px 28px;padding:14px max(20px,calc(50vw - 520px)) 22px;box-shadow:0 16px 34px rgba(10,33,69,.20)}
+.hero::before{display:none}
+.hero-person{display:flex;align-items:center;gap:12px}
+.hero .fac-logo{width:52px;height:52px;border-radius:16px;float:none;flex:none;border:2px solid rgba(204,152,49,.85);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.hero h1{font-size:21px;line-height:1.3;margin:0;color:#fff}
+.hero p{color:rgba(255,255,255,.82);font-size:12.5px;font-weight:600;margin:2px 0 0}
+.hero .searchrow{margin:16px 0 0}
+.hero .searchrow input{width:100%;background:#fff;border:none;border-radius:16px;padding:13px 16px;font-size:14.5px;box-shadow:0 10px 24px rgba(0,0,0,.18);color:var(--text)}
+.filter-row{margin-top:14px}
 </style>
 </head>
 <body>
@@ -397,7 +404,7 @@ const ROSTER={
 function seedListings(){
  const now=Date.now(),h=3600e3;
  const PH={e1:"drawing",e2:"calculator",e3:"uniform",e4:"book",e5:"screwdriver",e6:"notes",e7:"drawing",e8:"laptop",m1:"stethoscope",m2:"book",m3:"uniform",d1:"dental",d2:"dentalbook",d3:"dental",p1:"scale",p2:"pharmbook",p3:"uniform",n1:"bp",n2:"uniform",n3:"notes",h1:"microscope",h2:"book",h3:"testtubes",c1:"calculator",c2:"notes",c3:"oldbook",a1:"notes",a2:"dictionary",a3:"recorder",y1:"resistance",y2:"therapybook",y3:"exball"};
- const L=(id,fac,dept,title,desc,cat,type,price,swapFor,ref,cond,seller,rating,agoH,icon)=>({id,fac,dept:dept||"",title,desc,cat,type,price:price||0,swapFor:swapFor||"",ref:ref||0,cond,seller,rating,wa:"201000000000",tg:"swapmnu_demo",status:"available",created:now-agoH*h,icon,photo:PH[id]?ASSETS["item-"+PH[id]]:""});
+ const L=(id,fac,dept,title,desc,cat,type,price,swapFor,ref,cond,seller,_r,agoH,icon)=>({id,fac,dept:dept||"",title,desc,cat,type,price:price||0,swapFor:swapFor||"",ref:ref||0,cond,seller,wa:"201000000000",tg:"swapmnu_demo",status:"available",created:now-agoH*h,icon,photo:PH[id]?ASSETS["item-"+PH[id]]:""});
  return [
   L("e1","eng","BCE","عدة رسم هندسي كاملة","لوحة رسم + مسطرة حرف T + مثلثات + برجل، حالة ممتازة","tools","sale",650,"",700,"like_new","عبد الرحمن سامح",5,5,"📐"),
   L("e2","eng","CCE","آلة حاسبة Casio fx-991ES Plus","شغالة تمام، مع الغطا والعلبة","elec","sale",450,"",500,"used","زياد طارق",4,26,"🧮"),
@@ -460,8 +467,6 @@ fillAll:"كمّل كل الخانات المطلوبة.",published:"اتنشر �
 myListings:"إعلاناتي",edit:"تعديل",del:"حذف",markDone:"تم البيع/التبديل",done:"تمت ✅",
 save:"حفظ",saved:"اتحفظ ✅",logout:"تسجيل خروج",updateContact:"تحديث بيانات التواصل",
 noFavs:"لسه ما حفظتش إعلانات في المفضلة. اضغط القلب على أي إعلان.",
-rateSeller:"قيّم البائع",rateQ:"أتممت العملية؟ قيّم تجربتك مع {name}",rateSend:"إرسال التقييم",
-thanksRate:"شكرًا على تقييمك ✅",completeRate:"أتممت العملية وقيّم",
 assistantName:"مساعد SwapMNU",assistantSub:"اسألني عن إعلانات الكلية أو إزاي تستخدم SwapMNU",
 chatPh:"اكتب سؤالك…",send:"إرسال",
 hello:"أهلًا {name} 👋 أنا مساعد SwapMNU. أقدر أدور لك في إعلانات كلية {fac} بس، وأجاوبك عن طريقة الاستخدام. اسألني عن إعلانات الكلية.",
@@ -489,7 +494,7 @@ function defaultState(){
    users[code]={code,name:r.name,fac:r.fac,dept:r.dept||"",pass:"demo1234",wa:"201000000000",tg:"swapmnu_demo",role:"student"};
  });
  users["ADMIN01"]={code:"ADMIN01",name:"إدارة SwapMNU",fac:"eng",dept:"",pass:"admin1234",wa:"201000000000",tg:"swapmnu_demo",role:"admin"};
- return {users,listings:seedListings(),session:"",favs:{},completed:128,ratings:{},notifRead:{}};
+ return {users,listings:seedListings(),session:"",favs:{},completed:128,notifRead:{}};
 }
 function load(){try{const raw=localStorage.getItem(LS);S=raw?JSON.parse(raw):defaultState();}catch(e){S=defaultState();}S.notifRead=S.notifRead||{};S.favs=S.favs||{};delete S.lang;delete S.theme;delete S.wanted;}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
@@ -505,7 +510,6 @@ const catName=id=>{const c=CATS.find(x=>x.id===id);return c?c.ar:id;};
 const me=()=>S.users[S.session]||null;
 function myListings(){const u=me();if(!u)return[];return S.listings.filter(l=>l.fac===u.fac&&l.status!=="completed");}
 function toast(msg){const el=$("toast");el.textContent=msg;el.style.display="block";clearTimeout(el._t);el._t=setTimeout(()=>el.style.display="none",2600);}
-function stars(n){n=Math.round(n||0);return "★".repeat(n)+"☆".repeat(5-n);}
 function condName(c){return c==="new"?t("condNew"):c==="like_new"?t("condLike"):t("condUsed");}
 function typeName(ty){return ty==="sale"?t("sale"):ty==="swap"?t("swap"):t("free");}
 function priceHtml(l){
@@ -529,7 +533,7 @@ function cardHtml(l){
     <span class="badge">${condName(l.cond)}</span>
    </div>
    ${priceHtml(l)}
-   <div class="seller"><span>👤 ${esc(l.seller)}</span><span class="stars">${stars(l.rating)}</span></div>
+   <div class="seller"><span>👤 ${esc(l.seller)}</span></div>
    <button class="btn ghost" style="margin-top:auto" onclick="openDetail('${l.id}')">${t("details")}</button>
   </div>
  </article>`;
@@ -696,11 +700,15 @@ function homeHtml(){
  const chip=(group,val,label,icon)=>`<button class="chip ${val==="free"?"free-chip":""} ${filters[group]===val?"on":""}" onclick="filters.${group}='${val}';render()">${icon?ICONS[icon]:""}<span>${label}</span></button>`;
  return `
  <section class="hero">
-   <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="">
-   <p>${u.dept?esc(deptName(u.dept)):esc(facName(u.fac))}</p>
-   <h1>${t("greet").replace("{name}",esc(u.name.split(" ")[0]))}</h1>
+   <div class="hero-person">
+    <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="">
+    <div>
+     <h1>${t("greet").replace("{name}",esc(u.name.split(" ")[0]))}</h1>
+     <p>${u.dept?esc(deptName(u.dept)):esc(facName(u.fac))}</p>
+    </div>
+   </div>
+   <div class="searchrow"><input id="q" placeholder="${t("searchPh")}" value="${esc(filters.q)}" oninput="filters.q=this.value;renderFeedOnly()"></div>
   </section>
- <div class="searchrow"><input id="q" placeholder="${t("searchPh")}" value="${esc(filters.q)}" oninput="filters.q=this.value;renderFeedOnly()"></div>
  <div class="chips filter-row">
   ${chip("type","all",t("all"),"all")}${chip("type","sale",t("sale"),"sale")}${chip("type","swap",t("swap"),"swap")}${chip("type","free",t("free"),"free")}
   <button class="chip filter-btn ${(filters.cat!=="all"||filters.cond!=="all"||filters.sort!=="new")?"on":""}" onclick="openFilters()">${ICONS.filter}<span>${t("filter")}</span>${(filters.cat!=="all"||filters.cond!=="all"||filters.sort!=="new")?'<i class="filter-dot"></i>':""}</button>
@@ -771,7 +779,7 @@ function publishListing(){
   editingId="";
  }else{
   S.listings.unshift({id:"u"+Date.now(),fac:u.fac,dept:u.dept||"",title,desc,cat,type,price,swapFor,ref,cond:postState.cond,
-   seller:u.name,rating:(S.ratings[u.code]||{avg:5}).avg,wa:u.wa,tg:u.tg,status:"available",
+   seller:u.name,wa:u.wa,tg:u.tg,status:"available",
    created:Date.now(),icon:(CATS.find(c=>c.id===cat)||{}).icon||"📦",photo:window._photoData||""});
  }
  window._photoData="";save();toast(t("published"));go("home");
@@ -779,7 +787,6 @@ function publishListing(){
 function profileHtml(){
  const u=me(),mine=S.listings.filter(l=>l.seller===u.name&&l.fac===u.fac);
  const favIds=S.favs[u.code]||[],favList=myListings().filter(l=>favIds.includes(l.id));
- const rate=(S.ratings[u.code]||{avg:5}).avg;
  const back=`<button class="panel-back" onclick="profilePanel='';render();window.scrollTo({top:0})"><span class="pb-arrow">‹</span> ${t("back")}</button>`;
  if(profilePanel==="listings")return `${back}<h2 class="sec">${t("myListings")}</h2>
   ${mine.length?mine.map(l=>`<div class="list-row"><div class="thumb" style="width:46px;height:46px;font-size:21px">${l.photo?`<img src="${l.photo}" alt="">`:esc(l.icon||"📦")}</div>
@@ -797,7 +804,7 @@ function profileHtml(){
   <div><h1>${esc(u.name)}${u.role==="admin"?" · "+t("adminTag"):""}</h1>
   <div class="id-sub">${esc(facName(u.fac))}${u.dept?" · "+esc(deptName(u.dept)):""}</div>
   <div class="id-sub">${t("codeLabel")}: <span class="mnu-ltr">${esc(u.code)}</span></div>
-  <span class="id-rate">★ ${Number(rate).toFixed(1)}</span></div></div></section>
+  </div></div></section>
  <nav class="menu">
   <button onclick="openPanel('listings')"><span class="m-ic">${ICONS.list}</span>${t("myListings")}<span class="m-val">${mine.length}</span><span class="m-arrow">›</span></button>
   <button onclick="openPanel('wa')"><span class="m-ic">${ICONS.phone}</span>${t("whatsapp")}<span class="m-val mnu-ltr">${esc(u.wa||"—")}</span><span class="m-arrow">›</span></button>
@@ -832,27 +839,12 @@ function openDetail(id){
   <div style="margin-top:10px">${priceHtml(l)}</div>
   <label>${t("description")}</label><p style="margin:0">${esc(l.desc)}</p>
   <label>${t("seller")}</label>
-  <div class="list-row" style="margin:0"><div class="grow"><b>${esc(l.seller)}</b><div class="muted">${esc(facName(l.fac))}${l.dept?" · "+esc(deptName(l.dept)):""}</div></div><span class="stars">${stars(l.rating)}</span></div>
+  <div class="list-row" style="margin:0"><div class="grow"><b>${esc(l.seller)}</b><div class="muted">${esc(facName(l.fac))}${l.dept?" · "+esc(deptName(l.dept)):""}</div></div></div>
   <p class="muted">📍 ${t("offlineNote")}</p>
   ${!mine?`<div class="detail-actions">
     ${l.wa?`<a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/${esc(l.wa)}?text=${msg}"><span class="wa-ic">${ICONS.whatsapp}</span><span class="wa-label">${t("contactWa")}</span><span class="wa-arrow">‹</span></a>`:""}
-    <button class="btn gold" onclick="rateFlow('${l.id}')">${t("completeRate")}</button>
    </div>`:""}
  `);
-}
-let rateVal=5;
-function rateFlow(id){
- const l=S.listings.find(x=>x.id===id);rateVal=5;
- openSheet(`<button class="close-x" onclick="closeSheet()">✕</button><h2>⭐ ${t("rateSeller")}</h2>
-  <p class="muted">${t("rateQ").replace("{name}",esc(l.seller))}</p>
-  <div class="rate-stars" id="rateStars">${[1,2,3,4,5].map(n=>`<button class="${n<=5?"on":""}" onclick="setRate(${n})">★</button>`).join("")}</div>
-  <button class="btn gold" onclick="sendRate('${id}')">${t("rateSend")}</button>`);
-}
-function setRate(n){rateVal=n;[...$("rateStars").children].forEach((b,i)=>b.classList.toggle("on",i<n));}
-function sendRate(id){
- const l=S.listings.find(x=>x.id===id);
- l.rating=rateVal;l.status="completed";S.completed++;
- save();closeSheet();toast(t("thanksRate"));render();
 }
 function assistantHtml(){
  const u=me();
