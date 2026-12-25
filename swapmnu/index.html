@@ -401,12 +401,24 @@ body.home-hero main{padding-top:0}
 .hero .searchrow input::placeholder{color:#9AA6B8}
 
 /* v19: transparent faculty logo at left end; crisp SVG SwapMNU brand */
-.brand-mark{display:inline-flex;align-items:center;gap:9px}
+.brand span.brand-mark{display:inline-flex;align-items:center;gap:9px}
 .brand-mark svg{flex:none;display:block}
 .brand-word{font-size:21px;font-weight:800;letter-spacing:.2px;color:#0A2145;line-height:1}
 .brand-word b{color:#CC9831;font-weight:800}
 body.home-hero .brand-mark svg{width:32px;height:32px}
 .hero .fac-logo{width:52px;height:52px;margin-inline-start:auto;border:none;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;filter:none;flex:none}
+/* v20: compact one-line header logo (390px phone check) */
+.hwrap{padding:8px 16px}
+.brand span.brand-mark{display:inline-flex;flex-direction:row;align-items:center;gap:7px;flex-wrap:nowrap;white-space:nowrap}
+.brand .brand-mark span{display:inline}
+.brand .brand-mark b{display:inline;font-size:inherit}
+.brand-mark svg{width:26px;height:26px;flex:none}
+body.home-hero .brand-mark svg{width:26px;height:26px}
+.brand-word{font-size:17px;line-height:1;color:#0A2145}
+.brand-word b{color:#B8860B}
+body.home-hero .brand-word{color:#0A2145}
+body.home-hero .brand-word b{color:#B8860B}
+.brand span.brand-word{color:#0A2145;font-size:17px}
 </style>
 </head>
 <body>
