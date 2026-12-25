@@ -422,6 +422,35 @@ body.home-hero .brand-word b{color:#B8860B}
 /* v21: Mohamed SVG logo geometry, transparent, compact */
 .brand-mark svg{width:112px;height:33px}
 body.home-hero .brand-mark svg{width:112px;height:33px}
+
+/* v22 overnight audit: header logo left/bell right, identity, fit, a11y */
+.hwrap{direction:ltr}
+.hwrap .brand{flex:none}
+.hwrap #bellBtn{margin-left:auto}
+.hero-person{direction:rtl}
+.hero p{color:#5C6B82}
+.filter-row,.chips{scrollbar-width:none}
+.filter-row{gap:6px;padding-inline:2px}
+.filter-row .chip{flex:1 1 auto;justify-content:center;padding:9px 6px;font-size:13px;white-space:nowrap}
+.filter-row .chip svg{width:16px;height:16px}
+.sheet-chips{flex-wrap:wrap;overflow:visible}
+.choice-chips{flex-wrap:wrap;overflow:visible}.choice-chips .chip{padding:9px 12px;font-size:13.5px}
+.chips{max-width:100%}
+.chatbar{bottom:calc(86px + env(safe-area-inset-bottom))}
+.chat-screen{padding-bottom:96px}
+nav.bottom .nwrap button{padding-bottom:12px}
+nav.bottom .post-btn{margin-top:-22px}
+.card .seller svg,.seller-line svg{color:#B8860B!important}
+:focus-visible{outline:3px solid rgba(204,152,49,.65);outline-offset:2px}
+button,.chip,.icon-btn{min-height:42px}
+input,textarea,select{font-size:16px}
+.empty{padding:34px 20px}
+.id-card p{white-space:nowrap}
+@media (max-width:430px){.brand-mark svg{width:104px;height:31px}.hero h1{font-size:21px}.hero .fac-logo{width:48px;height:48px}}
+
+.chatbar{bottom:calc(88px + env(safe-area-inset-bottom))!important}
+
+.filter-row .chip{font-size:12.5px;padding:8px 4px;gap:4px}.filter-row .chip svg{width:14px;height:14px}
 </style>
 </head>
 <body>
@@ -544,7 +573,7 @@ save:"حفظ",saved:"اتحفظ ✅",logout:"تسجيل خروج",updateContact:
 noFavs:"لسه ما حفظتش إعلانات في المفضلة. اضغط القلب على أي إعلان.",
 assistantName:"مساعد SwapMNU",assistantSub:"اسألني عن إعلانات الكلية أو إزاي تستخدم SwapMNU",
 chatPh:"اكتب سؤالك…",send:"إرسال",
-hello:"أهلًا {name} 👋 أنا مساعد SwapMNU. أقدر أدور لك في إعلانات كلية {fac} بس، وأجاوبك عن طريقة الاستخدام. اسألني عن إعلانات الكلية.",
+hello:"أهلًا {name} أنا مساعد SwapMNU. أقدر أدور لك في إعلانات كلية {fac} بس، وأجاوبك عن طريقة الاستخدام. اسألني عن إعلانات الكلية.",
 foundN:"لقيت {n} إعلان في الكلية:",notFound:"دورت في إعلانات الكلية وملقيتش حاجة مطابقة دلوقتي. جرّب كلمة تانية.",
 howPost:"عشان تنشر إعلان: اضغط زر «نشر» تحت، اكتب العنوان والتصنيف والنوع (بيع/تبديل/مجانًا) والسعر والوصف، وبعدين «نشر الإعلان». إعلانك هيظهر لزمايلك في الكلية بس.",
 howContact:"التواصل: افتح الإعلان وهتلاقي زر واتساب، بيفتح محادثة مع البائع برسالة جاهزة فيها اسم الإعلان. الدفع والتسليم وش لوش جوه الجامعة.",
@@ -580,7 +609,7 @@ const t=k=>T.ar[k]||k;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fac=id=>FACULTIES.find(f=>f.id===id);
 const facName=id=>fac(id)?fac(id).ar:"";
-const deptName=id=>{const d=DEPTS.find(x=>x.id===id);return d?d.id+" — "+d.ar:"";};
+const deptName=id=>{const d=DEPTS.find(x=>x.id===id);return d?d.id:"";};
 const catName=id=>{const c=CATS.find(x=>x.id===id);return c?c.ar:id;};
 const me=()=>S.users[S.session]||null;
 function myListings(){const u=me();if(!u)return[];return S.listings.filter(l=>l.fac===u.fac&&l.status!=="completed");}
@@ -601,7 +630,7 @@ function cardHtml(l){
    ${listingPhotos(l).length>1?`<span class="photo-count">▦ ${listingPhotos(l).length}</span>`:""}
    <button class="heart ${fav?"on":""}" onclick="event.stopPropagation();toggleFav('${l.id}')" aria-label="fav">${ICONS.heart}</button>
    <span class="status-badges">${isNewListing(l)?`<span class="badge new-badge">${t("newBadge")}</span>`:""}</span>
-   <span class="badge fac">${esc(facName(l.fac))}${l.dept?" · "+esc(l.dept):""}</span>
+   <span class="badge fac">${esc(l.dept||facName(l.fac))}</span>
   </div>
   <div class="card-body">
    <h3>${esc(l.title)}</h3>
@@ -610,7 +639,7 @@ function cardHtml(l){
     <span class="badge">${condName(l.cond)}</span>
    </div>
    ${priceHtml(l)}
-   <div class="seller"><span>👤 ${esc(l.seller)}</span></div>
+   <div class="seller"><span>${esc(l.seller)}</span></div>
    <button class="btn ghost" style="margin-top:auto" onclick="openDetail('${l.id}')">${t("details")}</button>
   </div>
  </article>`;
@@ -812,7 +841,7 @@ function renderFeedOnly(){
 function favsHtml(){
  const u=me(),ids=S.favs[u.code]||[];
  const list=myListings().filter(l=>ids.includes(l.id));
- return `<h2 class="sec">♥ ${t("favs")}</h2>${list.length?`<div class="grid">${list.map(cardHtml).join("")}</div>`:`<div class="empty">${t("noFavs")}</div>`}`;
+ return `<h2 class="sec">${t("favs")}</h2>${list.length?`<div class="grid">${list.map(cardHtml).join("")}</div>`:`<div class="empty">${t("noFavs")}</div>`}`;
 }
 function toggleFav(id){
  const u=me();S.favs[u.code]=S.favs[u.code]||[];
@@ -877,7 +906,7 @@ function profileHtml(){
  if(profilePanel==="wa")return `${back}<h2 class="sec">${t("whatsapp")}</h2>
   <div class="card locked-phone"><label>${t("whatsapp")}</label><input id="cWa" value="${esc(u.wa||"")}" inputmode="tel" readonly disabled aria-readonly="true">
   <p class="muted">🔒 ${t("phoneLocked")}</p></div>`;
- if(profilePanel==="favs")return `${back}<h2 class="sec">♥ ${t("favs")}</h2>${favList.length?`<div class="grid">${favList.map(cardHtml).join("")}</div>`:`<div class="empty">${t("noFavs")}</div>`}`;
+ if(profilePanel==="favs")return `${back}<h2 class="sec">${t("favs")}</h2>${favList.length?`<div class="grid">${favList.map(cardHtml).join("")}</div>`:`<div class="empty">${t("noFavs")}</div>`}`;
  return `<section class="id-card"><div class="id-top">
   <img class="id-ava" src="${ASSETS[fac(u.fac).logo]}" alt="">
   <div><h1>${esc(u.name)}${u.role==="admin"?" · "+t("adminTag"):""}</h1>
@@ -925,7 +954,7 @@ function openDetail(id){
   <label>${t("description")}</label><p style="margin:0">${esc(l.desc)}</p>
   <label>${t("seller")}</label>
   <div class="list-row" style="margin:0"><div class="grow"><b>${esc(l.seller)}</b><div class="muted">${esc(facName(l.fac))}${l.dept?" · "+esc(deptName(l.dept)):""}</div></div></div>
-  <p class="muted">📍 ${t("offlineNote")}</p>
+  <p class="muted">${t("offlineNote")}</p>
   ${!mine?`<div class="detail-actions">
     ${l.wa?`<a class="wa-btn" target="_blank" rel="noopener" href="https://wa.me/${esc(l.wa)}?text=${msg}"><span class="wa-ic">${ICONS.whatsapp}</span><span class="wa-label">${t("contactWa")}</span><span class="wa-arrow">‹</span></a>`:""}
    </div>`:""}
