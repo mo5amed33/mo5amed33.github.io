@@ -347,11 +347,39 @@ body.home-hero header{background:#0A2145}
 .hero .searchrow{margin:16px 0 0}
 .hero .searchrow input{width:100%;background:#fff;border:none;border-radius:16px;padding:13px 16px;font-size:14.5px;box-shadow:0 10px 24px rgba(0,0,0,.18);color:var(--text)}
 .filter-row{margin-top:14px}
+
+/* v16: frameless logo, elegant wordmark, multi-photo, footer hidden on account */
+body[data-view="profile"] footer{display:none}
+.brand b{display:flex;align-items:center;gap:7px;font-size:21px;font-weight:800;letter-spacing:.4px;color:var(--navy,#0A2145)}
+.brand .brand-spark{width:9px;height:9px;flex:none;border-radius:2px;background:linear-gradient(135deg,#E3B95C,#CC9831);transform:rotate(45deg);box-shadow:0 2px 8px rgba(204,152,49,.55)}
+.brand .brand-mnu{color:#B8862B}
+.brand b::after{content:"";width:26px;height:2px;border-radius:99px;background:linear-gradient(90deg,#CC9831,transparent)}
+body.home-hero .brand b{color:#fff}
+body.home-hero .brand .brand-mnu{color:#E3B95C}
+.hero-person{gap:10px}
+.hero .fac-logo{width:42px;height:42px;border:none;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.photo-count{position:absolute;inset-inline-end:10px;bottom:10px;z-index:3;background:rgba(6,21,45,.78);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:800;backdrop-filter:blur(6px)}
+.card-photo{position:relative}
+.carousel{position:relative}
+.carousel-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:24px}
+.carousel-track::-webkit-scrollbar{display:none}
+.carousel-slide{flex:0 0 100%;scroll-snap-align:start}
+.carousel-slide img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.carousel-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:4;width:36px;height:36px;border:none;border-radius:50%;background:rgba(6,21,45,.72);color:#fff;font-size:22px;line-height:1;cursor:pointer;backdrop-filter:blur(6px)}
+.carousel-btn.prev{inset-inline-start:10px}.carousel-btn.next{inset-inline-end:10px}
+.carousel-dots{display:flex;justify-content:center;gap:6px;margin-top:9px}
+.carousel-dots i{width:7px;height:7px;border-radius:99px;background:#CBD5E4;transition:all .2s}
+.carousel-dots i.on{width:20px;background:#CC9831}
+.photo-previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:9px;margin-top:9px}
+.photo-thumb{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1;background:#EEF2F8}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.photo-thumb button{position:absolute;top:5px;inset-inline-end:5px;width:26px;height:26px;border:none;border-radius:50%;background:rgba(6,21,45,.8);color:#fff;font-size:15px;cursor:pointer}
+.photo-hint{font-size:12px;color:var(--muted);margin-top:6px}
 </style>
 </head>
 <body>
 <header><div class="hwrap">
-  <div class="brand"><b>SwapMNU</b></div>
+  <div class="brand"><b dir="ltr"><span class="brand-spark"></span><span>Swap<span class="brand-mnu">MNU</span></span></b></div>
   <button class="icon-btn" id="bellBtn" aria-label="التنبيهات" style="display:none"></button>
 </div></header>
 <main id="app"></main>
@@ -462,7 +490,7 @@ offlineNote:"الدفع والتسليم وش لوش جوه الجامعة. ات
 seller:"البائع",condition:"الحالة",category:"التصنيف",type:"النوع",description:"الوصف",
 hiMsg:"أهلًا {name}، شفت إعلانك «{title}» على SwapMNU ومهتم بيه. لسه متاح؟",
 postTitle:"انشر إعلان",title:"العنوان",titlePh:"مثال: عدة رسم هندسي كاملة",descPh:"اكتب حالة الحاجة وأي تفاصيل مهمة…",
-price:"السعر (جنيه)",swapWant:"عايز إيه بداله؟",photo:"صورة (اختياري)",publish:"نشر الإعلان",
+price:"السعر (جنيه)",swapWant:"عايز إيه بداله؟",photo:"الصور (اختياري — حتى 5 صور)",publish:"نشر الإعلان",
 fillAll:"كمّل كل الخانات المطلوبة.",published:"اتنشر إعلانك ✅",
 myListings:"إعلاناتي",edit:"تعديل",del:"حذف",markDone:"تم البيع/التبديل",done:"تمت ✅",
 save:"حفظ",saved:"اتحفظ ✅",logout:"تسجيل خروج",updateContact:"تحديث بيانات التواصل",
@@ -517,11 +545,13 @@ function priceHtml(l){
  if(l.type==="swap")return `<div class="price" style="font-size:15px">${t("swapFor")}: ${esc(l.swapFor)}</div>`;
  return `<div class="price">${t("free")}</div>`;
 }
+function listingPhotos(l){if(Array.isArray(l.photos)&&l.photos.length)return l.photos.filter(Boolean);return l.photo?[l.photo]:[];}
 function cardHtml(l){
  const u=me(),fav=(S.favs[u.code]||[]).includes(l.id);
  return `<article class="card">
   <div class="card-photo" onclick="openDetail('${l.id}')">
-   ${l.photo?`<img src="${l.photo}" alt="" loading="lazy">`:`<div class="ph-ic">${esc(l.icon||"📦")}</div>`}
+   ${listingPhotos(l).length?`<img src="${listingPhotos(l)[0]}" alt="" loading="lazy">`:`<div class="ph-ic">${esc(l.icon||"📦")}</div>`}
+   ${listingPhotos(l).length>1?`<span class="photo-count">▦ ${listingPhotos(l).length}</span>`:""}
    <button class="heart ${fav?"on":""}" onclick="event.stopPropagation();toggleFav('${l.id}')" aria-label="fav">${ICONS.heart}</button>
    <span class="status-badges">${isNewListing(l)?`<span class="badge new-badge">${t("newBadge")}</span>`:""}</span>
    <span class="badge fac">${esc(facName(l.fac))}${l.dept?" · "+esc(l.dept):""}</span>
@@ -701,11 +731,11 @@ function homeHtml(){
  return `
  <section class="hero">
    <div class="hero-person">
-    <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="">
     <div>
      <h1>${t("greet").replace("{name}",esc(u.name.split(" ")[0]))}</h1>
      <p>${u.dept?esc(deptName(u.dept)):esc(facName(u.fac))}</p>
     </div>
+    <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="">
    </div>
    <div class="searchrow"><input id="q" placeholder="${t("searchPh")}" value="${esc(filters.q)}" oninput="filters.q=this.value;renderFeedOnly()"></div>
   </section>
@@ -744,7 +774,8 @@ function toggleFav(id){
  save();render();
 }
 function postHtml(edit){
- const l=edit||{title:"",desc:"",cat:"tools",type:"sale",price:"",swapFor:"",cond:"used",photo:""};
+ const l=edit||{title:"",desc:"",cat:"tools",type:"sale",price:"",swapFor:"",cond:"used",photo:"",photos:[]};
+ window._photosData=listingPhotos(l).slice(0,5);
  postState={cat:l.cat,type:l.type,cond:l.cond};
  const pchip=(group,val,label,icon)=>`<button type="button" class="chip ${val==="free"?"free-chip":""} ${postState[group]===val?"on":""}" onclick="setPostField('${group}','${val}',this)">${ICONS[icon]||""}<span>${label}</span></button>`;
  return `<h2 class="sec">➕ ${t("postTitle")}</h2>
@@ -759,8 +790,9 @@ function postHtml(edit){
   <label>${t("condition")}</label>
   <div class="chips choice-chips">${pchip("cond","new",t("condNew"),"condNew")}${pchip("cond","like_new",t("condLike"),"condLike")}${pchip("cond","used",t("condUsed"),"condUsed")}</div>
   <label>${t("description")}</label><textarea id="pDesc" rows="3" placeholder="${t("descPh")}">${esc(l.desc)}</textarea>
-  <label>${t("photo")}</label><input id="pPhoto" type="file" accept="image/*">
-  <div id="photoPrev">${l.photo?`<img src="${l.photo}" style="max-width:140px;border-radius:12px;margin-top:8px">`:""}</div>
+  <label>${t("photo")}</label><input id="pPhoto" type="file" accept="image/*" multiple>
+  <div id="photoPrev"></div>
+  <div class="photo-hint">تقدر تختار أكتر من صورة، وأول صورة هي اللي هتظهر على الكارت.</div>
   <div class="err" id="postErr"></div>
   <div style="height:14px"></div>
   <button class="btn" onclick="publishListing()">${edit?t("save"):t("publish")}</button>
@@ -775,14 +807,14 @@ function publishListing(){
  const ref=type==="sale"?Math.round(price*1.12/10)*10:0;
  if(editingId){
   const l=S.listings.find(x=>x.id===editingId);
-  Object.assign(l,{title,desc,cat,type,price,swapFor,cond:postState.cond,ref,photo:window._photoData||l.photo||""});
+  Object.assign(l,{title,desc,cat,type,price,swapFor,cond:postState.cond,ref,photos:(window._photosData||[]).slice(0,5),photo:(window._photosData||[])[0]||""});
   editingId="";
  }else{
   S.listings.unshift({id:"u"+Date.now(),fac:u.fac,dept:u.dept||"",title,desc,cat,type,price,swapFor,ref,cond:postState.cond,
    seller:u.name,wa:u.wa,tg:u.tg,status:"available",
-   created:Date.now(),icon:(CATS.find(c=>c.id===cat)||{}).icon||"📦",photo:window._photoData||""});
+   created:Date.now(),icon:(CATS.find(c=>c.id===cat)||{}).icon||"📦",photos:(window._photosData||[]).slice(0,5),photo:(window._photosData||[])[0]||""});
  }
- window._photoData="";save();toast(t("published"));go("home");
+ window._photosData=[];save();toast(t("published"));go("home");
 }
 function profileHtml(){
  const u=me(),mine=S.listings.filter(l=>l.seller===u.name&&l.fac===u.fac);
@@ -813,7 +845,13 @@ function profileHtml(){
  </nav>`;
 }
 function editListing(id){editingId=id;view="post";applyChrome();$("app").innerHTML=postHtml(S.listings.find(l=>l.id===id));attachPhoto();window.scrollTo({top:0});}
-function attachPhoto(){const inp=$("pPhoto");if(!inp)return;inp.addEventListener("change",function(){const f=this.files[0];if(!f)return;const r=new FileReader();r.onload=function(){window._photoData=r.result;$("photoPrev").innerHTML='<img src="'+r.result+'" style="max-width:140px;border-radius:12px;margin-top:8px">';};r.readAsDataURL(f);});}
+function renderPhotoPreviews(){const box=$("photoPrev");if(!box)return;const arr=window._photosData||[];box.innerHTML=arr.length?`<div class="photo-previews">${arr.map((src,i)=>`<div class="photo-thumb"><img src="${src}" alt=""><button type="button" onclick="removePhoto(${i})" aria-label="حذف الصورة">✕</button></div>`).join("")}</div>`:"";}
+function removePhoto(i){(window._photosData||[]).splice(i,1);renderPhotoPreviews();}
+function compressPhoto(file){return new Promise(resolve=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{const max=1000,scale=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL("image/jpeg",.82));};img.onerror=()=>{URL.revokeObjectURL(url);resolve("");};img.src=url;});}
+function attachPhoto(){renderPhotoPreviews();const inp=$("pPhoto");if(!inp)return;inp.addEventListener("change",async function(){const files=[...this.files];this.value="";window._photosData=window._photosData||[];for(const f of files){if(window._photosData.length>=5){toast("الحد الأقصى 5 صور");break;}const data=await compressPhoto(f);if(data)window._photosData.push(data);}renderPhotoPreviews();});}
+function carouselHtml(l){const photos=listingPhotos(l);if(!photos.length)return `<div class="thumb" style="width:76px;height:76px;font-size:40px">${esc(l.icon||"📦")}</div>`;if(photos.length===1)return `<img class="detail-photo" src="${photos[0]}" alt="">`;return `<div class="carousel"><div class="carousel-track" onscroll="carouselDots(this)">${photos.map(src=>`<div class="carousel-slide"><img src="${src}" alt=""></div>`).join("")}</div><button class="carousel-btn prev" onclick="carouselGo(this,1)" aria-label="السابق">›</button><button class="carousel-btn next" onclick="carouselGo(this,-1)" aria-label="التالي">‹</button><div class="carousel-dots">${photos.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div></div>`;}
+function carouselGo(btn,dir){const track=btn.parentElement.querySelector(".carousel-track");track.scrollBy({left:dir*track.clientWidth,behavior:"smooth"});}
+function carouselDots(track){const i=Math.round(Math.abs(track.scrollLeft)/track.clientWidth);track.parentElement.querySelectorAll(".carousel-dots i").forEach((d,j)=>d.classList.toggle("on",j===i));}
 function deleteListing(id){S.listings=S.listings.filter(l=>l.id!==id);save();render();}
 function completeListing(id){const l=S.listings.find(x=>x.id===id);if(l&&l.status!=="completed"){l.status="completed";S.completed++;save();}render();}
 function logout(){S.session="";save();view="home";chatLog=[];render();}
@@ -829,7 +867,7 @@ function openDetail(id){
  const msg=encodeURIComponent(t("hiMsg").replace("{name}",l.seller).replace("{title}",l.title));
  openSheet(`
   <button class="close-x" onclick="closeSheet()">✕</button>
-  ${l.photo?`<img class="detail-photo" src="${l.photo}" alt="">`:`<div class="thumb" style="width:76px;height:76px;font-size:40px">${esc(l.icon||"📦")}</div>`}
+  ${carouselHtml(l)}
   <h2 style="margin-top:10px">${esc(l.title)}</h2>
   <div class="badges">
    <span class="badge fac">${fac(l.fac).icon} ${esc(facName(l.fac))}${l.dept?" · "+esc(l.dept):""}</span>
