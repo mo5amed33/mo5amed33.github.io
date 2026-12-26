@@ -852,3 +852,29 @@ body[data-view="home"] .filter-row{gap:6px}
 body[data-view="home"] .filter-row .chip{gap:4px;padding-inline:4px;font-size:12.5px}
 body[data-view="home"] .filter-row .chip svg{width:14px;height:14px}
 @media(min-width:701px){body[data-view="home"] .filter-row{gap:9px}body[data-view="home"] .filter-row .chip{gap:7px;padding-inline:18px;font-size:14px}body[data-view="home"] .filter-row .chip svg{width:17px;height:17px}}
+
+/* Top bar only (Mohamed 2026-12-26): smaller, solid navy, many light drawings; logo+bell unchanged */
+header,body.home-hero header{background:#0A2145;background-image:none;border-bottom:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+header .hwrap{height:50px;padding:4px 16px}
+header .top-art svg{width:40px;height:40px;stroke-width:1.1;opacity:.14}
+header .top-art svg:nth-child(even){stroke:#9DB8DD;opacity:.16}
+header .top-art svg:nth-child(odd){stroke:#F0A91B;opacity:.13}
+header .top-art svg:nth-child(1){top:-14px;left:1%;transform:rotate(-8deg)}
+header .top-art svg:nth-child(2){top:18px;left:8%;transform:rotate(10deg)}
+header .top-art svg:nth-child(3){top:-16px;left:15%;transform:rotate(6deg)}
+header .top-art svg:nth-child(4){top:20px;left:22%;transform:rotate(-10deg)}
+header .top-art svg:nth-child(5){top:-12px;left:29%;transform:rotate(12deg)}
+header .top-art svg:nth-child(6){top:18px;left:36%;transform:rotate(-6deg)}
+header .top-art svg:nth-child(7){top:-15px;left:43%;transform:rotate(8deg)}
+header .top-art svg:nth-child(8){top:20px;left:50%;transform:rotate(-12deg)}
+header .top-art svg:nth-child(9){display:block;top:-13px;left:57%;transform:rotate(10deg)}
+header .top-art svg:nth-child(10){display:block;top:18px;left:64%;transform:rotate(-8deg)}
+header .top-art svg:nth-child(11){display:block;top:-16px;left:71%;transform:rotate(6deg)}
+header .top-art svg:nth-child(12){display:block;top:20px;left:78%;transform:rotate(-10deg)}
+header .top-art svg:nth-child(13){display:block;top:-12px;left:85%;transform:rotate(12deg)}
+header .top-art svg:nth-child(14){display:block;top:18px;left:92%;transform:rotate(-6deg)}
+header .top-art svg:nth-child(15){display:block;top:-18px;left:5%;transform:rotate(14deg)}
+header .top-art svg:nth-child(16){display:block;top:24px;left:40%;transform:rotate(-14deg)}
+header .top-art svg:nth-child(17){display:block;top:-18px;left:67%;transform:rotate(14deg)}
+header .top-art svg:nth-child(18){display:block;top:24px;left:88%;transform:rotate(-14deg)}
+header .top-art svg:nth-child(n+19){display:none}
