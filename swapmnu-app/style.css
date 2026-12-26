@@ -994,3 +994,19 @@ body[data-view="detail"] main{max-width:none;padding:0 0 128px}
 .page-back svg,.detail-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .fav-chips .chip.on{background:#0A2145;color:#fff;border-color:#0A2145}
 .notif-head{width:100vw;margin-inline:calc(50% - 50vw)}
+
+/* Unified Tajawal + size scale (home based), bars fixed */
+body,button,input,select,textarea{font-family:'Tajawal',sans-serif!important}
+body{font-size:15px}
+.page-title,.fav-title,.notif-head h1,.detail-title-row h1{font-size:27px!important}
+.eyebrow,.fav-eyebrow,.greeting-small,.home-greet small{font-size:14px!important}
+.card h3,.listing-card h3,.notif-card-item .n-txt b,.seller-txt b{font-size:15.5px!important}
+.price,.card .price,.detail-price{font-size:18px!important}
+.chip,.filter-row .chip,.fav-chips .chip{font-size:12.5px!important}
+p,.detail-desc,.notif-card-item .n-txt small{font-size:15px}
+small,.small{font-size:13px}
+.tiny,.n-time,.notif-card-item .n-time{font-size:11.5px!important}
+.page-head h1,.page-head-txt h1,body[data-view="home"] .hero-txt h1{font-size:27px!important}
+.page-kicker,body[data-view="home"] .hero-txt small{font-size:14px!important}
+.card-body h3,.card2 h3{font-size:15.5px!important}
+.card-body .price,.card2 .price{font-size:18px!important}
