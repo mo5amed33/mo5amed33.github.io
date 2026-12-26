@@ -1274,12 +1274,25 @@ nav.bottom .nwrap button.post-btn.on{color:#fff}
 nav.bottom .nwrap button.post-btn.on .ic{background:#FBE3AC;color:#0A2145}
 body[data-view="assistant"] .nwrap button.post-btn{visibility:visible;pointer-events:auto}
 
-/* ===== Assistant keyboard: composer above keyboard, nav untouched =====
-   --kb is the measured keyboard height (JS). env(keyboard-inset-height)
-   covers Chrome's VirtualKeyboard API when available. No transforms:
-   the bottom nav keeps its original fixed position under the keyboard. */
-:root{--kb:0px}
-.chatbar{transform:translateX(-50%)}
-body.keyboard-open .chatbar{bottom:calc(12px + max(var(--kb),env(keyboard-inset-height,0px)))!important}
-body.keyboard-open .chat-screen{padding-bottom:calc(84px + max(var(--kb),env(keyboard-inset-height,0px)))}
-.chatbar input{font-size:16px}
+/* ===== Assistant layout: chat-app flex column =====
+   The page itself is 100dvh and shrinks with the keyboard
+   (interactive-widget=resizes-content). The chat area scrolls,
+   the composer sits in normal flow above the bottom nav, and no
+   fixed-position keyboard calculations are involved. While typing
+   on a phone the bottom nav is hidden so it never rises with the
+   keyboard; the composer ends up right above the keyboard. */
+body[data-view="assistant"]{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+body[data-view="assistant"] header{flex:none;position:relative;top:auto}
+body[data-view="assistant"] main{flex:1 1 auto;min-height:0;width:100%;display:flex;padding:0 16px;animation:none}
+@media(min-width:701px){body[data-view="assistant"] main{padding-inline:24px}}
+body[data-view="assistant"] .chat-screen{flex:1 1 auto;min-height:0;width:100%;max-width:720px;margin-inline:auto;display:flex;flex-direction:column;padding:16px 0 calc(92px + env(safe-area-inset-bottom))}
+body[data-view="assistant"] .ai-head{flex:none}
+body[data-view="assistant"] .chat{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:4px}
+body[data-view="assistant"] .ai-suggestions{flex:none}
+body[data-view="assistant"] .chatbar{position:static;left:auto;bottom:auto;transform:none;width:auto;flex:none;margin-top:10px;z-index:auto}
+body[data-view="assistant"] .chatbar input{font-size:16px}
+@media(max-width:700px){
+ body[data-view="assistant"].chat-focused nav.bottom{display:none}
+ body[data-view="assistant"].chat-focused .chat-screen{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+ body[data-view="assistant"].chat-focused .ai-suggestions{display:none}
+}
