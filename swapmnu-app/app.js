@@ -134,6 +134,12 @@ let mineCache=null,mineLoading=false,mineFilter="all";
 let accountStats=null,accountStatsLoading=false;
 let unreadCount=0;
 const listingsById=new Map(),signedCache=new Map();
+let photosData=[];
+/* Bounded caches (review fix 5): FIFO-evict oldest beyond 500 entries so
+   long sessions cannot grow these Maps without limit. Map preserves
+   insertion order; re-setting an existing key refreshes its position. */
+const CACHE_MAX=500;
+function cacheSet(map,key,val){if(map.has(key))map.delete(key);map.set(key,val);while(map.size>CACHE_MAX)map.delete(map.keys().next().value);}
 let searchTimer=null,authBusy=false,chatBusy=false;
 const $=id=>document.getElementById(id);
 const t=k=>T.ar[k]||k;
@@ -167,7 +173,11 @@ function priceHtml(l){
  if(l.type==="swap")return `<div class="price">${t("swap")}</div>`;
  return `<div class="price">${t("free")}</div>`;
 }
-function listingPhotos(l){return (Array.isArray(l.photos)?l.photos:[]).map(safeImg).filter(Boolean).slice(0,5);}
+/* photos is a unified [{path,url}] array (review fix 1): path and signed
+   url can never drift out of index alignment. url may be "" when signing
+   failed; display helpers skip those, path order stays 1:1 with sort_order. */
+function listingPhotos(l){return (Array.isArray(l.photos)?l.photos:[]).map(ph=>safeImg(ph&&ph.url)).filter(Boolean).slice(0,5);}
+function listingPhotoPaths(l){return (Array.isArray(l.photos)?l.photos:[]).map(ph=>ph&&ph.path).filter(Boolean);}
 function isNewListing(l){return Date.now()-l.created<=2*24*3600e3;}
 /* ---------- session + Supabase transport ---------- */
 function saveSession(){try{localStorage.setItem(LS_SESSION,JSON.stringify(session));}catch(e){}}
@@ -178,8 +188,11 @@ function sessionUserId(){
  if(session&&session.user&&session.user.id)return session.user.id;
  try{const p=JSON.parse(atob(session.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));return p.sub||"";}catch(e){return "";}
 }
+let refreshPromise=null;
 async function refreshSession(){
+ if(refreshPromise)return refreshPromise;
  if(!session||!session.refresh_token)return false;
+ refreshPromise=(async()=>{
  try{
   const res=await fetch(SB_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",
    headers:{apikey:SB_KEY,"Content-Type":"application/json"},
@@ -189,6 +202,8 @@ async function refreshSession(){
   if(!data.access_token)return false;
   session={...session,...data};saveSession();return true;
  }catch(e){return false;}
+ })().finally(()=>{refreshPromise=null;});
+ return refreshPromise;
 }
 async function ensureFresh(){
  if(!session)return;
@@ -249,7 +264,7 @@ async function signPaths(paths){
    if(res.ok){
     const arr=await res.json();
     (Array.isArray(arr)?arr:[]).forEach(row=>{
-     if(row&&row.path&&row.signedURL)signedCache.set(row.path,{url:SB_URL+"/storage/v1"+row.signedURL,exp:now+3600e3});
+     if(row&&row.path&&row.signedURL)cacheSet(signedCache,row.path,{url:SB_URL+"/storage/v1"+row.signedURL,exp:now+3600e3});
     });
    }
   }catch(e){/* photos fall back to placeholder; listing data still shows */}
@@ -282,9 +297,8 @@ async function enrichListings(rows){
    created:Date.parse(r.created_at)||0,createdAt:r.created_at,
    seller:seller.full_name||"",sellerDeptId:seller.department_id||null,
    wa:safeWa(seller.phone),
-   photoPaths:images.map(im=>im.storage_path),
-   photos:images.map(im=>signed[im.storage_path]||"").filter(Boolean)};
-  listingsById.set(l.id,l);
+   photos:images.map(im=>({path:im.storage_path,url:signed[im.storage_path]||""}))};
+  cacheSet(listingsById,l.id,l);
   return l;
  });
 }
@@ -375,7 +389,7 @@ function cardHtml(l){
  return `<article class="card" onclick="openDetail('${id}')">
   <div class="card-photo">
    ${photos.length?`<img src="${photos[0]}" alt="${esc(cleanText(l.title,80))}" loading="lazy" decoding="async" width="400" height="300">`:`<div class="ph-ic" aria-hidden="true">${ICONS.other}</div>`}
-   ${l.photoPaths&&l.photoPaths.length>1?`<span class="photo-count">${ICONS.all} ${l.photoPaths.length}</span>`:""}
+   ${l.photos&&l.photos.length>1?`<span class="photo-count">${ICONS.all} ${l.photos.length}</span>`:""}
    <button class="heart ${fav?"on":""}" onclick="event.stopPropagation();toggleFav('${id}')" aria-label="${fav?"إزالة من المفضلة":"حفظ في المفضلة"}: ${esc(cleanText(l.title,80))}" aria-pressed="${fav}">${ICONS.heart}</button>
    <span class="status-badge${l.type==="free"?" free":""}">${esc(status)}</span>
   </div>
@@ -390,7 +404,10 @@ function cardHtml(l){
 async function loadFavIds(){
  if(!me())return;
  try{
-  const {data}=await rest("favorites?select=listing_id&user_id=eq."+me().id);
+  /* Unified with loadFavs (review fix 10): only favorites whose listing is
+     still available count as favorites anywhere (hearts, favs page, account
+     stats). Completed listings drop out of favIds on next load. */
+  const {data}=await rest("favorites?select=listing_id,listings!inner(status)&user_id=eq."+me().id+"&listings.status=eq.available");
   favIds=new Set((data||[]).map(r=>r.listing_id));
   if(view==="home")renderFeed();
  }catch(e){/* hearts just start empty */}
@@ -462,7 +479,7 @@ async function loadAccountStats(){
  try{
   const [listings,favs,completed]=await Promise.all([
    countRows("listings?select=id&seller_id=eq."+me().id),
-   countRows("favorites?select=listing_id&user_id=eq."+me().id),
+   countRows("favorites?select=listing_id,listings!inner(status)&user_id=eq."+me().id+"&listings.status=eq.available"),
    countRows("listings?select=id&seller_id=eq."+me().id+"&status=eq.completed")]);
   accountStats={listings,favs,completed};
  }catch(e){/* fall back to caches in profileHtml */}
@@ -811,8 +828,8 @@ function postHtml(edit){
  /* No category/condition UI (Mohamed image): backend requires both, so
     new listings use hidden defaults category="other" (عام) and
     condition="used" (مستعمل); editing keeps the listing's own values. */
- const l=edit||{title:"",desc:"",cat:"other",type:"sale",price:"",swapFor:"",cond:"used",photos:[],photoPaths:[]};
- window._photosData=(l.photoPaths||[]).map((path,i)=>({src:(l.photos||[])[i]||"",path})).filter(p=>p.src).slice(0,5);
+ const l=edit||{title:"",desc:"",cat:"other",type:"sale",price:"",swapFor:"",cond:"used",photos:[]};
+ photosData=(l.photos||[]).map(ph=>({src:ph.url||"",path:ph.path})).filter(p=>p.src).slice(0,5);
  postState={cat:CATS.some(c=>c.id===l.cat)?l.cat:"other",type:safeType(l.type),cond:["new","like_new","used"].includes(l.cond)?l.cond:"used"};
  const seg=(val,label)=>`<button type="button" class="seg-btn ${postState.type===val?"on":""}" aria-pressed="${postState.type===val}" onclick="setPostField('type','${val}',this)">${esc(label)}</button>`;
  return `<section class="pub-page">
@@ -843,15 +860,27 @@ async function uploadPhoto(path,blob){
   headers:{"Content-Type":"image/jpeg","x-upsert":"false"},body:blob});
  if(!res.ok){const err=new Error("upload failed "+res.status);err.status=res.status;throw err;}
 }
+/* Best-effort storage cleanup with one retry (review fix 6). If both
+   attempts fail the objects become orphans: unreadable (private bucket,
+   read policy needs a referencing listing) and removable by a periodic
+   storage cleanup job. Callers must not fail user actions on this. */
 async function deleteStoragePaths(paths){
  if(!paths.length)return;
- try{
-  await apiFetch(SB_URL+"/storage/v1/object/listing-images",{method:"DELETE",
-   headers:{"Content-Type":"application/json"},body:JSON.stringify({prefixes:paths})});
- }catch(e){/* best-effort cleanup */}
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+   const res=await apiFetch(SB_URL+"/storage/v1/object/listing-images",{method:"DELETE",
+    headers:{"Content-Type":"application/json"},body:JSON.stringify({prefixes:paths})});
+   if(res.ok)return;
+  }catch(e){/* retry once below */}
+ }
 }
 /* Map backend publish/save failures (migration 0004 RPC + storage) to
-   Arabic the student can act on; raw server text never reaches the UI. */
+   Arabic the student can act on; raw server text never reaches the UI.
+   WARNING (review fix 9): these regexes match backend message TEXT from
+   publish_listing / update_listing_images / triggers. Any change to those
+   exception strings in migrations MUST be mirrored here, or errors fall
+   back to the generic publishErr. Prefer stable error codes if the RPCs
+   are ever revised. */
 function publishErrorAr(e){
  const m=String((e&&e.message)||"");
  if(/active listing limit/i.test(m))return t("maxListings");
@@ -868,7 +897,7 @@ async function publishListing(){
  const price=Number($("pPrice").value||0),swapFor=cleanText($("pSwap").value,80);
  const err=$("postErr"),btn=$("publishBtn");
  const fail=msg=>{err.textContent=msg;err.style.display="block";if(btn){btn.disabled=false;btn.textContent=editingId?t("save"):t("publish");}};
- const photos=(window._photosData||[]).slice(0,5);
+ const photos=photosData.slice(0,5);
  if(!photos.length){fail(t("needPhoto"));return;}
  if(title.length<3||!desc||(type==="swap"&&!swapFor)){fail(t("fillAll"));return;}
  if(type==="sale"&&(!Number.isFinite(price)||price<=0||price>1000000)){fail("اكتب سعر صحيح أكبر من صفر وحتى 1,000,000 جنيه.");return;}
@@ -882,7 +911,7 @@ async function publishListing(){
  try{
   if(editingId){
    const id=editingId,old=listingsById.get(id);
-   const oldPaths=old?(old.photoPaths||[]):[];
+   const oldPaths=old?listingPhotoPaths(old):[];
    /* 0004 storage convention: <seller_id>/<listing_id>/<file>. New photos
       upload under the seller's own uid folder (write policy) with the
       listing id as segment 2 (read policy); kept photos keep their stored
@@ -894,19 +923,32 @@ async function publishListing(){
      if(!p.path){p.path=sellerId+"/"+id+"/"+crypto.randomUUID()+".jpg";added.push(p);await uploadPhoto(p.path,dataUrlToBlob(p.src));}
     }
     await rest("listings?id=eq."+id,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(fields)});
-    /* Rewrite image rows in final order (sort_order unique per listing). */
-    await rest("listing_images?listing_id=eq."+id,{method:"DELETE",headers:{Prefer:"return=minimal"}});
+    /* Atomic image rewrite (review fix 3, migration 0005): one RPC does
+       delete+insert in a single transaction, so the listing can never be
+       left photo-less between separate REST calls. */
     try{
-     await rest("listing_images",{method:"POST",headers:{Prefer:"return=minimal"},
-      body:JSON.stringify(photos.map((p,i)=>({listing_id:id,storage_path:p.path,sort_order:i})))});
+     await rest("rpc/update_listing_images",{method:"POST",
+      body:JSON.stringify({p_listing_id:id,p_paths:photos.map(p=>p.path)})});
     }catch(e2){
-     /* Restore previous image rows so the listing keeps its photos. */
+     /* Fallback only while migration 0005 is not applied yet (PostgREST
+        PGRST202 / 404 = function missing): POST new rows first at offset
+        sort_orders is impossible (check 0..4 + unique), so restore-on-error
+        delete+insert is kept for that window only. Any other RPC error is
+        real and must surface without touching existing image rows. */
+     const missingFn=e2&&(e2.status===404||/PGRST202|update_listing_images/i.test(String(e2.message||"")+" "+JSON.stringify(e2.body||"")));
+     if(!missingFn)throw e2;
+     await rest("listing_images?listing_id=eq."+id,{method:"DELETE",headers:{Prefer:"return=minimal"}});
      try{
-      await rest("listing_images?listing_id=eq."+id,{method:"DELETE",headers:{Prefer:"return=minimal"}});
-      if(oldPaths.length)await rest("listing_images",{method:"POST",headers:{Prefer:"return=minimal"},
-       body:JSON.stringify(oldPaths.map((path,i)=>({listing_id:id,storage_path:path,sort_order:i})))});
-     }catch(e3){/* surfaced below */}
-     throw e2;
+      await rest("listing_images",{method:"POST",headers:{Prefer:"return=minimal"},
+       body:JSON.stringify(photos.map((p,i)=>({listing_id:id,storage_path:p.path,sort_order:i})))});
+     }catch(e3){
+      try{
+       await rest("listing_images?listing_id=eq."+id,{method:"DELETE",headers:{Prefer:"return=minimal"}});
+       if(oldPaths.length)await rest("listing_images",{method:"POST",headers:{Prefer:"return=minimal"},
+        body:JSON.stringify(oldPaths.map((path,i)=>({listing_id:id,storage_path:path,sort_order:i})))});
+      }catch(e4){/* surfaced below */}
+      throw e3;
+     }
     }
    }catch(e){
     await deleteStoragePaths(added.map(p=>p.path));
@@ -962,7 +1004,7 @@ async function publishListing(){
   }
  }catch(e){fail(publishErrorAr(e));return;}
  const wasEdit=!!editingId;
- editingId="";window._photosData=[];mineCache=null;
+ editingId="";photosData=[];mineCache=null;
  toast(wasEdit?t("saved"):t("published"));
  go("home");
 }
@@ -1069,11 +1111,11 @@ async function editListing(id){
 }
 function renderPhotoPreviews(){
  const box=$("photoPrev");if(!box)return;
- const arr=(window._photosData||[]).filter(p=>p&&safeImg(p.src));
- window._photosData=arr;
+ const arr=photosData.filter(p=>p&&safeImg(p.src));
+ photosData=arr;
  box.innerHTML=`<div class="photo-previews">${arr.map((p,i)=>`<div class="photo-thumb"><img src="${p.src}" alt="صورة مرفقة ${i+1}" loading="lazy" decoding="async" width="200" height="200"><button type="button" onclick="removePhoto(${i})" aria-label="حذف الصورة ${i+1}">✕</button></div>`).join("")}${arr.length<5?`<label class="photo-add" for="pPhoto"><span class="photo-add-ic" aria-hidden="true">${ICONS.camera}</span><span>ضيف صورة</span></label>`:""}</div>`;
 }
-function removePhoto(i){(window._photosData||[]).splice(i,1);renderPhotoPreviews();}
+function removePhoto(i){photosData.splice(i,1);renderPhotoPreviews();}
 const PHOTO_TYPES=["image/jpeg","image/png","image/webp"],PHOTO_MAX_BYTES=8*1024*1024;
 async function photoMagicOk(file){try{const b=new Uint8Array(await file.slice(0,12).arrayBuffer());
  if(file.type==="image/jpeg")return b[0]===0xFF&&b[1]===0xD8&&b[2]===0xFF;
@@ -1085,22 +1127,22 @@ function compressPhoto(file){return new Promise(resolve=>{const url=URL.createOb
   if(!img.naturalWidth||!img.naturalHeight){resolve("");return;}
   const encode=(max,q)=>{const scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
    const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
-   c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q);};
+   const ctx=c.getContext("2d");if(!ctx)return "";ctx.drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q);};
   let data=encode(900,.8);
   if(data.length>420000)data=encode(700,.68);
   if(data.length>420000)data=encode(540,.58);
   resolve(safeImg(data));};
  img.onerror=()=>{URL.revokeObjectURL(url);resolve("");};img.src=url;});}
 function attachPhoto(){renderPhotoPreviews();const inp=$("pPhoto");if(!inp)return;inp.addEventListener("change",async function(){
- const files=[...this.files];this.value="";window._photosData=window._photosData||[];
- if(files.length&&window._photosData.length+files.length>5)toast("الحد الأقصى 5 صور، هنضيف أول صور بس.");
+ const files=[...this.files];this.value="";
+ if(files.length&&photosData.length+files.length>5)toast("الحد الأقصى 5 صور، هنضيف أول صور بس.");
  for(const f of files){
-  if(window._photosData.length>=5)break;
+  if(photosData.length>=5)break;
   if(!PHOTO_TYPES.includes(f.type)){toast("الصورة دي مش مدعومة. اختار JPG أو PNG أو WebP بس.");continue;}
   if(f.size>PHOTO_MAX_BYTES){toast("الصورة أكبر من 8 ميجا. اختار صورة أصغر.");continue;}
   if(!(await photoMagicOk(f))){toast("الملف ده مش صورة سليمة. اختار صورة تانية.");continue;}
   const data=await compressPhoto(f);
-  if(data)window._photosData.push({src:data});else toast("ما قدرناش نقرا الصورة دي. جرّب صورة تانية.");
+  if(data)photosData.push({src:data});else toast("ما قدرناش نقرا الصورة دي. جرّب صورة تانية.");
  }
  renderPhotoPreviews();});}
 function carouselHtml(l){const photos=listingPhotos(l),alt=esc(cleanText(l.title,80));
@@ -1115,7 +1157,7 @@ async function deleteListing(id){
  try{
   await rest("listings?id=eq."+id,{method:"DELETE",headers:{Prefer:"return=minimal"}});
  }catch(e){toast(t("genericErr"));return;}
- if(l)await deleteStoragePaths(l.photoPaths||[]);
+ if(l)await deleteStoragePaths(listingPhotoPaths(l)); /* retry inside; orphans documented there */
  listingsById.delete(id);favIds.delete(id);
  feed.items=feed.items.filter(x=>x.id!==id);
  if(mineCache)mineCache=mineCache.filter(x=>x.id!==id);
