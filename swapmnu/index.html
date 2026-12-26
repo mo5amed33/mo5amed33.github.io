@@ -589,6 +589,16 @@ body[data-view="notifications"] main{overflow-x:visible}
 .notif-card .notif-item .n-dot{background:#CC9831;margin-top:0}
 .notif-card .notif-item .n-arrow{color:#9AA8BC;font-size:24px;line-height:1;flex:none}
 @media(max-width:430px){.notif-page{padding:26px 16px 140px}.notif-page h1{font-size:34px}.notif-card{border-radius:30px;padding:46px 20px 50px}.notif-card.has-items{padding:12px}}
+
+/* v29: Mohamed chose greeting option 1 (Figma spirit, no card) + his 4 proposals */
+.hero{background:#FFFCF7}
+.hero-person{align-items:center;gap:13px}
+.hero h1{font-size:27px;line-height:1.3;font-weight:800;color:#0A2145;margin:0;letter-spacing:-.2px}
+.hero .hero-code{color:#A9B4C6;font-size:12.5px;font-weight:500;letter-spacing:1.6px;margin:4px 0 0;direction:ltr;text-align:right}
+.hero .hero-gold{width:56px;height:3px;border-radius:99px;background:linear-gradient(-90deg,#CC9831,rgba(204,152,49,.15));margin-top:12px}
+.hero .fac-logo{width:48px;height:48px;margin-inline-start:auto;border:none;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;filter:none;flex:none}
+body[data-view="profile"] footer{display:block}
+@media(max-width:430px){.hero h1{font-size:25px}.hero .fac-logo{width:46px;height:46px}}
 </style>
 </head>
 <body>
@@ -693,7 +703,7 @@ loginErr:"الكود أو كلمة المرور غلط.",passShort:"كلمة ا�
 needContact:"اكتب رقم هاتف صحيح عشان زمايلك يوصلوا لك.",
 demoHint:"أكواد للدخول: ENG1001 / MED1001 / PHA1001 — الباسورد demo1234",
 home:"الرئيسية",favs:"المفضلة",post:"نشر",assistant:"المساعد",profile:"حسابي",
-greet:"أهلًا {name}",
+greetDay:"نهارك سعيد، {name}",greetNight:"مساء الخير، {name}",needPhoto:"لازم تضيف صورة واحدة على الأقل للإعلان قبل النشر.",
 searchPh:"دور على أداة، كتاب، بالطو…",all:"الكل",sale:"بيع",swap:"تبديل",free:"مجانًا",
 condNew:"جديد",condLike:"شبه جديد",condUsed:"مستعمل",anyCond:"أي حالة",
 sortNew:"الأحدث",sortLow:"السعر: من الأقل",sortHigh:"السعر: من الأعلى",
@@ -704,7 +714,7 @@ offlineNote:"الدفع والتسليم وش لوش جوه الجامعة. ات
 seller:"البائع",condition:"الحالة",category:"التصنيف",type:"النوع",description:"الوصف",
 hiMsg:"أهلًا {name}، شفت إعلانك «{title}» على SwapMNU ومهتم بيه. لسه متاح؟",
 postTitle:"انشر إعلان",title:"العنوان",titlePh:"مثال: عدة رسم هندسي كاملة",descPh:"اكتب حالة الحاجة وأي تفاصيل مهمة…",
-price:"السعر (جنيه)",swapWant:"عايز إيه بداله؟",photo:"الصور (اختياري — حتى 5 صور)",publish:"نشر الإعلان",
+price:"السعر (جنيه)",swapWant:"عايز إيه بداله؟",photo:"الصور (لازم صورة واحدة على الأقل — حتى 5 صور)",publish:"نشر الإعلان",
 fillAll:"كمّل كل الخانات المطلوبة.",published:"اتنشر إعلانك",
 myListings:"إعلاناتي",edit:"تعديل",del:"حذف",markDone:"تم البيع/التبديل",done:"تمت",
 save:"حفظ",saved:"اتحفظ",logout:"تسجيل خروج",updateContact:"تحديث بيانات التواصل",
@@ -713,7 +723,7 @@ assistantName:"مساعد SwapMNU",assistantSub:"اسألني عن إعلانا�
 chatPh:"اكتب سؤالك…",send:"إرسال",
 hello:"أهلًا {name} أنا مساعد SwapMNU. أقدر أدور لك في إعلانات كلية {fac} بس، وأجاوبك عن طريقة الاستخدام. اسألني عن إعلانات الكلية.",
 foundN:"لقيت {n} إعلان في الكلية:",notFound:"دورت في إعلانات الكلية وملقيتش حاجة مطابقة دلوقتي. جرّب كلمة تانية.",
-howPost:"عشان تنشر إعلان: اضغط زر «نشر» تحت، اكتب العنوان والتصنيف والنوع (بيع/تبديل/مجانًا) والسعر والوصف، وبعدين «نشر الإعلان». إعلانك هيظهر لزمايلك في الكلية بس.",
+howPost:"عشان تنشر إعلان: اضغط زر «نشر» تحت، اكتب العنوان والتصنيف والنوع (بيع/تبديل/مجانًا) والسعر والوصف وصورة واحدة على الأقل، وبعدين «نشر الإعلان». إعلانك هيظهر لزمايلك في الكلية بس.",
 howContact:"التواصل: افتح الإعلان وهتلاقي زر واتساب، بيفتح محادثة مع البائع برسالة جاهزة فيها اسم الإعلان. الدفع والتسليم وش لوش جوه الجامعة.",
 howFaculty:"انت بتشوف إعلانات الكلية بس، والكلية بتتحدد تلقائيًا من كود الجامعة بتاعك ومش بتتغير. ده عشان كل كلية ليها أدواتها واحتياجاتها.",
 howPrice:"الأسعار اللي بقولها من الإعلانات الموجودة فعلًا في الكلية دلوقتي.",
@@ -768,6 +778,7 @@ const facName=id=>fac(id)?fac(id).ar:"";
 const deptName=id=>{const d=DEPTS.find(x=>x.id===id);return d?d.id+" · "+d.ar:"";};
 const catName=id=>{const c=CATS.find(x=>x.id===id);return c?c.ar:id;};
 const me=()=>S.users[S.session]||null;
+const timeGreeting=(hour,name)=>((hour>=5&&hour<18)?t("greetDay"):t("greetNight")).replace("{name}",name);
 function myListings(){const u=me();if(!u)return[];return S.listings.filter(l=>l.fac===u.fac&&l.status!=="completed");}
 function toast(msg){const el=$("toast");el.textContent=msg;el.style.display="block";clearTimeout(el._t);el._t=setTimeout(()=>el.style.display="none",2600);}
 function condName(c){return c==="new"?t("condNew"):c==="like_new"?t("condLike"):t("condUsed");}
@@ -976,8 +987,9 @@ function homeHtml(skeleton){
  <section class="hero">
    <div class="hero-person">
     <div>
-     <h1>${t("greet").replace("{name}",esc(u.name.split(" ")[0]))}</h1>
-     <p>${u.dept?esc(u.dept):esc(facName(u.fac))}</p>
+     <h1>${timeGreeting(new Date().getHours(),esc(u.name.split(" ")[0]))}</h1>
+     ${u.dept?`<p class="hero-code">${esc(u.dept)}</p>`:""}
+     <div class="hero-gold" aria-hidden="true"></div>
     </div>
     <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="شعار كلية ${esc(facName(u.fac))}" loading="lazy" decoding="async" width="104" height="104">
    </div>
@@ -1056,11 +1068,12 @@ function publishListing(){
  const priceRaw=$("pPrice").value,price=Number(priceRaw||0),swapFor=cleanText($("pSwap").value,80);
  const err=$("postErr");
  const fail=msg=>{err.textContent=msg;err.style.display="block";};
+ const photos=(window._photosData||[]).map(safeImg).filter(Boolean).slice(0,5);
+ if(!photos.length){fail(t("needPhoto"));return;}
  if(!title||!desc||(type==="swap"&&!swapFor)){fail(t("fillAll"));return;}
  if(type==="sale"&&(!Number.isFinite(price)||price<=0||price>1000000)){fail("اكتب سعر صحيح أكبر من صفر وحتى 1,000,000 جنيه.");return;}
  const cat=CATS.some(c=>c.id===postState.cat)?postState.cat:"other";
  const cond=["new","like_new","used"].includes(postState.cond)?postState.cond:"used";
- const photos=(window._photosData||[]).map(safeImg).filter(Boolean).slice(0,5);
  const ref=type==="sale"?Math.round(price*1.12/10)*10:0;
  if(editingId){
   const l=S.listings.find(x=>x.id===editingId);
