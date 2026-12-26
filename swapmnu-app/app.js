@@ -1258,69 +1258,43 @@ async function sendChat(){
  if(view==="assistant"){render();scrollChat();}
 }
 /* ---------- assistant keyboard / visual viewport ----------
-   Keep the bottom navigation anchored to the original layout bottom while
-   typing. Some mobile browsers lift every position:fixed element above the
-   keyboard; counter-shift the nav back down by the measured amount, and move
-   only the chat composer to just above the keyboard. */
-let chatKeyboardActive=false,chatLayoutHeight=window.innerHeight,chatLayoutWidth=window.innerWidth;
-let navKeyboardShift=0,chatKeyboardShift=0,navBottomGap=12,keyboardSyncQueued=false;
-function setKeyboardShifts(navShift,chatShift,inset){
- navKeyboardShift=navShift;chatKeyboardShift=chatShift;
- const root=document.documentElement.style;
- root.setProperty("--nav-keyboard-shift",navShift+"px");
- root.setProperty("--chat-keyboard-shift",chatShift+"px");
- root.setProperty("--keyboard-inset",Math.max(0,inset)+"px");
- document.body.classList.toggle("keyboard-open",inset>80&&view==="assistant");
-}
-function resetKeyboardShifts(){setKeyboardShifts(0,0,0);}
-function syncAssistantKeyboard(){
- keyboardSyncQueued=false;
+   Simple, robust approach: never transform anything. The bottom nav stays
+   position:fixed at its original place (under the keyboard, thanks to
+   interactive-widget=overlays-content). Only the chat composer moves up,
+   by exactly the measured keyboard height, via its `bottom` offset.
+   Keyboard height = layout height - visual viewport height - offsetTop.
+   A short poll while the input is focused catches browsers that miss
+   visualViewport events during the keyboard animation. */
+let chatKeyboardActive=false,chatLayoutHeight=window.innerHeight,chatPoll=null;
+function keyboardHeight(){
  const vv=window.visualViewport;
- const nav=$("bottomNav"),bar=document.querySelector(".chatbar");
- if(!vv||view!=="assistant"||!bar){resetKeyboardShifts();return;}
- if(Math.abs(window.innerWidth-chatLayoutWidth)>2&&!chatKeyboardActive){
-  chatLayoutWidth=window.innerWidth;chatLayoutHeight=window.innerHeight;resetKeyboardShifts();
- }
- const inset=Math.max(0,chatLayoutHeight-vv.height-vv.offsetTop);
- if(!chatKeyboardActive&&inset<2){
-  chatLayoutHeight=window.innerHeight;chatLayoutWidth=window.innerWidth;
-  if(nav&&nav.style.display!=="none")navBottomGap=Math.max(0,chatLayoutHeight-nav.getBoundingClientRect().bottom);
-  resetKeyboardShifts();return;
- }
- if(!chatKeyboardActive&&inset>=2){resetKeyboardShifts();return;}
- /* Rects are in visual-viewport coordinates. Desired nav bottom is the
-    original layout bottom; desired composer bottom is 12px above keyboard. */
- const desiredNavBottom=chatLayoutHeight-vv.offsetTop-navBottomGap;
- const desiredChatBottom=vv.height-12;
- const navShift=nav?desiredNavBottom-(nav.getBoundingClientRect().bottom-navKeyboardShift):0;
- const chatShift=desiredChatBottom-(bar.getBoundingClientRect().bottom-chatKeyboardShift);
- setKeyboardShifts(navShift,chatShift,inset);
+ if(!vv)return 0;
+ return Math.max(0,Math.round(chatLayoutHeight-vv.height-vv.offsetTop));
 }
-function queueAssistantKeyboardSync(){
- if(keyboardSyncQueued)return;keyboardSyncQueued=true;
- requestAnimationFrame(syncAssistantKeyboard);
+function syncAssistantKeyboard(){
+ const kb=(chatKeyboardActive&&view==="assistant")?keyboardHeight():0;
+ document.documentElement.style.setProperty("--kb",kb+"px");
+ document.body.classList.toggle("keyboard-open",kb>80&&view==="assistant");
 }
+function resetKeyboardShifts(){chatKeyboardActive=false;syncAssistantKeyboard();}
+function queueAssistantKeyboardSync(){requestAnimationFrame(syncAssistantKeyboard);}
+if(navigator.virtualKeyboard){try{navigator.virtualKeyboard.overlaysContent=true;}catch(e){}}
 document.addEventListener("focusin",e=>{
  if(e.target&&e.target.id==="chatInput"){
+  if(!chatKeyboardActive){chatLayoutHeight=window.innerHeight;}
   chatKeyboardActive=true;
-  if(!window.visualViewport||chatLayoutHeight-window.visualViewport.height<2){
-   chatLayoutHeight=window.innerHeight;chatLayoutWidth=window.innerWidth;
-  }
-  queueAssistantKeyboardSync();
-  setTimeout(()=>{queueAssistantKeyboardSync();scrollChat();},300);
+  syncAssistantKeyboard();
+  clearInterval(chatPoll);
+  chatPoll=setInterval(syncAssistantKeyboard,100);
  }
 });
 document.addEventListener("focusout",e=>{
  if(e.target&&e.target.id==="chatInput"){
-  /* Keep syncing through the keyboard-close animation, then release. */
   setTimeout(()=>{
    if(!document.activeElement||document.activeElement.id!=="chatInput"){
-    queueAssistantKeyboardSync();
-    setTimeout(()=>{
-     if(!document.activeElement||document.activeElement.id!=="chatInput"){
-      chatKeyboardActive=false;queueAssistantKeyboardSync();
-     }
-    },400);
+    clearInterval(chatPoll);chatPoll=null;
+    /* Keep syncing through the close animation, then release. */
+    let n=0;const t=setInterval(()=>{syncAssistantKeyboard();if(++n>6){clearInterval(t);chatKeyboardActive=false;syncAssistantKeyboard();}},100);
    }
   },0);
  }
@@ -1329,11 +1303,8 @@ if(window.visualViewport){
  window.visualViewport.addEventListener("resize",queueAssistantKeyboardSync);
  window.visualViewport.addEventListener("scroll",queueAssistantKeyboardSync);
 }
-window.addEventListener("resize",queueAssistantKeyboardSync);
-window.addEventListener("orientationchange",()=>setTimeout(()=>{
- if(!chatKeyboardActive){chatLayoutHeight=window.innerHeight;chatLayoutWidth=window.innerWidth;resetKeyboardShifts();}
- queueAssistantKeyboardSync();
-},250));
+window.addEventListener("resize",()=>{if(!chatKeyboardActive)chatLayoutHeight=window.innerHeight;queueAssistantKeyboardSync();});
+window.addEventListener("orientationchange",()=>setTimeout(()=>{if(!chatKeyboardActive)chatLayoutHeight=window.innerHeight;syncAssistantKeyboard();},250));
 /* ---------- boot ---------- */
 $("sheetWrap").addEventListener("click",e=>{if(e.target.id==="sheetWrap")closeSheet();});
 $("bellBtn").addEventListener("click",openNotifications);
