@@ -730,3 +730,24 @@ body.auth-page .alt button{height:auto;min-height:0;line-height:1.25}
  body.auth-page .bg-art svg:nth-child(5){left:34%!important;right:auto!important}
  body.auth-page .bg-art svg:nth-child(6){left:60%!important;right:auto!important}
 }
+
+/* Laptop art: extra drawings hidden on phone */
+body.auth-page .lap{display:none!important}
+@media(min-width:701px){
+ body.auth-page .lap{display:block!important}
+ body.auth-page .hero .art svg{opacity:.11!important}
+ body.auth-page .hero .art svg.lap{opacity:.12!important}
+ body.auth-page .bg-art .n{opacity:.07!important}
+ body.auth-page .bg-art .g{opacity:.12!important}
+ body.auth-page .bg-art .f{opacity:.06!important}
+ body.auth-page .hero .art svg:nth-child(1){left:3%!important;right:auto!important;top:130px!important;bottom:auto!important}
+ body.auth-page .hero .art svg:nth-child(2){left:24%!important;right:auto!important;top:26px!important;bottom:auto!important}
+ body.auth-page .hero .art svg:nth-child(3){left:82%!important;right:auto!important;top:180px!important;bottom:auto!important}
+ body.auth-page .hero .art svg:nth-child(4){left:92%!important;right:auto!important;top:110px!important;bottom:auto!important}
+ body.auth-page .bg-art svg:nth-child(1){left:16%!important;right:auto!important;top:350px!important}
+ body.auth-page .bg-art svg:nth-child(2){left:90%!important;right:auto!important;top:650px!important}
+ body.auth-page .bg-art svg:nth-child(3){left:5%!important;right:auto!important;top:520px!important}
+ body.auth-page .bg-art svg:nth-child(4){left:74%!important;right:auto!important;top:470px!important}
+ body.auth-page .bg-art svg:nth-child(5){left:33%!important;right:auto!important;top:760px!important}
+ body.auth-page .bg-art svg:nth-child(6){left:58%!important;right:auto!important;top:330px!important}
+}

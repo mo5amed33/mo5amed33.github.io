@@ -564,12 +564,32 @@ function authHtml(){
 <svg class="g" style="width:64px;top:720px;right:-14px" viewBox="0 0 24 24" stroke-width="1.1"><path d="M12 4 2 9l10 5 10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M22 9v5"/></svg>
 <svg class="f" style="width:22px;top:560px;left:52px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></svg>
 <svg class="n" style="width:52px;top:770px;left:34px" viewBox="0 0 24 24" stroke-width="1.2"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+<svg class="lap g" style="width:58px;top:330px;left:6%;transform:rotate(0deg)" viewBox="0 0 24 24" stroke-width="1.05"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg>
+<svg class="lap n" style="width:62px;top:500px;left:14%;transform:rotate(18deg)" viewBox="0 0 24 24" stroke-width="1.05"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v3"/></svg>
+<svg class="lap g" style="width:60px;top:680px;left:7%;transform:rotate(0deg)" viewBox="0 0 24 24" stroke-width="1.05"><circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"/></svg>
+<svg class="lap n" style="width:46px;top:800px;left:18%;transform:rotate(0deg)" viewBox="0 0 24 24" stroke-width="1.05"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3Z"/></svg>
+<svg class="lap g" style="width:54px;top:420px;left:25%;transform:rotate(-6deg)" viewBox="0 0 24 24" stroke-width="1.05"><path d="M4 20 20 20 4 4Z"/><path d="m8 16 5 0L8 11Z"/></svg>
+<svg class="lap n" style="width:56px;top:640px;left:24%;transform:rotate(8deg)" viewBox="0 0 24 24" stroke-width="1.05"><path d="M6 21v-8a6 6 0 0 1 12 0v8Z"/><path d="M9 21v-5h6v5M9 7a3 3 0 0 1 6 0"/></svg>
+<svg class="lap g" style="width:48px;top:430px;left:68%;transform:rotate(-14deg)" viewBox="0 0 24 24" stroke-width="1.05"><path d="M17 3a2.8 2.8 0 1 1 4 4L8 20l-5 1 1-5Z"/><path d="m15 5 4 4"/></svg>
+<svg class="lap n" style="width:62px;top:610px;left:76%;transform:rotate(0deg)" viewBox="0 0 24 24" stroke-width="1.05"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9Z"/></svg>
+<svg class="lap g" style="width:52px;top:330px;left:89%;transform:rotate(9deg)" viewBox="0 0 24 24" stroke-width="1.05"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M12 8h4M12 12h4"/></svg>
+<svg class="lap n" style="width:50px;top:520px;left:92%;transform:rotate(-8deg)" viewBox="0 0 24 24" stroke-width="1.05"><path d="M10 3h4M11 3v6l-5.5 9A2.4 2.4 0 0 0 7.6 21h8.8a2.4 2.4 0 0 0 2.1-3L13 9V3"/><path d="M8 15h8"/></svg>
+<svg class="lap g" style="width:58px;top:760px;left:86%;transform:rotate(0deg)" viewBox="0 0 24 24" stroke-width="1.05"><path d="M9 3h6M10 3v7l-4.5 8A2 2 0 0 0 7.2 21h9.6a2 2 0 0 0 1.7-3L14 10V3"/><path d="M8.5 15h7"/></svg>
+<svg class="lap n" style="width:54px;top:790px;left:68%;transform:rotate(-6deg)" viewBox="0 0 24 24" stroke-width="1.05"><path d="M7 3h4M9 3v12a2 2 0 0 0 4 0V8M15 3h4M17 3v9a2 2 0 0 1-4 0"/></svg>
 </div>`;
  const heroArt=`<div class="art" aria-hidden="true">
     <svg style="width:92px;top:18px;left:-18px;stroke:#F0A91B;opacity:.22" viewBox="0 0 24 24" stroke-width="1"><path d="M3 21h18M5 21v-9M9.5 21v-9M14.5 21v-9M19 21v-9M12 3 3 9h18Z"/></svg>
     <svg style="width:58px;top:26px;right:14px;stroke:#fff;opacity:.16;transform:rotate(12deg)" viewBox="0 0 24 24" stroke-width="1.1"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
     <svg style="width:46px;bottom:16px;left:26px;stroke:#fff;opacity:.14" viewBox="0 0 24 24" stroke-width="1.1"><path d="M10 3h4M11 3v6l-5.5 9A2.4 2.4 0 0 0 7.6 21h8.8a2.4 2.4 0 0 0 2.1-3L13 9V3"/><path d="M8 15h8"/></svg>
     <svg style="width:54px;bottom:12px;right:-10px;stroke:#F0A91B;opacity:.20" viewBox="0 0 24 24" stroke-width="1.2"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+<svg class="lap" style="width:56px;top:34px;left:11%;stroke:#F0A91B;opacity:.13;transform:rotate(0deg)" viewBox="0 0 24 24" stroke-width="1.05"><circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"/></svg>
+<svg class="lap" style="width:48px;top:118px;left:18%;stroke:#ffffff;opacity:.10;transform:rotate(14deg)" viewBox="0 0 24 24" stroke-width="1.05"><path d="M17 3a2.8 2.8 0 1 1 4 4L8 20l-5 1 1-5Z"/><path d="m15 5 4 4"/></svg>
+<svg class="lap" style="width:60px;top:178px;left:27%;stroke:#F0A91B;opacity:.13;transform:rotate(-10deg)" viewBox="0 0 24 24" stroke-width="1.05"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9v3M11 9v3M15 9v3M19 9v3"/></svg>
+<svg class="lap" style="width:46px;top:70px;left:35%;stroke:#ffffff;opacity:.10;transform:rotate(0deg)" viewBox="0 0 24 24" stroke-width="1.05"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3Z"/></svg>
+<svg class="lap" style="width:54px;top:150px;left:61%;stroke:#F0A91B;opacity:.13;transform:rotate(-8deg)" viewBox="0 0 24 24" stroke-width="1.05"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg>
+<svg class="lap" style="width:56px;top:44px;left:69%;stroke:#ffffff;opacity:.10;transform:rotate(4deg)" viewBox="0 0 24 24" stroke-width="1.05"><path d="M4 20 20 20 4 4Z"/><path d="m8 16 5 0L8 11Z"/></svg>
+<svg class="lap" style="width:50px;top:128px;left:78%;stroke:#F0A91B;opacity:.13;transform:rotate(-9deg)" viewBox="0 0 24 24" stroke-width="1.05"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v18M12 8h4M12 12h4"/></svg>
+<svg class="lap" style="width:64px;top:36px;left:86%;stroke:#ffffff;opacity:.10;transform:rotate(6deg)" viewBox="0 0 24 24" stroke-width="1.05"><path d="M12 4 2 9l10 5 10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M22 9v5"/></svg>
   </div>`;
  return `<div class="auth-ref">${bgArt}<div class="auth-page-inner">
 <div class="hero">${heroArt}
