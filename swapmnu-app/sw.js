@@ -1,4 +1,4 @@
-/* SwapMNU kill-switch service worker (20261226b): unregister itself,
+/* SwapMNU kill-switch service worker (20261226c-revert): unregister itself,
    clear every cache, and reload open pages so no phone keeps a stale
    app shell. The app no longer registers a service worker. */
 "use strict";
