@@ -1265,3 +1265,11 @@ body[data-view="profile"] .fwrap .muted{color:#7A8699}
 .my-act{width:40px;height:40px}
 
 .sub-back svg{width:22px;height:22px;fill:none;stroke:#0A2145;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== Bottom nav publish like others (Mohamed 2026-12-27) ===== */
+nav.bottom .nwrap button.post-btn{color:rgba(255,255,255,.82);transform:none;margin-top:0;visibility:visible;pointer-events:auto}
+nav.bottom .nwrap button.post-btn .ic{width:44px;height:29px;border-radius:999px;background:none;color:inherit;margin-top:0;border:none;box-shadow:none}
+nav.bottom .nwrap button.post-btn svg{width:23px;height:23px;stroke-width:1.8}
+nav.bottom .nwrap button.post-btn.on{color:#fff}
+nav.bottom .nwrap button.post-btn.on .ic{background:#FBE3AC;color:#0A2145}
+body[data-view="assistant"] .nwrap button.post-btn{visibility:visible;pointer-events:auto}
