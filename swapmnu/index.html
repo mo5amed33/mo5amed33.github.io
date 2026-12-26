@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FFF6E9">
+<meta name="theme-color" content="#FFFCF7">
 <meta name="description" content="SwapMNU — منصة تبادل طلاب جامعة المنصورة الأهلية: أدوات وكتب وبالطو مع زمايلك في نفس الكلية.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
@@ -501,6 +501,46 @@ img{background-color:#EEF2F8}
 .detail-photo,.carousel-slide img{height:auto}
 .hero .fac-logo,.auth-hero img,.fac-strip img,.id-ava,footer .flogo{background-color:transparent}
 @media(max-width:430px){.empty{padding:30px 16px}}
+
+/* v26: Mohamed chose warm white + navy text/headings + light gold accent + full logo */
+:root{--bg:#FFFCF7;--surface:#FFFFFF;--surface2:#FAF6EE;--border:#EDE4D6;--chip:#FFFFFF;--gold-soft:#FBF3E2;--shadow:0 1px 2px rgba(10,33,69,.04),0 6px 18px rgba(10,33,69,.05)}
+body{background:#FFFCF7}
+body.home-hero{background:#FFFCF7}
+header,body.home-hero header{background:rgba(255,252,247,.94);border-bottom:1px solid #F1E9DA;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.hwrap,body.home-hero .hwrap{padding:12px 20px;overflow:visible}
+.brand{overflow:visible}
+.brand-mark{overflow:visible;padding:2px}
+.brand-mark svg,body.home-hero .brand-mark svg{width:92px;height:30px;overflow:visible}
+body.home-hero .icon-btn{background:#fff;border:1px solid #EDE4D6;color:#0A2145;box-shadow:0 4px 14px rgba(10,33,69,.06)}
+body.home-hero .bell-badge{border-color:#FFFCF7;top:-4px;inset-inline-end:-4px}
+.hero{background:#FFFCF7;color:#0A2145;border-radius:0;box-shadow:none;padding:14px max(20px,calc(50vw - 520px)) 16px}
+.hero h1{color:#0A2145}
+.hero p{color:#5C6B82}
+.hero .searchrow input{background:#fff;border:1px solid #EDE4D6;box-shadow:0 6px 18px rgba(10,33,69,.05)}
+.chip{background:#fff;border:1px solid #EDE4D6;color:#0A2145;box-shadow:none}
+.chip.on{background:#FBF3E2;color:#0A2145;border-color:#CC9831;box-shadow:inset 0 0 0 1px #CC9831}
+.chip.free-chip{background:#fff;color:#8A5200;border-color:#E7D9BE}
+.chip.free-chip.on{background:#FBF3E2;color:#0A2145;border-color:#CC9831;box-shadow:inset 0 0 0 1px #CC9831}
+article.card,.card{background:#fff;border:1px solid #F0E8DA;box-shadow:0 1px 2px rgba(10,33,69,.04),0 8px 22px rgba(10,33,69,.05)}
+article.card:hover{box-shadow:0 4px 10px rgba(10,33,69,.06),0 14px 30px rgba(10,33,69,.08)}
+.card-photo .badge.fac{background:rgba(255,255,255,.94);color:#0A2145;border:1px solid #E7D9BE}
+.badge.new-badge{background:#FBF3E2;color:#8A5200;border:1px solid #E7D9BE;box-shadow:none}
+.btn{background:linear-gradient(145deg,#E9C46A,#CC9831);color:#0A2145;border-color:#CC9831;box-shadow:0 6px 16px rgba(204,152,49,.28)}
+.btn.ghost{background:#fff;color:#0A2145;border-color:#EDE4D6;box-shadow:none}
+.btn.danger{background:#B3261E;border-color:#B3261E;color:#fff}
+.id-card{background:#fff;color:#0A2145;border:1px solid #F0E8DA;box-shadow:0 8px 24px rgba(10,33,69,.06)}
+.id-card::after{background:radial-gradient(circle,rgba(204,152,49,.18),transparent 70%)}
+.id-card .id-sub{color:#5C6B82}
+.msg.me{background:#FBF3E2;color:#0A2145;border:1px solid #EDE4D6}
+.toast{background:#fff;color:#0A2145;border:1px solid #E7D9BE}
+footer{background:#FFFCF7;border-top:1px solid #F1E9DA}
+.fwrap{color:#5C6B82}
+.fwrap b,.footer-name b{color:#0A2145}
+.fwrap a{color:#8A5200}
+.fwrap .muted{color:#5C6B82}
+footer .flogo{border-color:#E7D9BE;box-shadow:none}
+nav.bottom{background:rgba(255,255,255,.94);border-top:1px solid #F1E9DA}
+@media(max-width:430px){.brand-mark svg,body.home-hero .brand-mark svg{width:88px;height:29px}.hwrap,body.home-hero .hwrap{padding:12px 18px}}
 </style>
 </head>
 <body>
