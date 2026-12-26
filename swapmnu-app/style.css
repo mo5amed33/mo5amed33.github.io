@@ -1296,3 +1296,6 @@ body[data-view="assistant"] .chatbar input{font-size:16px}
  body[data-view="assistant"].chat-focused .chat-screen{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
  body[data-view="assistant"].chat-focused .ai-suggestions{display:none}
 }
+
+/* Assistant keyboard v3: pin app to visual viewport (works when browser ignores resizes-content/dvh) */
+body[data-view="assistant"]{position:fixed;left:0;right:0;top:var(--vv-top,0px);height:var(--vvh,100dvh);width:100%}

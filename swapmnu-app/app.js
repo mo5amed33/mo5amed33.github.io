@@ -1261,10 +1261,13 @@ async function sendChat(){
    keyboard (interactive-widget=resizes-content) and the composer is
    in normal flow, so it stays visible above the keyboard. The class
    only hides the bottom nav while typing on a phone. */
+function syncVV(){const vv=window.visualViewport;if(!vv)return;document.documentElement.style.setProperty("--vvh",vv.height+"px");document.documentElement.style.setProperty("--vv-top",vv.offsetTop+"px");}
+if(window.visualViewport){visualViewport.addEventListener("resize",syncVV);visualViewport.addEventListener("scroll",syncVV);}
+window.addEventListener("resize",syncVV);syncVV();
 document.addEventListener("focusin",e=>{
  if(e.target&&e.target.id==="chatInput"){
-  document.body.classList.add("chat-focused");
-  setTimeout(scrollChat,350);
+  document.body.classList.add("chat-focused");syncVV();
+  [50,150,300,500,800].forEach(ms=>setTimeout(()=>{syncVV();scrollChat();const i=$("chatInput");if(i)i.scrollIntoView({block:"nearest"});},ms));
  }
 });
 document.addEventListener("focusout",e=>{
