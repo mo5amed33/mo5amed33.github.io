@@ -701,3 +701,18 @@ body.auth-page .auth-field label{margin:0 0 7px}
 body.auth-page .forgot{height:auto;min-height:0;line-height:1.25}
 body.auth-page .alt{line-height:1.25}
 body.auth-page .alt button{height:auto;min-height:0;line-height:1.25}
+
+/* ===== Laptop/tablet auth layout only (>=701px): phone design unchanged =====
+   Cause of broken laptop look: .auth-ref was capped at 520px (phone column),
+   so on wide screens the navy hero floated centered with cream voids on both
+   sides and the phone-positioned drawings drifted/clipped. */
+@media(min-width:701px){
+ body.auth-page .auth-ref{max-width:none;margin:0;min-height:100vh}
+ body.auth-page .hero{width:auto;margin-inline:0;padding:52px 24px 78px;border-radius:0 0 44px 44px}
+ body.auth-page .hero .mark{width:80px;height:80px;border-radius:22px}
+ body.auth-page .hero .mark svg{width:52px;height:52px}
+ body.auth-page .hero .word{font-size:34px}
+ body.auth-page .card2{width:min(440px,calc(100% - 48px));margin:-44px auto 0;padding:24px 24px 20px}
+ body.auth-page .uni{margin-top:44px}
+ body.auth-page .auth-page-inner{padding-bottom:28px}
+}
