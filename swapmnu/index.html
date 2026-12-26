@@ -602,6 +602,10 @@ body[data-view="profile"] footer{display:block}
 /* v30: soft greeting gradient (Mohamed reference, SwapMNU colors, no card) */
 body[data-view="home"] main{overflow-x:visible}
 .hero{width:calc(100vw - var(--sbw,0px));margin-inline:calc(50% - (100vw - var(--sbw,0px))/2);background:linear-gradient(180deg,rgba(255,252,247,0) 72%,#FFFCF7 100%),linear-gradient(115deg,#E7EEF9 0%,#F3EFE1 55%,#FAF0D7 100%)}
+/* v31: top bar vertical gradient top-to-bottom (Mohamed clarification): dark navy lightening downward, gold line stays */
+header,body.home-hero header{background:linear-gradient(180deg,#081C3D 0%,#12305E 55%,#1E4A86 100%);border-bottom:1px solid rgba(204,152,49,.40)}
+.hwrap,body.home-hero .hwrap{padding:10px 20px}
+@media(max-width:430px){.hwrap,body.home-hero .hwrap{padding:10px 18px}}
 </style>
 </head>
 <body>
