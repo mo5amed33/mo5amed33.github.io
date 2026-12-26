@@ -1071,3 +1071,124 @@ body[data-view="notifications"] .mark-read{color:#D98E04}
  body[data-view="notifications"] main{padding-inline:24px}
  .notif-head{max-width:720px;margin-inline:auto;padding:22px 24px}
 }
+
+/* ===== Publish + Assistant + Account (Mohamed images 2026-12-27)
+   Cream #FBF3E2 / navy #0A2145 / gold unified with home+favorites.
+   Top bar and bottom nav are fixed and untouched by this layer. ===== */
+body[data-view="post"],body[data-view="assistant"],body[data-view="profile"]{background:#FBF3E2}
+body[data-view="post"] main,body[data-view="assistant"] main,body[data-view="profile"] main{padding:0 16px 128px;max-width:1080px}
+@media(min-width:701px){body[data-view="post"] main,body[data-view="assistant"] main,body[data-view="profile"] main{padding-inline:24px}}
+body[data-view="post"] footer{display:none}
+/* Shared page head = home/favorites: kicker 14 gold, title 27, crest 64/58 left, 16px top spacing */
+.pub-head,.account-head{display:flex;align-items:flex-start;gap:12px;padding:16px 2px 0}
+.pub-head .page-head-txt,.account-head .page-head-txt{flex:1;min-width:0}
+.pub-head .page-kicker,.account-head .page-kicker{margin:0;color:#D98E04;font-size:14px!important;font-weight:800;line-height:1.4}
+.pub-head h1,.account-head h1{margin:0;color:#0A2145;font-size:27px!important;line-height:1.35;font-weight:900;letter-spacing:0}
+.pub-head .fac-logo{width:64px;height:64px;margin-inline-start:auto;border:none;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;flex:none}
+@media(max-width:430px){.pub-head .fac-logo{width:58px;height:58px}}
+.pub-page,.account-page{max-width:720px;margin-inline:auto}
+/* --- Publish --- */
+.pub-photos{margin-top:18px}
+.pub-photos .photo-previews{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0}
+@media(min-width:701px){.pub-photos .photo-previews{grid-template-columns:repeat(5,1fr)}}
+.pub-photos .photo-thumb{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:1;background:#fff;border:1px solid #F3E9D2}
+.pub-photos .photo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pub-photos .photo-thumb button{position:absolute;top:6px;inset-inline-end:6px;width:28px;height:28px;min-height:28px;border:none;border-radius:50%;background:rgba(10,33,69,.78);color:#fff;font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.photo-add{margin:0;aspect-ratio:1;border:2px dashed #E3B95C;border-radius:18px;background:rgba(255,255,255,.45);color:#D98E04;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:900;cursor:pointer;text-align:center}
+.photo-add-ic{display:grid;place-items:center}
+.photo-add-ic svg{width:30px;height:30px;fill:none;stroke:#D98E04;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pub-photos .photo-hint{margin:9px 2px 0;color:#7A8699;font-size:13px;font-weight:700}
+.pub-seg{display:flex;gap:4px;margin:18px 0 6px;padding:4px;background:#F1E4C6;border-radius:16px}
+.pub-seg .seg-btn{flex:1;border:none;background:transparent;color:#5B6B82;border-radius:12px;padding:11px 6px;font-size:15px;font-weight:900;cursor:pointer;min-height:46px}
+.pub-seg .seg-btn.on{background:#0A2145;color:#fff;box-shadow:0 8px 20px rgba(10,33,69,.22)}
+.pub-field{margin-top:14px}
+.pub-field label{display:block;margin:0 2px 7px;color:#0A2145;font-size:14px;font-weight:900}
+.pub-field input,.pub-field textarea{width:100%;background:#fff;border:1px solid #F0E4CC;border-radius:14px;padding:14px 16px;font-size:15px;color:#0A2145;box-shadow:0 6px 18px rgba(10,33,69,.05)}
+.pub-field textarea{min-height:72px;resize:vertical;line-height:1.7}
+.pub-field input:focus,.pub-field textarea:focus{outline:2px solid #F0A91B;outline-offset:0;border-color:#F0A91B}
+.pub-field input::placeholder,.pub-field textarea::placeholder{color:#9AA6B8}
+.pub-page .err{margin-top:14px}
+.pub-submit{margin-top:20px;width:100%;border:none;border-radius:16px;padding:16px;background:linear-gradient(160deg,#F7BC3F,#F0A91B);color:#0A2145;font-size:16px;font-weight:900;box-shadow:0 12px 26px rgba(240,169,27,.38);cursor:pointer;min-height:56px}
+.pub-submit:disabled{opacity:.6;cursor:wait}
+/* --- Assistant --- */
+body[data-view="assistant"] .nwrap button.post-btn{visibility:visible;pointer-events:auto}
+.chat-screen{max-width:720px;margin-inline:auto;display:flex;flex-direction:column;min-height:0;padding:16px 0 84px}
+.ai-head{display:flex;align-items:center;gap:13px;background:transparent;border:none;box-shadow:none;border-radius:0;padding:0 2px;margin:0 0 18px;color:#0A2145}
+.ai-head .spark{width:56px;height:56px;flex:none;border-radius:17px;background:#0A2145;color:#F0A91B;display:grid;place-items:center;box-shadow:0 12px 26px rgba(10,33,69,.25)}
+.ai-head .spark svg{width:27px;height:27px;fill:#F0A91B;stroke:#F0A91B;stroke-width:1.2;stroke-linejoin:round}
+.ai-head-txt{min-width:0}
+.ai-head h2{margin:0;color:#0A2145;font-size:22px;line-height:1.35;font-weight:900}
+.ai-head p{margin:1px 0 0;color:#7A8699;font-size:13px;font-weight:700}
+.chat{display:flex;flex-direction:column;gap:12px;padding:0}
+.msg-row{display:flex;flex-direction:column;gap:10px;max-width:88%}
+.msg-row.bot{align-self:flex-start;align-items:flex-start;width:100%}
+.msg-row.me{align-self:flex-end;align-items:flex-end}
+.msg{max-width:100%;padding:13px 16px;border-radius:18px;font-size:15px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:#fff;color:#0A2145;border:1px solid #F3E9D2;box-shadow:0 8px 22px rgba(10,33,69,.06);border-start-start-radius:18px}
+.msg.me{background:#0A2145;color:#fff;border:none;box-shadow:0 10px 24px rgba(10,33,69,.22)}
+.ai-card{display:flex;align-items:center;gap:13px;width:min(100%,520px);text-align:start;background:#fff;border:1px solid #F3E9D2;border-radius:20px;padding:11px;box-shadow:0 10px 24px rgba(10,33,69,.07);cursor:pointer;font:inherit;color:inherit}
+.ai-card img,.ai-card-ph{width:78px;height:78px;flex:none;border-radius:15px;object-fit:cover;background:#F6EEDC;display:grid;place-items:center;color:#B97A08}
+.ai-card-ph svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ai-card-txt{flex:1;min-width:0;display:grid;gap:1px}
+.ai-card-txt b{color:#0A2145;font-size:15.5px;font-weight:900;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-card-price{color:#D98E04;font-size:18px;font-weight:900;line-height:1.45}
+.ai-card-price small{font-size:11.5px;font-weight:800;color:#D98E04}
+.ai-card-meta{display:flex;align-items:center;gap:8px;margin-top:3px;color:#A3ADC0;font-size:11.5px;font-weight:700}
+.ai-suggestions{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px;padding:0 2px}
+.ai-suggestions .ai-chip{flex:none;justify-content:center;min-height:36px;padding:6px 15px;background:#fff;border:1px solid #EDE4D6;color:#0A2145;border-radius:999px;box-shadow:0 4px 12px rgba(10,33,69,.05);font-size:12.5px!important;font-weight:800;white-space:nowrap;cursor:pointer}
+.chatbar{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(720px,calc(100% - 32px));z-index:55;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #F0E4CC;border-radius:999px;padding:6px 8px 6px 6px;box-shadow:0 14px 34px rgba(10,33,69,.14)}
+.chatbar input{flex:1;min-width:0;border:none;outline:none;background:none;box-shadow:none;padding:10px 14px;font-size:15px;color:#0A2145}
+.chatbar input:focus{outline:none;border:none;box-shadow:none}
+.chatbar input::placeholder{color:#9AA6B8}
+.chat-send{flex:none;width:46px;height:46px;border:none;border-radius:50%;background:linear-gradient(160deg,#F7BC3F,#F0A91B);color:#0A2145;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px rgba(240,169,27,.4);padding:0}
+.chat-send svg{width:21px;height:21px;fill:none;stroke:#0A2145;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform:scaleX(-1)}
+/* --- Account --- */
+.account-card{margin-top:16px;background:linear-gradient(160deg,#10294F,#0A2145);color:#fff;border:none;border-radius:24px;padding:18px;box-shadow:0 18px 40px rgba(10,33,69,.28);position:relative;overflow:hidden}
+.account-card::after{display:none}
+.account-top{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.account-crest{width:64px;height:64px;flex:none;object-fit:contain;background:rgba(255,255,255,.06);border:1px solid rgba(240,169,27,.45);border-radius:17px;padding:5px}
+.account-who{min-width:0}
+.account-who h2{margin:0;color:#fff;font-size:20px;line-height:1.4;font-weight:900}
+.account-dept{margin-top:2px;color:#C9D6EA;font-size:13px;font-weight:700}
+.account-badge{display:inline-block;margin-top:7px;background:rgba(240,169,27,.18);color:#F7BC3F;border:1px solid rgba(240,169,27,.4);border-radius:999px;padding:1px 12px;font-size:11.5px;font-weight:900;letter-spacing:.5px}
+.account-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;position:relative;z-index:1}
+.account-stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 6px;text-align:center;display:grid;gap:1px}
+.account-stat b{color:#F7BC3F;font-size:19px;font-weight:900;line-height:1.35}
+.account-stat span{color:rgba(255,255,255,.88);font-size:12.5px;font-weight:800}
+.account-menu{margin-top:16px;background:#fff;border:1px solid #F3E9D2;border-radius:24px;box-shadow:0 10px 24px rgba(10,33,69,.07);overflow:hidden}
+.account-menu button{display:flex;align-items:center;gap:13px;width:100%;background:none;border:none;border-bottom:1px solid #F5EDDA;padding:15px 16px;font-size:15.5px;font-weight:800;color:#0A2145;text-align:start;cursor:pointer}
+.account-menu button:last-child{border-bottom:none}
+.account-menu .m-ic{width:48px;height:48px;flex:none;border-radius:14px;background:#FBF0D3;color:#D98E04;display:grid;place-items:center}
+.account-menu .m-ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.account-menu .m-txt{flex:1;min-width:0;display:grid;gap:1px}
+.account-menu .m-txt b{font-size:15.5px;font-weight:900;line-height:1.45}
+.account-menu .m-txt small{color:#7A8699;font-size:13px;font-weight:700;line-height:1.5}
+.account-menu .m-arrow{color:#C3CAD6;font-size:24px;line-height:1;flex:none}
+.account-menu button.danger-row{color:#D92D20}
+.account-menu button.danger-row .m-ic{background:#FDECEA;color:#D92D20}
+.account-menu button:active{background:#FBF6EA}
+/* Account footer = login footer (global footerBox), on cream; hidden in sub-panels */
+body[data-view="profile"] footer{display:block;background:#FBF3E2;border-top:none;margin-top:6px}
+body[data-view="profile"][data-panel="listings"] footer,body[data-view="profile"][data-panel="account"] footer{display:none}
+body[data-view="profile"] main{padding-bottom:10px}
+body[data-view="profile"] .fwrap{max-width:720px;padding:26px 16px calc(128px + env(safe-area-inset-bottom));color:#7A8699;font-size:12.5px;line-height:1.9}
+body[data-view="profile"] footer .flogo{width:60px;height:60px;border:none;box-shadow:none;margin-bottom:6px;background:transparent}
+body[data-view="profile"] .footer-name b{color:#0A2145;font-size:15px;font-weight:900}
+body[data-view="profile"] .footer-rule{width:64px;height:3px;border-radius:99px;background:linear-gradient(90deg,transparent,#CC9831,transparent);margin:10px auto 12px}
+body[data-view="profile"] .fwrap a{color:#D98E04;font-weight:800}
+body[data-view="profile"] .fwrap .muted{color:#7A8699}
+/* Publish/assistant fit fixes from 390 screenshot review */
+.pub-photos{margin-top:14px}
+.pub-seg{margin:14px 0 4px}
+.pub-seg .seg-btn{min-height:44px;padding:9px 6px}
+.pub-field{margin-top:11px}
+.pub-field label{margin-bottom:5px}
+.pub-field input,.pub-field textarea{padding:12px 16px}
+.pub-field textarea{height:64px;min-height:64px}
+.pub-submit{margin-top:16px;padding:14px;min-height:54px}
+.ai-suggestions .ai-chip{padding:6px 12px}
+.chatbar .chat-send{width:46px;height:46px;flex:none}
+@media(max-width:700px){
+ .ai-suggestions{flex-wrap:nowrap}
+ .ai-suggestions .ai-chip{flex:1 1 0;padding-inline:4px;text-align:center}
+}

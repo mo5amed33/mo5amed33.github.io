@@ -51,17 +51,17 @@ contactWa:"تواصل واتساب",
 offlineNote:"الدفع والتسليم وش لوش جوه الجامعة. اتفقوا على مكان وميعاد في الكلية.",
 seller:"البائع",condition:"الحالة",category:"التصنيف",type:"النوع",description:"الوصف",
 hiMsg:"أهلًا {name}، شفت إعلانك «{title}» على SwapMNU ومهتم بيه. لسه متاح؟",
-postTitle:"انشر إعلان",title:"العنوان",titlePh:"مثال: عدة رسم هندسي كاملة",descPh:"اكتب حالة الحاجة وأي تفاصيل مهمة…",
-price:"السعر (جنيه)",swapWant:"عايز إيه بداله؟",photo:"الصور (لازم صورة واحدة على الأقل — حتى 5 صور)",publish:"نشر الإعلان",
+postTitle:"انشر إعلان",title:"عنوان الإعلان",titlePh:"مثال: عدة رسم هندسي كاملة",descPh:"اكتب حالة الحاجة وأي تفاصيل مهمة…",
+price:"السعر (جنيه)",swapWant:"عاوز تبدل بإيه؟",photo:"صورة واحدة على الأقل، لحد 5 صور",publish:"انشر الإعلان",
 fillAll:"كمّل كل الخانات المطلوبة.",published:"اتنشر إعلانك",
 myListings:"إعلاناتي",edit:"تعديل",del:"حذف",markDone:"تم البيع/التبديل",done:"تمت",
 save:"حفظ",saved:"اتحفظ",logout:"تسجيل خروج",
 noFavs:"لسه ما حفظتش إعلانات في المفضلة. اضغط القلب على أي إعلان.",
-assistantName:"مساعد SwapMNU",assistantSub:"اسألني عن إعلانات الكلية أو إزاي تستخدم SwapMNU",
-chatPh:"اكتب سؤالك…",send:"إرسال",
-hello:"أهلًا {name} أنا مساعد SwapMNU. أقدر أدور لك في إعلانات كلية {fac} بس، وأجاوبك عن طريقة الاستخدام. اسألني عن إعلانات الكلية.",
-foundN:"لقيت {n} إعلان في الكلية:",notFound:"دورت في إعلانات الكلية وملقيتش حاجة مطابقة دلوقتي. جرّب كلمة تانية.",
-howPost:"عشان تنشر إعلان: اضغط زر «نشر» تحت، اكتب العنوان والتصنيف والنوع (بيع/تبديل/مجانًا) والسعر والوصف وصورة واحدة على الأقل، وبعدين «نشر الإعلان». إعلانك هيظهر لزمايلك في الكلية بس.",
+assistantName:"مساعد SwapMNU",assistantSub:"بدوّر لك في إعلانات كليتك بس",
+chatPh:"اكتب سؤالك هنا...",send:"إرسال",
+hello:"أهلًا {name}، قولي بتدوّر على إيه وأنا أجيبهولك من إعلانات {fac}.",
+foundN:"لقيت لك {n} إعلانات مناسبة في كليتك:",foundOne:"لقيت لك إعلان واحد مناسب في كليتك:",notFound:"دورت في إعلانات الكلية وملقيتش حاجة مطابقة دلوقتي. جرّب كلمة تانية.",
+howPost:"عشان تنشر إعلان: اضغط زر «نشر» تحت، ضيف صورة واحدة على الأقل، اختار النوع (بيع/تبديل/مجانًا)، اكتب العنوان والسعر والوصف، وبعدين «انشر الإعلان». إعلانك هيظهر لزمايلك في الكلية بس.",
 howContact:"التواصل: افتح الإعلان وهتلاقي زر واتساب، بيفتح محادثة مع البائع برسالة جاهزة فيها اسم الإعلان. الدفع والتسليم وش لوش جوه الجامعة.",
 howFaculty:"انت بتشوف إعلانات الكلية بس، والكلية بتتحدد تلقائيًا من كود الجامعة بتاعك ومش بتتغير. ده عشان كل كلية ليها أدواتها واحتياجاتها.",
 howPrice:"الأسعار اللي بقولها من الإعلانات الموجودة فعلًا في الكلية دلوقتي.",
@@ -110,16 +110,20 @@ const ICONS={
  sortLow:'<svg viewBox="0 0 24 24"><path d="M7 4v13m0 0-3.5-3.5M7 17l3.5-3.5M17 20V7m0 0 3.5 3.5M17 7l-3.5 3.5"/></svg>',
  sortHigh:'<svg viewBox="0 0 24 24"><path d="M7 20V7m0 0L3.5 10.5M7 7l3.5 3.5M17 4v13m0 0 3.5-3.5M17 17l-3.5-3.5"/></svg>',
  filter:'<svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>',
+ camera:'<svg viewBox="0 0 24 24"><path d="M4 8h2.5l1.8-2.5h7.4L17.5 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
+ idcard:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 17c.7-1.6 1.7-2.3 3-2.3s2.3.7 3 2.3M15 9h4M15 13h4"/></svg>',
+ send:'<svg viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8Z"/></svg>',
  whatsapp:'<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5Z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.6c.2 0 .4.1.5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6a6.8 6.8 0 0 0 2.5 2.5l.6-.5c.2-.1.4-.2.6-.1l1.7.7c.3.1.4.3.4.5v.6c0 .3-.1.6-.5.8-2.9 1.2-7.7-3.6-6.5-6.5Z"/></svg>'
 };
 /* ---------- state ---------- */
 const LS_SESSION="swapmnu_session_v1";
 let session=null,profile=null,booting=true;
 let view="home",profilePanel="",notifSnapshot=null,authTab="login",signupStep=1,signupInfo=null;
-let filters={q:"",cat:"all",type:"all",cond:"all",sort:"new"},chatLog=[],editingId="",postState={cat:"tools",type:"sale",cond:"used"};
+let filters={q:"",cat:"all",type:"all",cond:"all",sort:"new"},chatLog=[],editingId="",postState={cat:"other",type:"sale",cond:"used"};
 let feed={items:[],cursor:null,hasMore:false,loading:false,error:"",seq:0,loaded:false};
 let favIds=new Set(),favCache=null,favLoading=false,favError="",favFilter="all",detailId="",detailPrev="home";
 let mineCache=null,mineLoading=false;
+let accountStats=null,accountStatsLoading=false;
 let unreadCount=0;
 const listingsById=new Map(),signedCache=new Map();
 let searchTimer=null,authBusy=false,chatBusy=false;
@@ -184,7 +188,7 @@ async function ensureFresh(){
  if(exp&&exp-Date.now()<60000)await refreshSession();
 }
 function forceLogout(){
- clearSession();profile=null;favIds=new Set();favCache=null;mineCache=null;unreadCount=0;
+ clearSession();profile=null;favIds=new Set();favCache=null;mineCache=null;accountStats=null;unreadCount=0;
  listingsById.clear();chatLog=[];view="home";profilePanel="";authTab="login";signupStep=1;signupInfo=null;
  feed={items:[],cursor:null,hasMore:false,loading:false,error:"",seq:feed.seq+1,loaded:false};
  render();
@@ -400,6 +404,7 @@ async function toggleFav(id){
  if(!safeId(id)||!me())return;
  const wasFav=favIds.has(id);
  if(wasFav)favIds.delete(id);else favIds.add(id);
+ if(accountStats&&accountStats.favs!==null)accountStats.favs=Math.max(0,accountStats.favs+(wasFav?-1:1));
  if(view==="favs"&&wasFav&&favCache)favCache=favCache.filter(l=>l.id!==id);
  if(view==="home")renderFeed();else render();
  try{
@@ -407,6 +412,7 @@ async function toggleFav(id){
   else await rest("favorites",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({user_id:me().id,listing_id:id})});
  }catch(e){
   if(wasFav)favIds.add(id);else favIds.delete(id);
+   if(accountStats&&accountStats.favs!==null)accountStats.favs=Math.max(0,accountStats.favs+(wasFav?1:-1));
   toast(t("genericErr"));
   if(view==="home")renderFeed();else if(view==="favs")loadFavs();else render();
  }
@@ -434,6 +440,26 @@ async function loadMine(){
  }catch(e){if(!mineCache)mineCache=[];}
  mineLoading=false;
  if(view==="profile")render();
+}
+/* Account stats from backend counts (exact count, no rows fetched):
+   my listings (all), favorites rows, completed listings (تم التبادل). */
+async function countRows(path){
+ const {headers}=await rest(path,{headers:{Prefer:"count=exact",Range:"0-0"}});
+ const total=Number((headers.get("content-range")||"").split("/")[1]);
+ return Number.isFinite(total)?total:null;
+}
+async function loadAccountStats(){
+ if(!me()||accountStatsLoading)return;
+ accountStatsLoading=true;
+ try{
+  const [listings,favs,completed]=await Promise.all([
+   countRows("listings?select=id&seller_id=eq."+me().id),
+   countRows("favorites?select=listing_id&user_id=eq."+me().id),
+   countRows("listings?select=id&seller_id=eq."+me().id+"&status=eq.completed")]);
+  accountStats={listings,favs,completed};
+ }catch(e){/* fall back to caches in profileHtml */}
+ accountStatsLoading=false;
+ if(view==="profile"&&!profilePanel)render();
 }
 /* ---------- notifications (derived, no fan-out rows) ---------- */
 function updateBell(){
@@ -525,7 +551,7 @@ function go(v){
  render();window.scrollTo({top:0});
  if(v==="home")loadFeed(true);
  else if(v==="favs")loadFavs();
- else if(v==="profile")loadMine();
+ else if(v==="profile"){loadMine();loadAccountStats();}
 }
 function openPanel(p){view="profile";profilePanel=p;render();window.scrollTo({top:0});if(p==="listings")loadMine();}
 function render(){
@@ -648,7 +674,7 @@ async function loadProfile(){
 async function afterLogin(){
  booting=false;view="home";profilePanel="";chatLog=[];
  feed={items:[],cursor:null,hasMore:false,loading:false,error:"",seq:feed.seq+1,loaded:false};
- favCache=null;mineCache=null;notifSnapshot=null;
+ favCache=null;mineCache=null;accountStats=null;notifSnapshot=null;
  render();
  loadFeed(true);loadFavIds();loadUnread();
  if(location.hash.startsWith("#item="))openDetail(location.hash.slice(6));
@@ -768,34 +794,34 @@ function setPostField(group,val,btn){
  const allowed={cat:CATS.map(c=>c.id),type:["sale","swap","free"],cond:["new","like_new","used"]};
  if(!allowed[group]||!allowed[group].includes(val))return;
  postState[group]=val;
- const wrap=btn.closest(".choice-chips");
- if(wrap)wrap.querySelectorAll(".chip").forEach(ch=>{ch.classList.toggle("on",ch===btn);ch.setAttribute("aria-pressed",ch===btn?"true":"false");});
+ const wrap=btn.closest(".choice-chips,.pub-seg");
+ if(wrap)wrap.querySelectorAll("button").forEach(ch=>{ch.classList.toggle("on",ch===btn);ch.setAttribute("aria-pressed",ch===btn?"true":"false");});
  if(group==="type"){const pr=$("pPriceRow"),sr=$("pSwapRow");if(pr)pr.style.display=val==="sale"?"block":"none";if(sr)sr.style.display=val==="swap"?"block":"none";}
 }
 function postHtml(edit){
- const l=edit||{title:"",desc:"",cat:"tools",type:"sale",price:"",swapFor:"",cond:"used",photos:[],photoPaths:[]};
+ const u=me();
+ /* No category/condition UI (Mohamed image): backend requires both, so
+    new listings use hidden defaults category="other" (عام) and
+    condition="used" (مستعمل); editing keeps the listing's own values. */
+ const l=edit||{title:"",desc:"",cat:"other",type:"sale",price:"",swapFor:"",cond:"used",photos:[],photoPaths:[]};
  window._photosData=(l.photoPaths||[]).map((path,i)=>({src:(l.photos||[])[i]||"",path})).filter(p=>p.src).slice(0,5);
- postState={cat:l.cat,type:l.type,cond:l.cond};
- const pchip=(group,val,label,icon)=>`<button type="button" class="chip ${val==="free"?"free-chip":""} ${postState[group]===val?"on":""}" aria-pressed="${postState[group]===val}" onclick="setPostField('${group}','${val}',this)">${ICONS[icon]||""}<span>${esc(label)}</span></button>`;
- return `<h2 class="sec">${t("postTitle")}</h2>
- <div class="card">
-  <label for="pTitle">${t("title")}</label><input id="pTitle" maxlength="80" placeholder="${t("titlePh")}" value="${esc(cleanText(l.title,80))}">
-  <span class="field-label" id="pCatLabel">${t("category")}</span>
-  <div class="chips choice-chips" role="group" aria-labelledby="pCatLabel">${CATS.map(c=>pchip("cat",c.id,c.ar,c.icon)).join("")}</div>
-  <span class="field-label" id="pTypeLabel">${t("type")}</span>
-  <div class="chips choice-chips" role="group" aria-labelledby="pTypeLabel">${pchip("type","sale",t("sale"),"sale")}${pchip("type","swap",t("swap"),"swap")}${pchip("type","free",t("free"),"free")}</div>
-  <div id="pPriceRow" style="display:${l.type==="sale"?"block":"none"}"><label for="pPrice">${t("price")}</label><input id="pPrice" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="${safePrice(l.price)||""}"></div>
-  <div id="pSwapRow" style="display:${l.type==="swap"?"block":"none"}"><label for="pSwap">${t("swapWant")}</label><input id="pSwap" maxlength="80" value="${esc(cleanText(l.swapFor||"",80))}"></div>
-  <span class="field-label" id="pCondLabel">${t("condition")}</span>
-  <div class="chips choice-chips" role="group" aria-labelledby="pCondLabel">${pchip("cond","new",t("condNew"),"condNew")}${pchip("cond","like_new",t("condLike"),"condLike")}${pchip("cond","used",t("condUsed"),"condUsed")}</div>
-  <label for="pDesc">${t("description")}</label><textarea id="pDesc" rows="3" maxlength="1000" placeholder="${t("descPh")}">${esc(cleanDesc(l.desc,1000))}</textarea>
-  <label for="pPhoto">${t("photo")}</label><input id="pPhoto" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-  <div id="photoPrev"></div>
-  <div class="photo-hint">تقدر تختار حتى 5 صور (JPG أو PNG أو WebP، كل صورة حتى 8 ميجا)، وأول صورة هي اللي هتظهر على الكارت.</div>
+ postState={cat:CATS.some(c=>c.id===l.cat)?l.cat:"other",type:safeType(l.type),cond:["new","like_new","used"].includes(l.cond)?l.cond:"used"};
+ const seg=(val,label)=>`<button type="button" class="seg-btn ${postState.type===val?"on":""}" aria-pressed="${postState.type===val}" onclick="setPostField('type','${val}',this)">${esc(label)}</button>`;
+ return `<section class="pub-page">
+  <section class="page-head pub-head"><div class="page-head-txt"><p class="page-kicker">${edit?"تعديل إعلان":"إعلان جديد"}</p><h1>${edit?"عدّل إعلانك":t("postTitle")}</h1></div><img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="شعار كلية ${esc(facName(u.fac))}" loading="eager" decoding="async" width="96" height="96"></section>
+  <div class="pub-photos">
+   <input id="pPhoto" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="ضيف صورة للإعلان">
+   <div id="photoPrev"></div>
+   <p class="photo-hint">${t("photo")}</p>
+  </div>
+  <div class="pub-seg" role="group" aria-label="${t("type")}">${seg("sale",t("sale"))}${seg("swap",t("swap"))}${seg("free",t("free"))}</div>
+  <div class="pub-field"><label for="pTitle">${t("title")}</label><input id="pTitle" maxlength="80" placeholder="${t("titlePh")}" value="${esc(cleanText(l.title,80))}"></div>
+  <div class="pub-field" id="pPriceRow" style="display:${postState.type==="sale"?"block":"none"}"><label for="pPrice">${t("price")}</label><input id="pPrice" type="number" inputmode="numeric" min="0" max="1000000" step="1" placeholder="450" value="${safePrice(l.price)||""}"></div>
+  <div class="pub-field" id="pSwapRow" style="display:${postState.type==="swap"?"block":"none"}"><label for="pSwap">${t("swapWant")}</label><input id="pSwap" maxlength="80" placeholder="مثال: كتاب ميكانيكا" value="${esc(cleanText(l.swapFor||"",80))}"></div>
+  <div class="pub-field"><label for="pDesc">${t("description")}</label><textarea id="pDesc" rows="3" maxlength="1000" placeholder="${t("descPh")}">${esc(cleanDesc(l.desc,1000))}</textarea></div>
   <div class="err" id="postErr" role="alert"></div>
-  <div style="height:14px"></div>
-  <button class="btn" id="publishBtn" onclick="publishListing()">${edit?t("save"):t("publish")}</button>
- </div>`;
+  <button class="btn pub-submit" id="publishBtn" onclick="publishListing()">${edit?t("save"):t("publish")}</button>
+ </section>`;
 }
 function dataUrlToBlob(dataUrl){
  const [head,b64]=dataUrl.split(",");
@@ -952,17 +978,32 @@ function profileHtml(){
   </dl>
   <div class="ad-phone locked-phone"><label for="cWa">${t("whatsapp")}</label><input id="cWa" value="${esc(safeWa(u.phone)||"")}" inputmode="tel" readonly disabled aria-readonly="true">
   <p class="muted"><span class="lock-ic">${ICONS.save}</span> ${t("phoneLocked")}</p></div></div>`;
- return `<section class="id-card"><div class="id-top">
-  <img class="id-ava" src="${ASSETS[fac(u.fac).logo]}" alt="شعار كلية ${esc(facName(u.fac))}" loading="lazy" decoding="async" width="152" height="152">
-  <div><h1>${esc(u.name)}${u.role==="admin"?" · "+t("adminTag"):""}</h1>
-  <div class="id-sub">${u.deptId?esc(deptName(u.deptId)):esc(facName(u.fac))}</div>
-  <div class="id-sub">${t("codeLabel")}: <span class="mnu-ltr">${esc(u.code)}</span></div>
-  </div></div></section>
- <nav class="menu">
-  <button onclick="openPanel('listings')"><span class="m-ic">${ICONS.list}</span>${t("myListings")}<span class="m-val">${mineCache?mine.length:""}</span><span class="m-arrow">›</span></button>
-  <button onclick="openPanel('account')"><span class="m-ic">${ICONS.profile}</span>${t("accountData")}<span class="m-arrow" style="margin-inline-start:auto">›</span></button>
-  <button class="danger-row" onclick="logout()"><span class="m-ic">${ICONS.out}</span>${t("logout")}<span class="m-arrow">›</span></button>
- </nav>`;
+  const dept=deptOf(u.deptId);
+  const stat=(v,fallback)=>v!==null&&v!==undefined?v:(fallback!==null&&fallback!==undefined?fallback:"—");
+  const nListings=stat(accountStats&&accountStats.listings,mineCache?mine.length:null);
+  const nFavs=stat(accountStats&&accountStats.favs,favIds.size);
+  const nDone=stat(accountStats&&accountStats.completed,mineCache?mine.filter(l=>l.status==="completed").length:null);
+  return `<section class="account-page">
+  <section class="page-head account-head"><div class="page-head-txt"><p class="page-kicker">أهلًا بيك</p><h1>${t("profile")}</h1></div></section>
+  <section class="id-card account-card">
+   <div class="account-top">
+    <img class="account-crest" src="${ASSETS[fac(u.fac).logo]}" alt="شعار كلية ${esc(facName(u.fac))}" loading="lazy" decoding="async" width="128" height="128">
+    <div class="account-who"><h2>${esc(displayName(u.name))}${u.role==="admin"?" · "+t("adminTag"):""}</h2>
+    <div class="account-dept">${esc(dept?dept.ar:facName(u.fac))}</div>
+    ${u.dept?`<span class="account-badge" dir="ltr">${esc(u.dept)}</span>`:""}</div>
+   </div>
+   <div class="account-stats">
+    <div class="account-stat"><b>${esc(nListings)}</b><span>${t("myListings")}</span></div>
+    <div class="account-stat"><b>${esc(nFavs)}</b><span>${t("favs")}</span></div>
+    <div class="account-stat"><b>${esc(nDone)}</b><span>تم التبادل</span></div>
+   </div>
+  </section>
+  <nav class="menu account-menu">
+   <button onclick="openPanel('listings')"><span class="m-ic">${ICONS.other}</span><span class="m-txt"><b>${t("myListings")}</b><small>إعلاناتك المنشورة وحالتها</small></span><span class="m-arrow">‹</span></button>
+   <button onclick="openPanel('account')"><span class="m-ic">${ICONS.idcard}</span><span class="m-txt"><b>${t("accountData")}</b><small>الاسم والكلية والكود ورقم الواتساب</small></span><span class="m-arrow">‹</span></button>
+   <button class="danger-row" onclick="logout()"><span class="m-ic">${ICONS.out}</span><span class="m-txt"><b>${t("logout")}</b></span><span class="m-arrow">‹</span></button>
+  </nav>
+ </section>`;
 }
 async function editListing(id){
  if(!safeId(id))return;
@@ -976,7 +1017,7 @@ function renderPhotoPreviews(){
  const box=$("photoPrev");if(!box)return;
  const arr=(window._photosData||[]).filter(p=>p&&safeImg(p.src));
  window._photosData=arr;
- box.innerHTML=arr.length?`<div class="photo-previews">${arr.map((p,i)=>`<div class="photo-thumb"><img src="${p.src}" alt="صورة مرفقة ${i+1}" loading="lazy" decoding="async" width="200" height="200"><button type="button" onclick="removePhoto(${i})" aria-label="حذف الصورة ${i+1}">✕</button></div>`).join("")}</div>`:"";
+ box.innerHTML=`<div class="photo-previews">${arr.map((p,i)=>`<div class="photo-thumb"><img src="${p.src}" alt="صورة مرفقة ${i+1}" loading="lazy" decoding="async" width="200" height="200"><button type="button" onclick="removePhoto(${i})" aria-label="حذف الصورة ${i+1}">✕</button></div>`).join("")}${arr.length<5?`<label class="photo-add" for="pPhoto"><span class="photo-add-ic" aria-hidden="true">${ICONS.camera}</span><span>ضيف صورة</span></label>`:""}</div>`;
 }
 function removePhoto(i){(window._photosData||[]).splice(i,1);renderPhotoPreviews();}
 const PHOTO_TYPES=["image/jpeg","image/png","image/webp"],PHOTO_MAX_BYTES=8*1024*1024;
@@ -1084,13 +1125,31 @@ async function openDetail(id){
  history.replaceState(null,"","#item="+safeId(id));
 }
 /* ---------- assistant (Edge Function + local-search fallback) ---------- */
+function assistantCardHtml(l){
+ const photos=listingPhotos(l),id=safeId(l.id);
+ const price=l.type==="sale"?`${safePrice(l.price).toLocaleString("en-US")} <small>${t("egp")}</small>`
+  :l.type==="swap"?esc(t("swap")):esc(t("free"));
+ return `<button type="button" class="ai-card" onclick="openDetail('${id}')" aria-label="${esc(cleanText(l.title,80))}">
+  ${photos.length?`<img src="${photos[0]}" alt="${esc(cleanText(l.title,80))}" loading="lazy" decoding="async" width="160" height="160">`:`<span class="ai-card-ph" aria-hidden="true">${ICONS.other}</span>`}
+  <span class="ai-card-txt"><b>${esc(cleanText(l.title,80))}</b><span class="ai-card-price">${price}</span>
+  <span class="ai-card-meta"><span>${esc(facName(l.fac))}</span>${l.dept?`<span class="dept-pill" dir="ltr">${esc(l.dept)}</span>`:""}<span>${esc(condName(l.cond))}</span></span></span>
+ </button>`;
+}
 function assistantHtml(){
  const u=me();
  if(!chatLog.length)chatLog=[{who:"bot",text:t("hello").replace("{name}",cleanText(u.name,60).split(" ")[0]).replace("{fac}",facName(u.fac))}];
- return `<div class="chat-screen"><div class="ai-head"><div class="spark" aria-hidden="true">${ICONS.assistant}</div><div><h2>${t("assistantName")}</h2><p>${t("assistantSub")} · ${esc(facName(u.fac))}</p></div><img src="${ASSETS[fac(u.fac).logo]}" alt="شعار كلية ${esc(facName(u.fac))}" loading="lazy" decoding="async" width="88" height="88" style="width:44px;height:44px;border-radius:50%;object-fit:cover;margin-inline-start:auto;border:2px solid var(--gold)"></div>
- <div class="chat" id="chatBox" aria-live="polite" aria-label="محادثة مساعد SwapMNU">${chatLog.map(m=>`<div class="msg ${m.who}">${m.typing?'<span class="typing"><i></i><i></i><i></i></span>':esc(m.text)}${m.items?m.items.map(id=>{const l=listingsById.get(id);return l?`<div class="mini">${listingPhotos(l).length?`<img src="${listingPhotos(l)[0]}" alt="${esc(cleanText(l.title,80))}" loading="lazy" decoding="async" width="108" height="108">`:""}<div><b>${esc(cleanText(l.title,80))}</b><br>${l.type==="sale"?safePrice(l.price).toLocaleString("en-US")+" "+t("egp"):l.type==="swap"?t("swapFor")+": "+esc(cleanText(l.swapFor,80)):t("free")} · ${esc(cleanText(l.seller,60))}<br><button class="btn small ghost" style="margin-top:6px" onclick="openDetail('${safeId(l.id)}')">${t("details")}</button></div></div>`:"";}).join(""):""}</div>`).join("")}</div>
- <div class="chatbar"><label class="sr-only" for="chatInput">اكتب سؤالك لمساعد SwapMNU</label><input id="chatInput" maxlength="500" placeholder="${t("chatPh")}" onkeydown="if(event.key==='Enter')sendChat()">
- <button class="btn gold" onclick="sendChat()">${t("send")}</button></div></div>`;
+ const suggestions=["كتب مجانًا","أدوات رسم","لاب كوت","ملخصات"];
+ return `<div class="chat-screen">
+  <div class="ai-head"><div class="spark" aria-hidden="true">${ICONS.assistant}</div><div class="ai-head-txt"><h2>${t("assistantName")}</h2><p>${t("assistantSub")}</p></div></div>
+  <div class="chat" id="chatBox" aria-live="polite" aria-label="محادثة مساعد SwapMNU">${chatLog.map(m=>`<div class="msg-row ${m.who}"><div class="msg ${m.who}">${m.typing?'<span class="typing"><i></i><i></i><i></i></span>':esc(m.text)}</div>${m.items?m.items.map(id=>{const l=listingsById.get(id);return l?assistantCardHtml(l):"";}).join(""):""}</div>`).join("")}</div>
+  <div class="ai-suggestions">${suggestions.map(q=>`<button type="button" class="chip ai-chip" onclick="askSuggestion('${q}')">${q}</button>`).join("")}</div>
+  <div class="chatbar"><label class="sr-only" for="chatInput">اكتب سؤالك لمساعد SwapMNU</label><input id="chatInput" maxlength="500" placeholder="${t("chatPh")}" onkeydown="if(event.key==='Enter')sendChat()">
+  <button class="chat-send" onclick="sendChat()" aria-label="${t("send")}">${ICONS.send}</button></div></div>`;
+}
+function askSuggestion(q){
+ if(chatBusy)return;
+ const inp=$("chatInput");if(!inp)return;
+ inp.value=q;sendChat();
 }
 function scrollChat(){const b=$("chatBox");if(b&&b.lastElementChild)b.lastElementChild.scrollIntoView({behavior:"smooth",block:"end"});}
 async function localAssistantReply(q){
@@ -1113,7 +1172,7 @@ async function localAssistantReply(q){
  if(list.length){
   const head=has("مجان","ببلاش")?t("freeList")
    :has("أرخص","ارخص","أقل سعر","اقل سعر")?t("cheapest")
-   :t("foundN").replace("{n}",list.length);
+   :list.length===1?t("foundOne"):t("foundN").replace("{n}",list.length);
   return{who:"bot",text:head,items:list.map(l=>l.id)};
  }
  if(has("مجان","ببلاش"))return{who:"bot",text:t("noFree")};
