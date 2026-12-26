@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FFFCF7">
+<meta name="theme-color" content="#E9EFF9">
 <meta name="description" content="SwapMNU — منصة تبادل طلاب جامعة المنصورة الأهلية: أدوات وكتب وبالطو مع زمايلك في نفس الكلية.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
@@ -541,6 +541,21 @@ footer{background:#FFFCF7;border-top:1px solid #F1E9DA}
 footer .flogo{border-color:#E7D9BE;box-shadow:none}
 nav.bottom{background:rgba(255,255,255,.94);border-top:1px solid #F1E9DA}
 @media(max-width:430px){.brand-mark svg,body.home-hero .brand-mark svg{width:88px;height:29px}.hwrap,body.home-hero .hwrap{padding:12px 18px}}
+
+/* v27: Mohamed approved light-navy top bar + account data; favorites out of account only */
+header,body.home-hero header{background:linear-gradient(180deg,#E9EFF9,#F2F5FB);border-bottom:1px solid #D8E2F1;backdrop-filter:none;-webkit-backdrop-filter:none}
+.hwrap,body.home-hero .hwrap{padding:12px 20px;overflow:visible}
+.brand,.brand-mark{overflow:visible}
+.brand-mark svg,body.home-hero .brand-mark svg{width:92px;height:30px;overflow:visible}
+header .icon-btn,body.home-hero .icon-btn{background:#fff;border:1px solid #D8E2F1;color:#0A2145;box-shadow:0 4px 14px rgba(10,33,69,.07)}
+body.home-hero .bell-badge,.bell-badge{border-color:#EDF2FA}
+.account-data{padding:6px 18px 18px}
+.account-data .ad-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 2px;border-bottom:1px solid var(--border)}
+.account-data .ad-row dt{color:var(--muted);font-size:13.5px;font-weight:700;flex:none}
+.account-data .ad-row dd{margin:0;color:#0A2145;font-size:15.5px;font-weight:800;text-align:end;overflow-wrap:anywhere}
+.account-data .ad-phone{margin-top:16px}
+.account-data .ad-phone label{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin:0 2px 7px}
+@media(max-width:430px){.brand-mark svg,body.home-hero .brand-mark svg{width:88px;height:29px}.hwrap,body.home-hero .hwrap{padding:12px 18px}.account-data{padding-inline:16px}}
 </style>
 </head>
 <body>
@@ -639,13 +654,13 @@ ar:{login:"دخول",signup:"حساب جديد",
 authSub:"منصة تبادل طلاب الجامعة — أدوات وكتب مع زمايلك في الكلية",
 code:"كود الجامعة",codePh:"مثال: ENG1001",password:"كلمة المرور",password2:"تأكيد كلمة المرور",
 next:"التالي",back:"رجوع",confirmYou:"ده انت؟",yesMe:"أيوه، ده أنا",notMe:"لأ، الكود غلط",
-faculty:"الكلية",dept:"القسم",whatsapp:"رقم الهاتف (واتساب)",phoneLocked:"رقم الهاتف ثابت ومش بيتغير بعد التسجيل.",
+faculty:"الكلية",dept:"القسم",accountData:"بيانات الحساب",fullName:"الاسم بالكامل",whatsapp:"رقم الهاتف (واتساب)",phoneLocked:"رقم الهاتف ثابت ومش بيتغير بعد التسجيل.",
 createAccount:"إنشاء الحساب",loginBtn:"دخول",codeErr:"الكود مش صحيح أو مسجل قبل كده. اتأكد وحاول تاني.",
 loginErr:"الكود أو كلمة المرور غلط.",passShort:"كلمة المرور 6 حروف على الأقل.",passMatch:"كلمتين المرور مش زي بعض.",
 needContact:"اكتب رقم هاتف صحيح عشان زمايلك يوصلوا لك.",
 demoHint:"أكواد للدخول: ENG1001 / MED1001 / PHA1001 — الباسورد demo1234",
 home:"الرئيسية",favs:"المفضلة",post:"نشر",assistant:"المساعد",profile:"حسابي",
-greet:"أهلًا يا {name}",
+greet:"أهلًا {name}",
 searchPh:"دور على أداة، كتاب، بالطو…",all:"الكل",sale:"بيع",swap:"تبديل",free:"مجانًا",
 condNew:"جديد",condLike:"شبه جديد",condUsed:"مستعمل",anyCond:"أي حالة",
 sortNew:"الأحدث",sortLow:"السعر: من الأقل",sortHigh:"السعر: من الأعلى",
@@ -1017,7 +1032,6 @@ function publishListing(){
 }
 function profileHtml(){
  const u=me(),mine=S.listings.filter(l=>l.seller===u.name&&l.fac===u.fac);
- const favIds=S.favs[u.code]||[],favList=myListings().filter(l=>favIds.includes(l.id));
  const back=`<button class="panel-back" onclick="profilePanel='';render();window.scrollTo({top:0})"><span class="pb-arrow">‹</span> ${t("back")}</button>`;
  if(profilePanel==="listings")return `${back}<h2 class="sec">${t("myListings")}</h2>
   ${mine.length?mine.map(l=>`<div class="list-row"><div class="thumb" style="width:46px;height:46px">${listingPhotos(l).length?`<img src="${listingPhotos(l)[0]}" alt="${esc(cleanText(l.title,80))}" loading="lazy" decoding="async" width="92" height="92">`:ICONS.other}</div>
@@ -1026,10 +1040,14 @@ function profileHtml(){
    <button class="btn small gold" onclick="completeListing('${safeId(l.id)}')">${t("markDone")}</button>`:""}
    <button class="btn small danger" onclick="deleteListing('${safeId(l.id)}')">${t("del")}</button></div>`).join("")
   :`<div class="empty"><span class="empty-ic">${ICONS.list}</span><p>لسه ما نشرت إعلانات.</p><button class="btn gold" onclick="go('post')">انشر أول إعلان</button></div>`}`;
- if(profilePanel==="wa")return `${back}<h2 class="sec">${t("whatsapp")}</h2>
-  <div class="card locked-phone"><label for="cWa">${t("whatsapp")}</label><input id="cWa" value="${esc(safeWa(u.wa)||"")}" inputmode="tel" readonly disabled aria-readonly="true">
-  <p class="muted"><span class="lock-ic">${ICONS.save}</span> ${t("phoneLocked")}</p></div>`;
- if(profilePanel==="favs")return `${back}<h2 class="sec">${t("favs")}</h2>${favList.length?`<div class="grid">${favList.map(cardHtml).join("")}</div>`:`<div class="empty"><span class="empty-ic">${ICONS.favs}</span><p>${t("noFavs")}</p><button class="btn gold" onclick="go('home')">تصفح إعلانات الكلية</button></div>`}`;
+ if(profilePanel==="account")return `${back}<h2 class="sec">${t("accountData")}</h2>
+  <div class="card account-data"><dl style="margin:0">
+   <div class="ad-row"><dt>${t("fullName")}</dt><dd>${esc(u.name)}</dd></div>
+   <div class="ad-row"><dt>${t("faculty")}</dt><dd>${esc(facName(u.fac))}</dd></div>
+   <div class="ad-row"><dt>${t("codeLabel")}</dt><dd class="mnu-ltr">${esc(u.code)}</dd></div>
+  </dl>
+  <div class="ad-phone locked-phone"><label for="cWa">${t("whatsapp")}</label><input id="cWa" value="${esc(safeWa(u.wa)||"")}" inputmode="tel" readonly disabled aria-readonly="true">
+  <p class="muted"><span class="lock-ic">${ICONS.save}</span> ${t("phoneLocked")}</p></div></div>`;
  return `<section class="id-card"><div class="id-top">
   <img class="id-ava" src="${ASSETS[fac(u.fac).logo]}" alt="شعار كلية ${esc(facName(u.fac))}" loading="lazy" decoding="async" width="152" height="152">
   <div><h1>${esc(u.name)}${u.role==="admin"?" · "+t("adminTag"):""}</h1>
@@ -1038,8 +1056,7 @@ function profileHtml(){
   </div></div></section>
  <nav class="menu">
   <button onclick="openPanel('listings')"><span class="m-ic">${ICONS.list}</span>${t("myListings")}<span class="m-val">${mine.length}</span><span class="m-arrow">›</span></button>
-  <button onclick="openPanel('wa')"><span class="m-ic">${ICONS.phone}</span>${t("whatsapp")}<span class="m-val mnu-ltr">${esc(safeWa(u.wa)||"—")}</span><span class="m-arrow">›</span></button>
-  <button onclick="openPanel('favs')"><span class="m-ic">${ICONS.save}</span>${t("favs")}<span class="m-val">${favIds.length}</span><span class="m-arrow">›</span></button>
+  <button onclick="openPanel('account')"><span class="m-ic">${ICONS.profile}</span>${t("accountData")}<span class="m-arrow" style="margin-inline-start:auto">›</span></button>
   <button class="danger-row" onclick="logout()"><span class="m-ic">${ICONS.out}</span>${t("logout")}<span class="m-arrow">›</span></button>
  </nav>`;
 }
