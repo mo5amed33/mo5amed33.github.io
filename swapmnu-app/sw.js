@@ -1,7 +1,7 @@
 /* SwapMNU service worker — app shell only. No student data is cached:
    Supabase API/storage responses are cross-origin and never intercepted. */
 "use strict";
-const CACHE = "swapmnu-app-v2";
+const CACHE = "swapmnu-app-v3-clean";
 const SHELL = [
   "./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./icon.svg",
   "./img/logo.png",
