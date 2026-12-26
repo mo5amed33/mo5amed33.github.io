@@ -8,13 +8,109 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 // and never send service-role / pepper / Gemini keys to the browser.
 //
 // Required secrets:
-//   SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (auto-provided)
+//   SUPABASE_URL, SUPABASE_PUBLISHABLE_KEYS, SUPABASE_SECRET_KEYS
+//   (auto-provided JSON dictionaries; legacy ANON/SERVICE_ROLE fallbacks)
 //   ROSTER_PEPPER   - long random string, HMAC key for university codes.
 //                     PERMANENT: changing/losing it breaks verify + login for
 //                     every student (internal email is derived from it).
 //   GEMINI_API_KEY  - Google AI Studio free key (assistant only, optional)
 //   ALLOWED_ORIGIN  - optional, comma-separated frontend origins for CORS.
 //                     Unset = "*" (demo). Set to the Vercel domain at launch.
+
+
+// ---------- Supabase API keys ----------
+// Current projects inject SUPABASE_PUBLISHABLE_KEYS / SUPABASE_SECRET_KEYS
+// as JSON dictionaries keyed by key name ({"default":"sb_..."}), while
+// older projects used plain SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY
+// strings. Resolve every documented shape without ever logging a value.
+function keyFromParsed(value: unknown, depth = 0): string | null {
+  if (depth > 4) return null;
+  if (typeof value === "string") {
+    const v = value.trim();
+    return v.length >= 20 ? v : null;
+  }
+  if (Array.isArray(value)) {
+    // Prefer an explicitly named default entry, then any usable entry.
+    for (const item of value) {
+      if (item && typeof item === "object" &&
+          (item as Record<string, unknown>).name === "default") {
+        const found = keyFromParsed(item, depth + 1);
+        if (found) return found;
+      }
+    }
+    for (const item of value) {
+      const found = keyFromParsed(item, depth + 1);
+      if (found) return found;
+    }
+    return null;
+  }
+  if (value && typeof value === "object") {
+    const obj = value as Record<string, unknown>;
+    for (const field of ["default", "key", "api_key", "apiKey", "value", "token"]) {
+      const found = keyFromParsed(obj[field], depth + 1);
+      if (found) return found;
+    }
+    for (const item of Object.values(obj)) {
+      const found = keyFromParsed(item, depth + 1);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+function resolveSupabaseKey(
+  pluralEnv: string,
+  singularEnv: string,
+  legacyEnv: string,
+): string {
+  const plural = Deno.env.get(pluralEnv)?.trim();
+  if (plural) {
+    // Tolerate a plain key as well as the documented JSON dictionary.
+    if (!plural.startsWith("{") && !plural.startsWith("[")) {
+      const plain = keyFromParsed(plural);
+      if (plain) return plain;
+    } else {
+      try {
+        const parsed = keyFromParsed(JSON.parse(plural));
+        if (parsed) return parsed;
+      } catch {
+        // Fall through to singular/legacy variables; never log the value.
+      }
+    }
+  }
+  for (const name of [singularEnv, legacyEnv]) {
+    const value = Deno.env.get(name)?.trim();
+    if (value) {
+      const key = keyFromParsed(value);
+      if (key) return key;
+    }
+  }
+  throw new Error(`${pluralEnv}/${singularEnv}/${legacyEnv} missing or invalid`);
+}
+
+function supabaseUrl(): string {
+  const url = Deno.env.get("SUPABASE_URL")?.trim();
+  if (!url) throw new Error("SUPABASE_URL missing");
+  return url;
+}
+
+/** Secret/service-role key. Server-only; never return or log it. */
+function serviceRoleKey(): string {
+  return resolveSupabaseKey(
+    "SUPABASE_SECRET_KEYS",
+    "SUPABASE_SECRET_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+  );
+}
+
+/** Publishable/anon key for user-scoped Auth/PostgREST calls. */
+function publishableKey(): string {
+  return resolveSupabaseKey(
+    "SUPABASE_PUBLISHABLE_KEYS",
+    "SUPABASE_PUBLISHABLE_KEY",
+    "SUPABASE_ANON_KEY",
+  );
+}
 
 // ---------- CORS ----------
 // CORS is a browser-only control; the real gates are auth + rate limits.
@@ -231,9 +327,48 @@ function failureDelay(): Promise<void> {
   return new Promise((r) => setTimeout(r, 250 + Math.random() * 250));
 }
 
+function sanitizedErrorField(value: unknown, max = 300): string | undefined {
+  if (typeof value !== "string" && typeof value !== "number") return undefined;
+  const cleaned = String(value)
+    // API keys, JWTs, bearer tokens, long hashes/IDs, emails, URL queries.
+    .replace(/\bsb_(?:secret|publishable)_[A-Za-z0-9_-]+/g, "[redacted]")
+    .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[redacted]")
+    .replace(/\bBearer\s+\S+/gi, "Bearer [redacted]")
+    .replace(/\b[0-9a-f]{32,}\b/gi, "[redacted]")
+    .replace(/\b[0-9a-f]{8}-[0-9a-f-]{27,}\b/gi, "[redacted]")
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[redacted]")
+    .replace(/([?&][^=\s]+)=[^\s&]+/g, "$1=[redacted]")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, max);
+  return cleaned || undefined;
+}
+
+/**
+ * Log only diagnostic metadata (name/code/status/sanitized message).
+ * Deliberately excludes PostgREST details/hints and stacks, which can
+ * contain row values or other PII.
+ */
+function logServerError(err: unknown, context = "swapmnu fn"): void {
+  const obj = err && typeof err === "object"
+    ? err as Record<string, unknown>
+    : {};
+  const diagnostic = {
+    name: sanitizedErrorField(
+      err instanceof Error ? err.name : obj.name, 80,
+    ) ?? "unknown",
+    code: sanitizedErrorField(obj.code, 80),
+    status: sanitizedErrorField(obj.status ?? obj.statusCode, 20),
+    message: sanitizedErrorField(
+      err instanceof Error ? err.message : obj.message,
+    ),
+  };
+  console.error(`${context} error:`, JSON.stringify(diagnostic));
+}
+
 /** Log server-side without PII/secrets, return a generic 500. */
 function serverError(err: unknown, req: Request): Response {
-  console.error("swapmnu fn error:", err instanceof Error ? err.name : "unknown");
+  logServerError(err);
   return json({ error: GENERIC_ERROR }, 500, req);
 }
 
@@ -259,8 +394,8 @@ Deno.serve(async (req) => {
     }
 
     const admin = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+      supabaseUrl(),
+      serviceRoleKey(),
     );
 
     const subjects = await rateSubjects(req, code);
