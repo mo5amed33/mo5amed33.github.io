@@ -602,3 +602,6 @@ body[data-view="home"] main{padding-top:0}
 .hero .hero-code{min-height:19px}
 .hero .fac-logo{width:48px;height:48px;aspect-ratio:1/1}
 @media(max-width:430px){.hero{padding-top:26px}.hero-person{min-height:76px}.hero .fac-logo{width:46px;height:46px}}
+
+/* Header only inside app after login; never on login/signup */
+body.auth-page header{display:none!important}

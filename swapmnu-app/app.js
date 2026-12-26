@@ -489,6 +489,8 @@ function applyChrome(){
  updateBell();
  $("footerBox").innerHTML=`<img class="flogo" src="${ASSETS.logo}" alt="شعار جامعة المنصورة الأهلية" loading="lazy" decoding="async" width="124" height="124"><div class="footer-name"><b>${t("footerUni")}</b></div><div class="footer-rule"></div><div>${t("footerAddr")}</div><div class="footer-links"><span class="mnu-ltr">info@mansnu.edu.eg</span><span class="mnu-ltr">01067705333</span><a href="https://www.mansnu.edu.eg" target="_blank" rel="noopener" class="mnu-ltr">mansnu.edu.eg</a></div><div>${t("footerRights")}</div><div class="muted">${t("footerNote")}</div>`;
  const nav=$("bottomNav");
+ const hdr=$("appHeader");if(hdr)hdr.style.display=me()?"":"none";
+ document.body.classList.toggle("auth-page",!me());
  if(me()){
   nav.style.display="block";
   const items=[["home",t("home")],["favs",t("favs")],["post",t("post")],["assistant",t("assistant")],["profile",t("profile")]];
