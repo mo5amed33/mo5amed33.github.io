@@ -922,3 +922,7 @@ body:not(.auth-page) header .top-art svg:nth-child(even){stroke:#9DB8DD;opacity:
   body:not(.auth-page) header .hwrap,
   body.home-hero header .hwrap{height:50px;padding:4px 16px}
 }
+
+/* Top bar drawings lighter only (Mohamed 2026-12-26) */
+body:not(.auth-page) header .top-art svg:nth-child(odd){opacity:.05}
+body:not(.auth-page) header .top-art svg:nth-child(even){opacity:.06}
