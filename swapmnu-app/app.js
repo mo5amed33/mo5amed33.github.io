@@ -145,13 +145,14 @@ const deptName=id=>{const d=deptOf(id);return d?d.code+" · "+d.ar:"";};
 const deptCode=id=>{const d=deptOf(id);return d?d.code:"";};
 const catName=id=>{const c=CATS.find(x=>x.id===id);return c?c.ar:id;};
 const me=()=>profile;
-const timeGreeting=(hour,name)=>((hour>=5&&hour<18)?t("greetDay"):t("greetNight")).replace("{name}",name);
+const displayName=name=>{const parts=String(name||"").trim().split(/\s+/).filter(Boolean);if(parts.length<3)return parts.join(" ");const compoundSecond=["عبد","عوض","نور","سيف","حسام","علاء","بهاء","ضياء","شمس","نصر","جاد","أبو","ابو"];const compoundThird=["الله","الدين","الرحمن","الرحيم"];return (compoundThird.includes(parts[2])||compoundSecond.includes(parts[1]))?parts.slice(0,3).join(" "):parts.slice(0,2).join(" ");};
+const greetingWord=hour=>(hour>=5&&hour<18)?"نهارك سعيد":"مساء الخير";
 function toast(msg){const el=$("toast");el.textContent=msg;el.style.display="block";clearTimeout(el._t);el._t=setTimeout(()=>el.style.display="none",2600);}
 function condName(c){return c==="new"?t("condNew"):c==="like_new"?t("condLike"):t("condUsed");}
 function typeName(ty){return ty==="sale"?t("sale"):ty==="swap"?t("swap"):t("free");}
 function priceHtml(l){
  if(l.type==="sale")return `<div class="price">${safePrice(l.price).toLocaleString("en-US")} <small>${t("egp")}</small></div>`;
- if(l.type==="swap")return `<div class="price" style="font-size:15px">${t("swapFor")}: ${esc(cleanText(l.swapFor,80))}</div>`;
+ if(l.type==="swap")return `<div class="price">${t("swap")}</div>`;
  return `<div class="price">${t("free")}</div>`;
 }
 function listingPhotos(l){return (Array.isArray(l.photos)?l.photos:[]).map(safeImg).filter(Boolean).slice(0,5);}
@@ -358,23 +359,18 @@ function feedHtml(){
 function renderFeed(){const el=$("feed");if(el&&view==="home")el.innerHTML=feedHtml();}
 function cardHtml(l){
  const fav=favIds.has(l.id),id=safeId(l.id),photos=listingPhotos(l);
- return `<article class="card">
-  <div class="card-photo" onclick="openDetail('${id}')">
-   ${photos.length?`<img src="${photos[0]}" alt="${esc(cleanText(l.title,80))}" loading="lazy" decoding="async" width="400" height="400">`:`<div class="ph-ic" aria-hidden="true">${ICONS.other}</div>`}
+ const status=l.type==="free"?t("free"):condName(l.cond);
+ return `<article class="card" onclick="openDetail('${id}')">
+  <div class="card-photo">
+   ${photos.length?`<img src="${photos[0]}" alt="${esc(cleanText(l.title,80))}" loading="lazy" decoding="async" width="400" height="300">`:`<div class="ph-ic" aria-hidden="true">${ICONS.other}</div>`}
    ${l.photoPaths&&l.photoPaths.length>1?`<span class="photo-count">${ICONS.all} ${l.photoPaths.length}</span>`:""}
    <button class="heart ${fav?"on":""}" onclick="event.stopPropagation();toggleFav('${id}')" aria-label="${fav?"إزالة من المفضلة":"حفظ في المفضلة"}: ${esc(cleanText(l.title,80))}" aria-pressed="${fav}">${ICONS.heart}</button>
-   <span class="status-badges">${isNewListing(l)?`<span class="badge new-badge">${t("newBadge")}</span>`:""}</span>
-   <span class="badge fac">${esc(l.dept||facName(l.fac))}</span>
+   <span class="status-badge${l.type==="free"?" free":""}">${esc(status)}</span>
   </div>
   <div class="card-body">
    <h3>${highlight(cleanText(l.title,80),filters.q)}</h3>
-   <div class="badges">
-    <span class="badge ${safeType(l.type)}">${typeName(l.type)}</span>
-    <span class="badge">${condName(l.cond)}</span>
-   </div>
    ${priceHtml(l)}
-   <div class="seller"><span>${esc(cleanText(l.seller,60))}</span></div>
-   <button class="btn ghost" style="margin-top:auto" onclick="openDetail('${id}')">${t("details")}</button>
+   <div class="card-meta"><span class="card-fac">${esc(facName(l.fac))}</span>${l.dept?`<span class="dept-pill" dir="ltr">${esc(l.dept)}</span>`:""}</div>
   </div>
  </article>`;
 }
@@ -438,7 +434,7 @@ function updateBell(){
  const b=$("bellBtn");if(!b)return;
  if(!me()){b.style.display="none";return;}
  b.style.display="inline-grid";b.setAttribute("aria-label",t("notifications"));
- b.innerHTML=ICONS.bell+(unreadCount?`<span class="bell-badge">${unreadCount>99?"99+":unreadCount}</span>`:"");
+ b.innerHTML=ICONS.bell+(unreadCount?`<span class="bell-dot" aria-label="إشعارات جديدة"></span>`:"");
 }
 async function loadUnread(){
  if(!me())return;
@@ -494,7 +490,7 @@ function applyChrome(){
  if(me()){
   nav.style.display="block";
   const items=[["home",t("home")],["favs",t("favs")],["post",t("post")],["assistant",t("assistant")],["profile",t("profile")]];
-  $("navWrap").innerHTML=items.map(([v,label])=>`<button class="${view===v?"on":""}${v==="post"?" post-btn":""}" onclick="go('${v}')" aria-label="${esc(label)}" aria-current="${view===v?"page":"false"}"><span class="ic">${ICONS[v]}</span>${esc(label)}</button>`).join("");
+  $("navWrap").innerHTML=items.map(([v,label])=>`<button class="${v}-btn ${view===v?"on":""}${v==="post"?" post-btn":""}" onclick="go('${v}')" aria-label="${esc(label)}" aria-current="${view===v?"page":"false"}"><span class="ic">${ICONS[v]}</span>${esc(label)}</button>`).join("");
  }else nav.style.display="none";
 }
 function go(v){
@@ -707,14 +703,13 @@ function homeHtml(){
  return `
  <section class="hero">
    <div class="hero-person">
-    <div>
-     <h1>${timeGreeting(new Date().getHours(),esc(u.name.split(" ")[0]))}</h1>
-     <p class="hero-code">${esc(u.code||"")}</p>
-     <div class="hero-gold" aria-hidden="true"></div>
+    <div class="hero-txt">
+     <p class="hero-greet">${greetingWord(new Date().getHours())}</p>
+     <h1>${esc(displayName(u.name))}</h1>
     </div>
     <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="شعار كلية ${esc(facName(u.fac))}" loading="eager" decoding="sync" width="96" height="96">
    </div>
-   <div class="searchrow"><label class="sr-only" for="q">البحث في إعلانات الكلية</label><input id="q" type="search" maxlength="80" placeholder="${t("searchPh")}" value="${esc(filters.q)}" oninput="onSearch(this.value)"></div>
+   <div class="searchrow"><span class="search-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><label class="sr-only" for="q">البحث في إعلانات الكلية</label><input id="q" type="search" maxlength="80" placeholder="دور على أداة أو كتاب..." value="${esc(filters.q)}" oninput="onSearch(this.value)"><button class="search-filter" onclick="openFilters()" aria-label="${t("filter")}">${ICONS.filter}</button></div>
   </section>
  <div class="chips filter-row">
   ${chip("type","all",t("all"),"all")}${chip("type","sale",t("sale"),"sale")}${chip("type","swap",t("swap"),"swap")}${chip("type","free",t("free"),"free")}

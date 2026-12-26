@@ -751,3 +751,105 @@ body.auth-page .lap{display:none!important}
  body.auth-page .bg-art svg:nth-child(5){left:33%!important;right:auto!important;top:760px!important}
  body.auth-page .bg-art svg:nth-child(6){left:58%!important;right:auto!important;top:330px!important}
 }
+
+/* ===== Home exact reference (Mohamed image 2026-12-26) =====
+   Consolidated home layer; dead home markup (hero-code/hero-gold/card
+   badges/seller/details) removed from app.js. Logo has no yellow dot. */
+body[data-view="home"]{background:#FBF3E2;font-family:'Tajawal',sans-serif}
+body[data-view="home"] main{padding:0 16px 128px;max-width:1080px}
+/* header: logo right then SwapMNU, bell left */
+header .hwrap{direction:rtl;height:68px;padding:8px 18px;max-width:1080px}
+header .brand{flex:none;overflow:visible}
+header .brand-mark svg,body.home-hero .brand-mark svg{width:150px;height:46px;overflow:visible}
+header #bellBtn{margin-inline-start:auto;width:46px;height:46px;min-width:46px;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.30);color:#fff;box-shadow:none;display:inline-grid;place-items:center;position:relative;padding:0}
+header #bellBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bell-dot{position:absolute;top:9px;inset-inline-end:11px;width:9px;height:9px;border-radius:50%;background:#F0A91B;border:2px solid #0A2145}
+header{position:sticky;overflow:hidden}
+header .top-art{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+header .top-art svg{position:absolute;width:46px;height:46px;fill:none;stroke:#F0A91B;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round;opacity:.16}
+header .top-art svg:nth-child(1){top:-12px;left:6%}
+header .top-art svg:nth-child(2){top:22px;left:20%;transform:rotate(10deg)}
+header .top-art svg:nth-child(3){top:-16px;left:34%}
+header .top-art svg:nth-child(4){top:26px;left:47%}
+header .top-art svg:nth-child(5){top:-10px;left:59%;transform:rotate(-8deg)}
+header .top-art svg:nth-child(6){top:24px;left:71%}
+header .top-art svg:nth-child(7){top:-14px;left:83%}
+header .top-art svg:nth-child(8){top:20px;left:93%;transform:rotate(12deg)}
+header .top-art svg:nth-child(n+9){display:none}
+header .hwrap{position:relative;z-index:1}
+/* greeting */
+body[data-view="home"] .hero{width:auto;margin:0;background:transparent;box-shadow:none;border-radius:0;padding:16px 2px 0;color:#0A2145;overflow:visible}
+body[data-view="home"] .hero-person{display:flex;align-items:flex-start;gap:12px;min-height:0}
+body[data-view="home"] .hero-txt{flex:1;min-width:0}
+body[data-view="home"] .hero-greet{margin:0;color:#D98E04;font-size:14px;font-weight:800;line-height:1.4}
+body[data-view="home"] .hero h1{margin:0;color:#0A2145;font-size:30px;line-height:1.35;font-weight:900;letter-spacing:0}
+body[data-view="home"] .hero .fac-logo{width:64px;height:64px;margin-inline-start:auto;border:none;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;flex:none}
+/* search like reference */
+body[data-view="home"] .searchrow{margin:14px 0 0;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #F0E4CC;border-radius:999px;padding:6px 8px 6px 18px;box-shadow:0 10px 26px rgba(10,33,69,.08)}
+body[data-view="home"] .search-ic{display:grid;place-items:center;color:#5B6B82;flex:none}
+body[data-view="home"] .search-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+body[data-view="home"] .searchrow input{flex:1;min-width:0;border:none;outline:none;background:none;box-shadow:none;padding:8px 0;font-family:'Tajawal',sans-serif;font-size:15px;color:#0A2145}
+body[data-view="home"] .searchrow input:focus{outline:none;border:none;box-shadow:none}
+body[data-view="home"] .searchrow input::placeholder{color:#9AA6B8}
+body[data-view="home"] .search-filter{flex:none;width:44px;height:44px;min-height:44px;border:none;border-radius:50%;background:#0A2145;color:#F0A91B;display:grid;place-items:center;padding:0;cursor:pointer}
+body[data-view="home"] .search-filter svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+/* chips like live labels, active navy filled */
+body[data-view="home"] .filter-row{margin:14px -16px 4px;padding:2px 16px 10px;gap:9px}
+body[data-view="home"] .filter-row .chip{flex:none;background:#fff;border:1px solid #F0E4CC;color:#0A2145;border-radius:999px;padding:9px 18px;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:800;box-shadow:0 6px 16px rgba(10,33,69,.06);display:inline-flex;align-items:center;gap:7px;min-height:42px}
+body[data-view="home"] .filter-row .chip svg{width:17px;height:17px;fill:none;stroke:#D98E04;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body[data-view="home"] .filter-row .chip.on{background:#0A2145;color:#fff;border-color:#0A2145;box-shadow:0 8px 20px rgba(10,33,69,.22)}
+body[data-view="home"] .filter-row .chip.on svg{stroke:#F0A91B}
+body[data-view="home"] .filter-row .chip.free-chip{color:#0A2145;background:#fff}
+body[data-view="home"] .filter-row .chip.free-chip.on{background:#0A2145;color:#fff}
+/* cards like reference */
+body[data-view="home"] .grid{gap:14px}
+article.card{cursor:pointer}
+body[data-view="home"] article.card{background:#fff;border:1px solid #F3E9D2;border-radius:20px;box-shadow:0 10px 24px rgba(10,33,69,.07);overflow:hidden;padding:0}
+body[data-view="home"] .card-photo{aspect-ratio:4/3.1;position:relative;background:#F6EEDC}
+body[data-view="home"] .card-photo img{width:100%;height:100%;object-fit:cover;display:block}
+body[data-view="home"] .card-photo .heart{position:absolute;top:9px;inset-inline-end:9px;width:32px;height:32px;min-height:32px;border:none;border-radius:50%;background:rgba(255,255,255,.94);display:grid;place-items:center;box-shadow:0 4px 12px rgba(10,33,69,.16);padding:0;z-index:3}
+body[data-view="home"] .card-photo .heart svg{width:17px;height:17px;fill:none;stroke:#0A2145;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body[data-view="home"] .card-photo .heart.on svg{fill:#E0245E;stroke:#E0245E}
+.status-badge{position:absolute;bottom:10px;inset-inline-end:10px;z-index:3;background:#0A2145;color:#fff;border-radius:999px;padding:3px 12px;font-size:11.5px;font-weight:800;line-height:1.6}
+.status-badge.free{background:#0E7A4F}
+body[data-view="home"] .card-body{padding:10px 13px 12px;display:flex;flex-direction:column;gap:2px}
+body[data-view="home"] .card-body h3{margin:0;font-size:15.5px;line-height:1.45;font-weight:900;color:#0A2145;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-view="home"] .price{color:#D98E04;font-size:18px;font-weight:900;line-height:1.45}
+body[data-view="home"] .price small{color:#8A94A6;font-size:11.5px;font-weight:700}
+.card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px}
+.card-fac{color:#A3ADC0;font-size:11.5px;font-weight:700}
+.dept-pill{background:#FBF0D3;color:#B97A08;border-radius:999px;padding:1px 10px;font-size:11px;font-weight:900;letter-spacing:.4px}
+/* bottom nav navy floating like reference */
+nav.bottom{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:14px;right:14px;z-index:50;background:linear-gradient(180deg,#10294F,#0A2145);border:none;border-radius:28px;box-shadow:0 18px 40px rgba(10,33,69,.35);padding:0}
+nav.bottom .nwrap{max-width:640px;margin:0 auto;display:flex;align-items:flex-end;padding:8px 8px 9px}
+nav.bottom .nwrap button{flex:1;background:none;border:none;color:rgba(255,255,255,.82);padding:4px 2px 2px;font-family:'Tajawal',sans-serif;font-size:11.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;min-height:0}
+nav.bottom .nwrap button .ic{display:grid;place-items:center;width:46px;height:32px;border-radius:999px;background:none;color:inherit}
+nav.bottom .nwrap button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav.bottom .nwrap button.on{color:#fff}
+nav.bottom .nwrap button.on .ic{background:#FBE3AC;color:#0A2145}
+nav.bottom .nwrap button.on svg{fill:none}
+nav.bottom .nwrap button[data-nav="assistant"] .ic,nav.bottom .nwrap button.assistant-btn .ic{color:#F0A91B}
+nav.bottom .nwrap button.post-btn{color:#F0A91B}
+nav.bottom .nwrap button.post-btn .ic{width:62px;height:62px;border-radius:50%;background:linear-gradient(160deg,#F7BC3F,#F0A91B);color:#0A2145;margin-top:-34px;border:4px solid #FBF3E2;box-shadow:0 12px 26px rgba(240,169,27,.45)}
+nav.bottom .nwrap button.post-btn svg{width:28px;height:28px;stroke-width:2.4}
+nav.bottom .nwrap button.post-btn.on .ic{background:linear-gradient(160deg,#F7BC3F,#F0A91B);color:#0A2145}
+@media(min-width:701px){
+ body[data-view="home"] main{padding-inline:24px}
+ body[data-view="home"] .grid{grid-template-columns:repeat(3,1fr)}
+ nav.bottom{left:50%;right:auto;transform:translateX(-50%);width:min(640px,calc(100% - 28px))}
+}
+@media(max-width:430px){
+ header .brand-mark svg,body.home-hero .brand-mark svg{width:140px;height:43px}
+ body[data-view="home"] .hero h1{font-size:27px}
+ body[data-view="home"] .hero .fac-logo{width:58px;height:58px}
+}
+header #bellBtn{margin-left:0}
+body[data-view="home"] footer{display:none}
+body[data-view="home"] .filter-row{overflow:visible}
+body[data-view="home"] .filter-row .chip{flex:1 1 0;justify-content:center;padding-inline:6px;font-size:13.5px;white-space:nowrap}
+@media(min-width:701px){body[data-view="home"] .filter-row .chip{flex:none;padding-inline:18px;font-size:14px}}
+.hwrap #bellBtn{margin-left:0;margin-inline-start:auto}
+body[data-view="home"] .filter-row{gap:6px}
+body[data-view="home"] .filter-row .chip{gap:4px;padding-inline:4px;font-size:12.5px}
+body[data-view="home"] .filter-row .chip svg{width:14px;height:14px}
+@media(min-width:701px){body[data-view="home"] .filter-row{gap:9px}body[data-view="home"] .filter-row .chip{gap:7px;padding-inline:18px;font-size:14px}body[data-view="home"] .filter-row .chip svg{width:17px;height:17px}}
