@@ -564,7 +564,7 @@ function go(v){
 function openPanel(p){view="profile";profilePanel=p;render();window.scrollTo({top:0});if(p==="listings")loadMine();}
 function render(){
  document.documentElement.style.setProperty("--sbw",Math.max(0,innerWidth-document.documentElement.clientWidth)+"px");
- document.body.dataset.view=view;
+ document.body.dataset.view=me()?view:"auth";
  document.body.dataset.panel=view==="profile"?profilePanel:"";
  document.body.classList.toggle("home-hero",!!me()&&view==="home");
  applyChrome();

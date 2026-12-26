@@ -1309,3 +1309,57 @@ body[data-view="assistant"].chat-focused .ai-suggestions{display:none}
 body[data-view="assistant"].chat-focused .chat-screen{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 body[data-view="assistant"].chat-focused .chatbar{position:fixed;left:16px;right:16px;width:auto;max-width:720px;margin:0 auto;bottom:calc(var(--kb,0px) + 10px + env(safe-area-inset-bottom));transform:none;z-index:60}
 @media(min-width:701px){body[data-view="assistant"].chat-focused .chatbar{left:24px;right:24px}}
+
+/* ===== Login broken-state fix (2026-12-27) =====
+   Root cause: every auth rule was gated on body.auth-page, a class
+   added only by JS applyChrome(). With a mixed cache (old JS / new
+   CSS or vice versa) the class never landed, the navy hero vanished,
+   the logo box disappeared and SwapMNU was clipped behind the card.
+   Fix: body ships with class="auth-page" in index.html, AND the key
+   auth rules below are scoped to .auth-ref itself (plus :has), so
+   the login renders correctly even if the class is missing.
+   Also: solid navy hero, gold #F0A91B, unified cream #FBF3E2,
+   input font 16px (no iOS zoom), forgot 13px, signup line wraps. */
+body:has(.auth-ref){background:#FBF3E2}
+body:has(.auth-ref) header{display:none!important}
+body:has(.auth-ref) footer{display:none!important}
+body:has(.auth-ref) main{padding:0;max-width:none;margin:0}
+.auth-ref{position:relative;max-width:520px;margin:0 auto;overflow:hidden;background:#FBF3E2;font-family:'Tajawal',sans-serif;line-height:1.25}
+.auth-ref .hero{background:#0A2145;border-radius:0 0 36px 36px;padding:42px 24px 62px;text-align:center;position:relative;overflow:hidden}
+.auth-ref .hero .mark{width:72px;height:72px;border-radius:20px;margin:0 auto 14px;background:rgba(255,255,255,.08);border:1px solid rgba(240,169,27,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);position:relative;z-index:2;display:flex;align-items:center;justify-content:center}
+.auth-ref .hero .mark svg{width:46px;height:46px;display:block}
+.auth-ref .hero .word{font-family:Arial,sans-serif;font-weight:800;color:#fff;font-size:30px;position:relative;z-index:2;line-height:1.25;overflow:visible}
+.auth-ref .hero .word b{color:#F0A91B}
+.auth-ref .hero p{color:#B9C6DE;font-size:13px;margin:6px 0 0;position:relative;z-index:2}
+.auth-ref .card2{background:#fff;border-radius:26px;box-shadow:0 24px 48px rgba(10,33,69,.14);margin:-38px 46px 0;padding:20px 20px 16px;position:relative;z-index:3}
+.auth-ref .auth-input input{font-size:16px}
+.auth-ref .forgot{font-size:13px;color:#F0A91B}
+.auth-ref .alt{white-space:normal;overflow-wrap:break-word}
+.auth-ref .alt button{color:#F0A91B}
+body.auth-page{background:#FBF3E2}
+body.auth-page .auth-ref{background:#FBF3E2}
+body.auth-page .hero{background:#0A2145}
+body.auth-page .hero .word b{color:#F0A91B}
+body.auth-page .auth-input input{font-size:16px}
+body.auth-page .forgot{font-size:13px;color:#F0A91B}
+body.auth-page .alt{white-space:normal}
+body.auth-page .alt button{color:#F0A91B}
+@media(min-width:701px){
+ .auth-ref{max-width:none;margin:0;min-height:100vh}
+ .auth-ref .hero{padding:52px 24px 78px;border-radius:0 0 44px 44px}
+ .auth-ref .hero .mark{width:80px;height:80px;border-radius:22px}
+ .auth-ref .hero .mark svg{width:52px;height:52px}
+ .auth-ref .hero .word{font-size:34px}
+ .auth-ref .card2{width:min(440px,calc(100% - 48px));margin:-44px auto 0;padding:24px 24px 20px}
+}
+
+/* Login fix specificity: body[data-view="home"] .hero (later in file)
+   was overriding auth hero padding while logged out, clipping
+   SwapMNU behind the card. render() now sets data-view="auth"
+   when logged out; these higher-specificity rules are belt+braces. */
+body.auth-page .auth-ref .hero,body:has(.auth-ref) .auth-ref .hero{padding:42px 24px 62px;background:#0A2145;border-radius:0 0 36px 36px}
+body.auth-page .auth-ref .card2,body:has(.auth-ref) .auth-ref .card2{margin:-38px 46px 0}
+@media(min-width:701px){
+ body.auth-page .auth-ref .hero,body:has(.auth-ref) .auth-ref .hero{padding:52px 24px 78px;border-radius:0 0 44px 44px}
+ body.auth-page .auth-ref .card2,body:has(.auth-ref) .auth-ref .card2{margin:-44px auto 0}
+}
