@@ -529,8 +529,8 @@ function render(){
 function authHtml(){
  const loginForm=`<label for="liCode">${t("code")}</label><input id="liCode" maxlength="20" autocomplete="username">
   <label for="liPass">${t("password")}</label><input id="liPass" type="password" maxlength="72" autocomplete="current-password">
-  <div class="err" id="authErr" role="alert"></div>
-  <div style="height:14px"></div><button class="btn" id="authBtn" onclick="doLogin()">${t("loginBtn")}</button>`;
+  <button type="button" class="forgot" onclick="showErr('تواصل مع إدارة SwapMNU من رقم الواتساب المسجل عشان نصفّر كلمة المرور.')">نسيت كلمة المرور؟</button><div class="err" id="authErr" role="alert"></div>
+  <div style="height:10px"></div><button class="btn" id="authBtn" onclick="doLogin()">${t("loginBtn")}</button>`;
  let signupForm="";
  if(signupStep===1){
   signupForm=`<label for="suCode">${t("code")}</label><input id="suCode" maxlength="20" autocomplete="username">
@@ -554,10 +554,10 @@ function authHtml(){
    <button class="btn" id="authBtn" onclick="signupFinish()">${t("createAccount")}</button></div>`;
  }
  return `<div class="auth-card">
-  <div class="auth-hero">
+  <div class="auth-hero"><svg class="auth-art" viewBox="0 0 390 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#F0A91B" stroke-width="2" opacity=".28"><path d="M18 58h44M26 58v34M40 58v34M54 58v34M14 92h52M8 58l32-22 32 22"/><rect x="318" y="28" width="42" height="54" rx="6" transform="rotate(12 339 55)"/><path d="M330 44h20M330 56h20"/><path d="M28 168c14-8 28-8 42 0v34c-14-8-28-8-42 0zM49 160v42"/><rect x="322" y="150" width="34" height="46" rx="5"/><path d="M330 162h18M330 174h6M342 174h6M330 186h6M342 186h6"/><path d="M286 118h34m0 0-10-10m10 10-10 10M320 140h-34m0 0 10-10m-10 10 10 10"/></g></svg>
    <span class="auth-app-logo" dir="ltr" aria-label="SwapMNU"><svg viewBox="35 35 180 180" aria-hidden="true"><rect x="45" y="45" width="160" height="160" rx="38" fill="#0A2145"/><path d="M82 118 L125 75 L168 118 L152 118 L125 91 L98 118 Z" fill="#FFFFFF"/><path d="M74 132 L92 132 L125 165 L158 132 L176 132 L125 183 Z" fill="#CC9831"/></svg></span>
-   <h1>SwapMNU</h1><p class="sub">${t("authSub")}</p>
-  </div>
+   <h1 dir="ltr">Swap<span>MNU</span></h1><p class="sub">${t("authSub")}</p>
+  </div><h2 class="auth-title">${authTab==="login"?"أهلًا بيك":"حساب جديد"}</h2>
   <div class="tabs">
    <button class="${authTab==="login"?"on":""}" onclick="authTab='login';render()">${t("login")}</button>
    <button class="${authTab==="signup"?"on":""}" onclick="authTab='signup';signupStep=1;signupInfo=null;render()">${t("signup")}</button>
