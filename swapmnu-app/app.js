@@ -709,7 +709,7 @@ function homeHtml(){
     </div>
     <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="شعار كلية ${esc(facName(u.fac))}" loading="eager" decoding="sync" width="96" height="96">
    </div>
-   <div class="searchrow"><span class="search-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><label class="sr-only" for="q">البحث في إعلانات الكلية</label><input id="q" type="search" maxlength="80" placeholder="دور على أداة أو كتاب..." value="${esc(filters.q)}" oninput="onSearch(this.value)"><button class="search-filter" onclick="openFilters()" aria-label="${t("filter")}">${ICONS.filter}</button></div>
+   <div class="searchrow"><span class="search-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><label class="sr-only" for="q">البحث في إعلانات الكلية</label><input id="q" type="search" maxlength="80" placeholder="دور على أداة أو كتاب..." value="${esc(filters.q)}" oninput="onSearch(this.value)"></div>
   </section>
  <div class="chips filter-row">
   ${chip("type","all",t("all"),"all")}${chip("type","sale",t("sale"),"sale")}${chip("type","swap",t("swap"),"swap")}${chip("type","free",t("free"),"free")}
