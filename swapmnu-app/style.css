@@ -786,10 +786,10 @@ body[data-view="home"] .hero-greet{margin:0;color:#D98E04;font-size:14px;font-we
 body[data-view="home"] .hero h1{margin:0;color:#0A2145;font-size:30px;line-height:1.35;font-weight:900;letter-spacing:0}
 body[data-view="home"] .hero .fac-logo{width:64px;height:64px;margin-inline-start:auto;border:none;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;flex:none}
 /* search like reference */
-body[data-view="home"] .searchrow{margin:14px 0 0;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #F0E4CC;border-radius:999px;padding:10px 18px;box-shadow:0 10px 26px rgba(10,33,69,.08)}
+body[data-view="home"] .searchrow{margin:12px 0 0;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #F0E4CC;border-radius:999px;padding:7px 16px;box-shadow:0 10px 26px rgba(10,33,69,.08)}
 body[data-view="home"] .search-ic{display:grid;place-items:center;color:#5B6B82;flex:none}
-body[data-view="home"] .search-ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-body[data-view="home"] .searchrow input{flex:1;min-width:0;border:none;outline:none;background:none;box-shadow:none;padding:8px 0;font-family:'Tajawal',sans-serif;font-size:15px;color:#0A2145}
+body[data-view="home"] .search-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+body[data-view="home"] .searchrow input{flex:1;min-width:0;border:none;outline:none;background:none;box-shadow:none;padding:5px 0;font-family:'Tajawal',sans-serif;font-size:14.5px;color:#0A2145}
 body[data-view="home"] .searchrow input:focus{outline:none;border:none;box-shadow:none}
 body[data-view="home"] .searchrow input::placeholder{color:#9AA6B8}
 /* chips like live labels, active navy filled */
