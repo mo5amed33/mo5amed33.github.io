@@ -4,10 +4,6 @@
 const CACHE = "swapmnu-app-v3-clean";
 const SHELL = [
   "./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./icon.svg",
-  "./img/logo.png",
-  "./img/fac-medicine.png", "./img/fac-dentistry.png", "./img/fac-pharmacy.png",
-  "./img/fac-engineering.png", "./img/fac-nursing.png", "./img/fac-health-tech.png",
-  "./img/fac-economics.png", "./img/fac-arts.png", "./img/fac-physical-therapy.png"
 ];
 
 self.addEventListener("install", (event) => {
