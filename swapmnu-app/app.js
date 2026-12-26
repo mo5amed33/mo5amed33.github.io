@@ -689,11 +689,15 @@ function setAuthBusy(busy,label){
 async function loadProfile(){
  const uid=sessionUserId();
  if(!uid)throw new Error(t("loginErr"));
- const {data}=await rest("profiles?select=id,full_name,faculty_id,department_id,university_code,phone,role,notifications_seen_at&id=eq."+uid+"&limit=1");
+ const {data}=await rest("profiles?select=id,full_name,faculty_id,department_id,phone,role,notifications_seen_at&id=eq."+uid+"&limit=1");
  const row=(data||[])[0];
  if(!row)throw new Error(t("loginErr"));
+ // university_code is column-revoked (migration 0006): own code via RPC only.
+ let myCode="";
+ try{const r=await rest("rpc/get_my_university_code",{method:"POST",body:"{}"});myCode=(r&&r.data)||"";}catch(e){/* pre-0006 fallback below */}
+ if(!myCode){try{const r2=await rest("profiles?select=university_code&id=eq."+uid+"&limit=1");myCode=((r2.data||[])[0]||{}).university_code||"";}catch(e){}}
  profile={id:row.id,name:row.full_name,fac:row.faculty_id,deptId:row.department_id,
-  dept:deptCode(row.department_id),code:row.university_code,phone:row.phone,
+  dept:deptCode(row.department_id),code:myCode,phone:row.phone,
   role:row.role||"student",seenAt:row.notifications_seen_at};
 }
 async function afterLogin(){
