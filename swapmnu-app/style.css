@@ -648,3 +648,9 @@ body.auth-page .fwrap{padding:0 16px 18px;color:#5C6B82}
 body.auth-page footer .flogo{width:60px;height:60px;border:none;box-shadow:none;margin-bottom:4px}
 body.auth-page .footer-name b{color:#0A2145;font-size:15px;font-weight:900}
 @media(min-width:700px){body.auth-page main{max-width:520px;padding-top:24px}}
+/* Login fix: no side margins, logo blends with hero, no yellow dot */
+body.auth-page main{padding:0;max-width:none}
+body.auth-page .auth-card{max-width:520px;margin:0 auto;border-radius:0 0 28px 28px}
+body.auth-page .auth-app-logo{background:transparent;border:none;box-shadow:none}
+body.auth-page .auth-app-logo svg rect{fill:transparent}
+@media(min-width:700px){body.auth-page main{padding-top:0}}
