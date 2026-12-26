@@ -494,7 +494,7 @@ function applyChrome(){
  if(me()){
   nav.style.display="block";
   const items=[["home",t("home")],["favs",t("favs")],["post",t("post")],["assistant",t("assistant")],["profile",t("profile")]];
-  $("navWrap").innerHTML=items.map(([v,label])=>`<button class="${view===v?"on":""}${v==="post"?" post-btn":""}" onclick="go('${v}')" aria-label="${esc(label)}" aria-current="${view===v?"page":"false"}"><span class="ic">${ICONS[v]}</span>${esc(label)}</button>`).join("");
+  $("navWrap").innerHTML=items.map(([v,label])=>`<button class="${view===v?"on":""}${v==="post"?" post-btn":""}" onclick="go('${v}')" aria-label="${esc(label)}" aria-current="${view===v?"page":"false"}"><span class="ic">${ICONS[v]}</span><span class="lbl">${esc(label)}</span></button>`).join("");
  }else nav.style.display="none";
 }
 function go(v){
@@ -1077,5 +1077,5 @@ render();
   catch(e){clearSession();profile=null;booting=false;render();}
  }else{booting=false;render();}
 })();
-if("serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{});}
+if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then((rs)=>rs.forEach((r)=>r.unregister())).catch(()=>{});if(window.caches){caches.keys().then((ks)=>ks.forEach((k)=>caches.delete(k))).catch(()=>{});}}
 

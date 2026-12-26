@@ -1,41 +1,15 @@
-/* SwapMNU service worker — app shell only. No student data is cached:
-   Supabase API/storage responses are cross-origin and never intercepted. */
+/* SwapMNU kill-switch service worker (20261226b): unregister itself,
+   clear every cache, and reload open pages so no phone keeps a stale
+   app shell. The app no longer registers a service worker. */
 "use strict";
-const CACHE = "swapmnu-app-v3-clean";
-const SHELL = [
-  "./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./icon.svg",
-];
-
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting())
-  );
-});
-
+self.addEventListener("install", (event) => { event.waitUntil(self.skipWaiting()); });
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
-});
-
-self.addEventListener("fetch", (event) => {
-  const req = event.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-  /* Network-first so a new published version always wins; cache is only
-     an offline fallback for the shell. */
-  event.respondWith(
-    fetch(req)
-      .then((res) => {
-        if (res.ok && SHELL.some((p) => url.pathname.endsWith(p.replace("./", "/")))) {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match("./index.html")))
-  );
+  event.waitUntil((async () => {
+    try { const keys = await caches.keys(); await Promise.all(keys.map((k) => caches.delete(k))); } catch (e) {}
+    try { await self.registration.unregister(); } catch (e) {}
+    try {
+      const clients = await self.clients.matchAll({ type: "window" });
+      await Promise.all(clients.map((c) => c.navigate(c.url).catch(() => {})));
+    } catch (e) {}
+  })());
 });
