@@ -1049,3 +1049,25 @@ body[data-view="favs"] .price small{color:#8A94A6;font-size:11.5px;font-weight:7
 /* Favorites top spacing = home (Mohamed 2026-12-27): same distance header->crest */
 body[data-view="favs"] main{padding:0 16px 128px;max-width:1080px}
 @media(min-width:701px){body[data-view="favs"] main{padding-inline:24px}}
+
+/* ===== Notifications own navy box + unified cream/navy/gold (Mohamed 2026-12-27)
+   Home, favorites, notifications: same cream background, navy, gold.
+   Top/bottom bars fixed and untouched. ===== */
+body[data-view="home"],body[data-view="favs"],body[data-view="notifications"]{background:#FBF3E2}
+body[data-view="favs"] main,body[data-view="notifications"] main{background:transparent}
+/* Notifications header: separate navy box with light drawings, not stuck to top bar */
+body[data-view="notifications"] main{padding:16px 16px 128px;max-width:1080px}
+.notif-head{width:auto;margin:0 0 18px;padding:18px;border-radius:24px;position:relative;overflow:hidden;background-color:#0A2145;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='96' viewBox='0 0 390 96' fill='none' stroke-width='1.4'%3E%3Cg stroke='%23F0A91B' opacity='.10'%3E%3Cpath d='M18 22h30v38H18zM24 32h18M24 40h18M24 48h12'/%3E%3Cpath d='M112 18l24 10-24 10-24-10zM100 34v14c0 6 24 6 24 0V34M136 28v18'/%3E%3Cpath d='M196 58h34M224 48l8 10-8 10M230 34h-34M202 24l-8 10 8 10'/%3E%3Cpath d='M292 20l14 22h-28zM285 42v16h14V42M280 66h24'/%3E%3C/g%3E%3Cg stroke='%239DB8DD' opacity='.12'%3E%3Crect x='58' y='46' width='28' height='38' rx='4'/%3E%3Cpath d='M64 56h16M64 66h4M72 66h4M64 74h4M72 74h4'/%3E%3Cpath d='M150 58l34-8 6 24-34 8zM158 62l24-6M162 70l24-6'/%3E%3Ccircle cx='258' cy='24' r='13'/%3E%3Cpath d='M258 11v26M245 24h26'/%3E%3Cpath d='M330 56h42v14h-42zM338 56v7M348 56v7M358 56v7'/%3E%3C/g%3E%3C/svg%3E");background-repeat:repeat-x;background-position:center;background-size:auto 100%;box-shadow:0 14px 32px rgba(10,33,69,.22);display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff}
+.notif-head>*{position:relative;z-index:1}
+.notif-head h1{color:#fff}
+.notif-head .page-back{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.30);color:#fff}
+/* Same navy/gold accents and card borders as home */
+body[data-view="notifications"] .notif-card-item,body[data-view="notifications"] .notif-empty-card{background:#fff;border:1px solid #F3E9D2;box-shadow:0 10px 24px rgba(10,33,69,.07)}
+body[data-view="notifications"] .notif-card-item .n-txt b{color:#0A2145}
+body[data-view="notifications"] .notif-card-item .n-ic,body[data-view="notifications"] .notif-empty-ic{background:#FBF0D3;color:#D98E04}
+body[data-view="notifications"] .notif-card-item .n-dot{background:#F0A91B}
+body[data-view="notifications"] .mark-read{color:#D98E04}
+@media(min-width:701px){
+ body[data-view="notifications"] main{padding-inline:24px}
+ .notif-head{max-width:720px;margin-inline:auto;padding:22px 24px}
+}
