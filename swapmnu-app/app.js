@@ -34,7 +34,7 @@ const CATS=[
 ];
 const T={ar:{login:"دخول",signup:"حساب جديد",
 authSub:"منصة تبادل طلاب الجامعة — أدوات وكتب مع زمايلك في الكلية",
-code:"كود الجامعة",codePh:"اكتب كود الجامعة",password:"كلمة المرور",password2:"تأكيد كلمة المرور",
+code:"كود الجامعة",password:"كلمة المرور",password2:"تأكيد كلمة المرور",
 next:"التالي",back:"رجوع",confirmYou:"ده انت؟",yesMe:"أيوه، ده أنا",notMe:"لأ، الكود غلط",
 faculty:"الكلية",dept:"القسم",accountData:"بيانات الحساب",fullName:"الاسم بالكامل",whatsapp:"رقم الهاتف (واتساب)",phoneLocked:"رقم الهاتف ثابت ومش بيتغير بعد التسجيل.",
 createAccount:"إنشاء الحساب",loginBtn:"دخول",codeErr:"الكود مش صحيح أو مسجل قبل كده. اتأكد وحاول تاني.",
@@ -514,7 +514,7 @@ function render(){
  document.body.classList.toggle("home-hero",!!me()&&view==="home");
  applyChrome();
  if(booting&&!me()){
-  $("app").innerHTML=`<div class="auth-card"><div class="auth-hero"><img src="${ASSETS.logo}" alt="شعار جامعة المنصورة الأهلية" width="208" height="208"><h1>SwapMNU</h1><p class="sub">${t("loading")}</p></div></div>`;
+  $("app").innerHTML=`<div class="auth-card"><div class="auth-hero"><span class="auth-app-logo" dir="ltr" aria-label="SwapMNU"><svg viewBox="35 35 180 180" aria-hidden="true"><rect x="45" y="45" width="160" height="160" rx="38" fill="#0A2145"/><path d="M82 118 L125 75 L168 118 L152 118 L125 91 L98 118 Z" fill="#FFFFFF"/><path d="M74 132 L92 132 L125 165 L158 132 L176 132 L125 183 Z" fill="#CC9831"/></svg></span><h1>SwapMNU</h1><p class="sub">${t("loading")}</p></div></div>`;
   return;
  }
  if(!me()){$("app").innerHTML=authHtml();return;}
@@ -527,13 +527,13 @@ function render(){
 }
 /* ---------- auth (Edge Functions: verify-code / complete-signup / login) ---------- */
 function authHtml(){
- const loginForm=`<label for="liCode">${t("code")}</label><input id="liCode" maxlength="20" placeholder="${t("codePh")}" autocomplete="username">
+ const loginForm=`<label for="liCode">${t("code")}</label><input id="liCode" maxlength="20" autocomplete="username">
   <label for="liPass">${t("password")}</label><input id="liPass" type="password" maxlength="72" autocomplete="current-password">
   <div class="err" id="authErr" role="alert"></div>
   <div style="height:14px"></div><button class="btn" id="authBtn" onclick="doLogin()">${t("loginBtn")}</button>`;
  let signupForm="";
  if(signupStep===1){
-  signupForm=`<label for="suCode">${t("code")}</label><input id="suCode" maxlength="20" placeholder="${t("codePh")}" autocomplete="username">
+  signupForm=`<label for="suCode">${t("code")}</label><input id="suCode" maxlength="20" autocomplete="username">
    <div class="err" id="authErr" role="alert"></div>
    <div style="height:14px"></div><button class="btn" id="authBtn" onclick="signupCheck()">${t("next")}</button>`;
  }else if(signupStep===2&&signupInfo){
@@ -555,9 +555,8 @@ function authHtml(){
  }
  return `<div class="auth-card">
   <div class="auth-hero">
-   <img src="${ASSETS.logo}" alt="شعار جامعة المنصورة الأهلية" loading="lazy" decoding="async" width="208" height="208">
+   <span class="auth-app-logo" dir="ltr" aria-label="SwapMNU"><svg viewBox="35 35 180 180" aria-hidden="true"><rect x="45" y="45" width="160" height="160" rx="38" fill="#0A2145"/><path d="M82 118 L125 75 L168 118 L152 118 L125 91 L98 118 Z" fill="#FFFFFF"/><path d="M74 132 L92 132 L125 165 L158 132 L176 132 L125 183 Z" fill="#CC9831"/></svg></span>
    <h1>SwapMNU</h1><p class="sub">${t("authSub")}</p>
-   <div class="fac-strip">${FACULTIES.map(f=>`<img src="${ASSETS[f.logo]}" alt="شعار كلية ${esc(f.ar)}" title="${esc(f.ar)}" loading="lazy" decoding="async" width="72" height="72">`).join("")}</div>
   </div>
   <div class="tabs">
    <button class="${authTab==="login"?"on":""}" onclick="authTab='login';render()">${t("login")}</button>
