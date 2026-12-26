@@ -1192,3 +1192,76 @@ body[data-view="profile"] .fwrap .muted{color:#7A8699}
  .ai-suggestions{flex-wrap:nowrap}
  .ai-suggestions .ai-chip{flex:1 1 0;padding-inline:4px;text-align:center}
 }
+/* ===== My ads + Account data + Logout sheet (Mohamed images 2026-12-27)
+   Fixed: top/bottom bars, Tajawal, cream #FBF3E2 / navy #0A2145 / gold. ===== */
+.sub-page{max-width:720px;margin-inline:auto}
+.sub-head{display:flex;align-items:flex-start;gap:12px;padding:16px 2px 0}
+.sub-head-txt{flex:1;min-width:0}
+.sub-head .page-kicker{margin:0;color:#D98E04;font-size:14px!important;font-weight:800;line-height:1.4}
+.sub-head h1{margin:0;color:#0A2145;font-size:27px!important;line-height:1.35;font-weight:900;letter-spacing:0}
+.sub-back{flex:none;width:44px;height:44px;border:1px solid #F3E9D2;border-radius:14px;background:#fff;color:#0A2145;font-size:26px;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(10,33,69,.06);display:grid;place-items:center;padding:0 0 4px}
+/* My ads */
+.mine-chips{display:flex;gap:7px;margin:14px 0 4px;padding:2px 0 10px}
+.mine-chips .chip{flex:1 1 0;justify-content:center;min-height:36px;padding:6px 4px;background:#fff;border:1px solid #EDE4D6;color:#0A2145;border-radius:999px;box-shadow:0 4px 12px rgba(10,33,69,.05);font-size:12.5px!important;font-weight:800;white-space:nowrap;cursor:pointer}
+.mine-chips .chip.on{background:#0A2145;color:#fff;border-color:#0A2145;box-shadow:0 8px 20px rgba(10,33,69,.22)}
+.my-list{display:grid;gap:12px;margin-top:6px}
+.my-card{display:flex;align-items:center;gap:13px;background:#fff;border:1px solid #F3E9D2;border-radius:20px;padding:12px;box-shadow:0 10px 24px rgba(10,33,69,.07)}
+.my-photo{flex:none;width:92px;height:92px;border-radius:16px;overflow:hidden;background:#F6EEDC}
+.my-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.my-photo-ph{width:100%;height:100%;display:grid;place-items:center;color:#B97A08}
+.my-photo-ph svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.my-txt{flex:1;min-width:0;display:grid;gap:1px}
+.my-txt h3{margin:0;color:#0A2145;font-size:15.5px;font-weight:900;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.my-price{color:#D98E04;font-size:18px;font-weight:900;line-height:1.45}
+.my-price small{font-size:11.5px;font-weight:800}
+.my-meta{display:flex;align-items:center;gap:9px;margin-top:4px}
+.my-status{border-radius:999px;padding:1px 11px;font-size:11.5px;font-weight:900;background:#E2F2E6;color:#1E7A3C}
+.my-status.done{background:#FBF0D3;color:#B97A08}
+.my-time{color:#A3ADC0;font-size:11.5px;font-weight:700}
+.my-actions{flex:none;display:grid;gap:8px}
+.my-act{width:42px;height:42px;border:none;border-radius:13px;display:grid;place-items:center;cursor:pointer;padding:0}
+.my-act svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.my-act.edit{background:#FBF0D3;color:#D98E04}
+.my-act.done-act{background:#E2F2E6;color:#1E7A3C}
+.my-act.del{background:#FDECEA;color:#D92D20}
+.mine-publish{margin-top:18px}
+.sub-foot{margin:18px 0 0;text-align:center;color:#7A8699;font-size:12.5px;font-weight:700;line-height:1.9}
+.sub-foot b{color:#0A2145}
+/* Account data */
+.sub-id-card{margin-top:16px}
+.ad2-card{margin-top:16px;background:#fff;border:1px solid #F3E9D2;border-radius:24px;box-shadow:0 10px 24px rgba(10,33,69,.07);overflow:hidden}
+.ad2-row{display:flex;align-items:center;gap:13px;padding:14px 16px;border-bottom:1px solid #F5EDDA}
+.ad2-row:last-child{border-bottom:none}
+.ad2-ic{width:48px;height:48px;flex:none;border-radius:14px;background:#FBF0D3;color:#D98E04;display:grid;place-items:center}
+.ad2-ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ad2-txt{flex:1;min-width:0;display:grid;gap:1px}
+.ad2-txt small{color:#7A8699;font-size:12.5px;font-weight:700;line-height:1.5}
+.ad2-txt b{color:#0A2145;font-size:15.5px;font-weight:900;line-height:1.5;overflow-wrap:anywhere}
+.ad2-lock{flex:none;color:#C3CAD6;display:grid;place-items:center}
+.ad2-lock svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ad2-note{display:flex;gap:11px;align-items:flex-start;margin-top:16px;background:#FBF0D3;border:1px solid #F3DFB2;border-radius:18px;padding:15px 16px}
+.ad2-note-ic{flex:none;color:#D98E04;display:grid;place-items:center;margin-top:2px}
+.ad2-note-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ad2-note p{margin:0;color:#7A5A12;font-size:13px;font-weight:700;line-height:1.8}
+/* Logout sheet */
+.sheet-wrap.open{background:rgba(10,33,69,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.logout-sheet{text-align:center;padding:2px 4px 4px}
+.logout-handle{display:block;width:46px;height:5px;border-radius:99px;background:#E7DCC4;margin:0 auto 20px}
+.logout-ic{width:64px;height:64px;margin:0 auto;border-radius:19px;background:#FDECEA;color:#D92D20;display:grid;place-items:center}
+.logout-ic svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;transform:scaleX(-1)}
+.logout-sheet h2{margin:16px 0 6px;color:#0A2145;font-size:22px;font-weight:900}
+.logout-sheet p{margin:0;color:#7A8699;font-size:14px;font-weight:700;line-height:1.85}
+.logout-actions{display:flex;gap:11px;margin-top:22px}
+.logout-actions button{flex:1;border:none;border-radius:15px;padding:15px 10px;font-size:15.5px;font-weight:900;cursor:pointer;min-height:54px}
+.logout-cancel{background:#F6EEDC;color:#0A2145}
+.logout-confirm{background:#D92D20;color:#fff;box-shadow:0 12px 26px rgba(217,45,32,.32)}
+@media(min-width:701px){
+ .mine-chips .chip{flex:none;padding-inline:22px}
+ .my-photo{width:104px;height:104px}
+}
+
+.sub-page{padding-bottom:118px}
+.ad2-txt b{justify-self:start}
+.my-act{width:40px;height:40px}
+
+.sub-back svg{width:22px;height:22px;fill:none;stroke:#0A2145;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}

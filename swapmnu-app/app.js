@@ -113,7 +113,15 @@ const ICONS={
  camera:'<svg viewBox="0 0 24 24"><path d="M4 8h2.5l1.8-2.5h7.4L17.5 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
  idcard:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 17c.7-1.6 1.7-2.3 3-2.3s2.3.7 3 2.3M15 9h4M15 13h4"/></svg>',
  send:'<svg viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8Z"/></svg>',
- whatsapp:'<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5Z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.6c.2 0 .4.1.5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6a6.8 6.8 0 0 0 2.5 2.5l.6-.5c.2-.1.4-.2.6-.1l1.7.7c.3.1.4.3.4.5v.6c0 .3-.1.6-.5.8-2.9 1.2-7.7-3.6-6.5-6.5Z"/></svg>'
+ whatsapp:'<svg viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5Z"/><path d="M9.2 8.6c.2-.5.5-.5.8-.5h.6c.2 0 .4.1.5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6a6.8 6.8 0 0 0 2.5 2.5l.6-.5c.2-.1.4-.2.6-.1l1.7.7c.3.1.4.3.4.5v.6c0 .3-.1.6-.5.8-2.9 1.2-7.7-3.6-6.5-6.5Z"/></svg>',
+ pencil:'<svg viewBox="0 0 24 24"><path d="M16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4Z"/><path d="m14.5 6.5 3 3"/></svg>',
+ trash:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg>',
+ lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+ uni:'<svg viewBox="0 0 24 24"><path d="m12 4 9 4-9 4-9-4Z"/><path d="M5 10v6M12 12v6M19 10v6M3.5 20h17"/></svg>',
+ cap:'<svg viewBox="0 0 24 24"><path d="m12 5 10 4.5L12 14 2 9.5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M22 9.5V15"/></svg>',
+ phone:'<svg viewBox="0 0 24 24"><path d="M6.6 3.5h3l1.5 4.5-2 1.5a13 13 0 0 0 5.4 5.4l1.5-2 4.5 1.5v3a2 2 0 0 1-2.2 2A17.5 17.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></svg>',
+ info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+ check:'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
 };
 /* ---------- state ---------- */
 const LS_SESSION="swapmnu_session_v1";
@@ -122,7 +130,7 @@ let view="home",profilePanel="",notifSnapshot=null,authTab="login",signupStep=1,
 let filters={q:"",cat:"all",type:"all",cond:"all",sort:"new"},chatLog=[],editingId="",postState={cat:"other",type:"sale",cond:"used"};
 let feed={items:[],cursor:null,hasMore:false,loading:false,error:"",seq:0,loaded:false};
 let favIds=new Set(),favCache=null,favLoading=false,favError="",favFilter="all",detailId="",detailPrev="home";
-let mineCache=null,mineLoading=false;
+let mineCache=null,mineLoading=false,mineFilter="all";
 let accountStats=null,accountStatsLoading=false;
 let unreadCount=0;
 const listingsById=new Map(),signedCache=new Map();
@@ -487,7 +495,7 @@ function relTime(ts){
  if(d<3600e3){const m=Math.floor(d/60e3);return m===1?"منذ دقيقة":"منذ "+m+" دقيقة";}
  if(d<86400e3){const h=Math.floor(d/3600e3);return h===1?"منذ ساعة":h===2?"منذ ساعتين":"منذ "+h+" ساعة";}
  if(d<2*86400e3)return "أمس";
- const days=Math.floor(d/86400e3);return "منذ "+days+" يوم";
+ const days=Math.floor(d/86400e3);if(days===2)return "منذ يومين";if(days===7)return "منذ أسبوع";if(days>7&&days%7===0)return "منذ "+(days/7)+" أسابيع";return "منذ "+days+" يوم";
 }
 function notificationsHtml(){
  const head=`<section class="notif-head"><h1>${t("notifications")}</h1><button class="page-back" onclick="go('home')" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button></section>`;
@@ -959,25 +967,71 @@ async function publishListing(){
  go("home");
 }
 /* ---------- profile ---------- */
+const maskCode=v=>{const c=String(v??"").trim();return c?"•".repeat(Math.min(8,Math.max(4,c.length))):"—";};
+const maskPhone=v=>{const d=String(v??"").replace(/\D/g,"");if(!d)return "—";const local=d.startsWith("20")&&d.length===12?"0"+d.slice(2):d;return "•••• ••• "+local.slice(-4);};
+function setMineFilter(f){mineFilter=["all","available","completed"].includes(f)?f:"all";render();}
+function confirmLogout(){
+ openSheet(`<div class="logout-sheet" role="alertdialog" aria-labelledby="logoutTitle">
+  <span class="logout-handle" aria-hidden="true"></span>
+  <span class="logout-ic">${ICONS.out}</span>
+  <h2 id="logoutTitle">تسجيل الخروج؟</h2>
+  <p>هتخرج من حسابك على الجهاز ده.<br>وتقدر تدخل تاني بكودك الجامعي وكلمة المرور.</p>
+  <div class="logout-actions">
+   <button type="button" class="logout-cancel" onclick="closeSheet()">إلغاء</button>
+   <button type="button" class="logout-confirm" onclick="closeSheet();logout()">تسجيل خروج</button>
+  </div></div>`);
+}
 function profileHtml(){
  const u=me(),mine=mineCache||[];
- const back=`<button class="panel-back" onclick="profilePanel='';render();window.scrollTo({top:0})"><span class="pb-arrow">‹</span> ${t("back")}</button>`;
- if(profilePanel==="listings")return `${back}<h2 class="sec">${t("myListings")}</h2>
+ const subHead=title=>`<section class="sub-head"><button type="button" class="sub-back" onclick="profilePanel='';render();window.scrollTo({top:0})" aria-label="${t("back")}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><div class="sub-head-txt"><p class="page-kicker">حسابي</p><h1>${title}</h1></div></section>`;
+ if(profilePanel==="listings"){
+  const shown=mineFilter==="all"?mine:mine.filter(l=>mineFilter==="completed"?l.status==="completed":l.status!=="completed");
+  const chip=(f,label)=>`<button type="button" class="chip${mineFilter===f?" on":""}" onclick="setMineFilter('${f}')" aria-pressed="${mineFilter===f}">${label}</button>`;
+  const card=l=>{
+   const done=l.status==="completed",id=safeId(l.id),photos=listingPhotos(l);
+   const price=l.type==="sale"?`${safePrice(l.price).toLocaleString("en-US")} <small>${t("egp")}</small>`:typeName(l.type);
+   return `<article class="my-card">
+    <div class="my-photo">${photos.length?`<img src="${photos[0]}" alt="${esc(cleanText(l.title,80))}" loading="lazy" decoding="async" width="200" height="200">`:`<span class="my-photo-ph">${ICONS.other}</span>`}</div>
+    <div class="my-txt"><h3>${esc(cleanText(l.title,80))}</h3>
+     <div class="my-price">${price}</div>
+     <div class="my-meta"><span class="my-status${done?" done":""}">${done?"تم التبادل":"منشور"}</span><span class="my-time">${esc(relTime(l.created))}</span></div>
+    </div>
+    <div class="my-actions">
+     ${done?"":`<button type="button" class="my-act edit" onclick="editListing('${id}')" aria-label="${t("edit")}" title="${t("edit")}">${ICONS.pencil}</button>
+     <button type="button" class="my-act done-act" onclick="completeListing('${id}')" aria-label="${t("markDone")}" title="${t("markDone")}">${ICONS.check}</button>`}
+     <button type="button" class="my-act del" onclick="deleteListing('${id}')" aria-label="${t("del")}" title="${t("del")}">${ICONS.trash}</button>
+    </div></article>`;};
+  return `<section class="sub-page">${subHead(t("myListings"))}
+  <div class="mine-chips">${chip("all",t("all"))}${chip("available","منشور")}${chip("completed","تم التبادل")}</div>
   ${mineLoading&&!mineCache?`<div class="empty"><span class="empty-ic">${ICONS.list}</span><p>${t("loading")}</p></div>`
-  :mine.length?mine.map(l=>`<div class="list-row"><div class="thumb" style="width:46px;height:46px">${listingPhotos(l).length?`<img src="${listingPhotos(l)[0]}" alt="${esc(cleanText(l.title,80))}" loading="lazy" decoding="async" width="92" height="92">`:ICONS.other}</div>
-   <div class="grow"><b>${esc(cleanText(l.title,80))}</b><div class="muted">${l.status==="completed"?t("done"):typeName(l.type)}</div></div>
-   ${l.status!=="completed"?`<button class="btn small ghost" onclick="editListing('${safeId(l.id)}')">${t("edit")}</button>
-   <button class="btn small gold" onclick="completeListing('${safeId(l.id)}')">${t("markDone")}</button>`:""}
-   <button class="btn small danger" onclick="deleteListing('${safeId(l.id)}')">${t("del")}</button></div>`).join("")
-  :`<div class="empty"><span class="empty-ic">${ICONS.list}</span><p>لسه ما نشرت إعلانات.</p><button class="btn gold" onclick="go('post')">انشر أول إعلان</button></div>`}`;
- if(profilePanel==="account")return `${back}<h2 class="sec">${t("accountData")}</h2>
-  <div class="card account-data"><dl style="margin:0">
-   <div class="ad-row"><dt>${t("fullName")}</dt><dd>${esc(u.name)}</dd></div>
-   <div class="ad-row"><dt>${t("faculty")}</dt><dd>${esc(facName(u.fac))}</dd></div>
-   <div class="ad-row"><dt>${t("codeLabel")}</dt><dd class="mnu-ltr">${esc(u.code)}</dd></div>
-  </dl>
-  <div class="ad-phone locked-phone"><label for="cWa">${t("whatsapp")}</label><input id="cWa" value="${esc(safeWa(u.phone)||"")}" inputmode="tel" readonly disabled aria-readonly="true">
-  <p class="muted"><span class="lock-ic">${ICONS.save}</span> ${t("phoneLocked")}</p></div></div>`;
+  :shown.length?`<div class="my-list">${shown.map(card).join("")}</div>`
+  :`<div class="empty"><span class="empty-ic">${ICONS.list}</span><p>${mine.length?"مفيش إعلانات في التصنيف ده.":"لسه ما نشرت إعلانات."}</p></div>`}
+  <button type="button" class="pub-submit mine-publish" onclick="go('post')"><span aria-hidden="true">+</span> نشر إعلان جديد</button>
+  <p class="sub-foot"><b>SwapMNU</b> – منصة تبادل طلاب الجامعة<br>جامعة المنصورة الأهلية</p>
+  </section>`;
+ }
+ if(profilePanel==="account"){
+  const dept=deptOf(u.deptId);
+  const row=(icon,label,value,ltr)=>`<div class="ad2-row"><span class="ad2-ic">${icon}</span><div class="ad2-txt"><small>${label}</small><b${ltr?' dir="ltr"':""}>${esc(value)}</b></div><span class="ad2-lock" aria-hidden="true">${ICONS.lock}</span></div>`;
+  return `<section class="sub-page">${subHead(t("accountData"))}
+  <section class="id-card account-card sub-id-card">
+   <div class="account-top">
+    <img class="account-crest" src="${ASSETS[fac(u.fac).logo]}" alt="شعار كلية ${esc(facName(u.fac))}" loading="lazy" decoding="async" width="128" height="128">
+    <div class="account-who"><h2>${esc(displayName(u.name))}</h2>
+    <div class="account-dept">${esc(dept?dept.ar:facName(u.fac))}</div>
+    ${u.dept?`<span class="account-badge" dir="ltr">${esc(u.dept)}</span>`:""}</div>
+   </div>
+  </section>
+  <div class="ad2-card">
+   ${row(ICONS.profile,t("fullName"),u.name)}
+   ${row(ICONS.uni,t("faculty"),facName(u.fac))}
+   ${row(ICONS.cap,t("dept"),dept?dept.ar:"—")}
+   ${row(ICONS.idcard,"الكود الجامعي",maskCode(u.code),true)}
+   ${row(ICONS.phone,"رقم الواتساب",maskPhone(u.phone),true)}
+  </div>
+  <div class="ad2-note"><span class="ad2-note-ic">${ICONS.info}</span><p>بياناتك مربوطة بكودك الجامعي ولا يمكن تغييرها. رقم الواتساب ثابت من وقت إنشاء الحساب.</p></div>
+  </section>`;
+ }
   const dept=deptOf(u.deptId);
   const stat=(v,fallback)=>v!==null&&v!==undefined?v:(fallback!==null&&fallback!==undefined?fallback:"—");
   const nListings=stat(accountStats&&accountStats.listings,mineCache?mine.length:null);
@@ -1001,7 +1055,7 @@ function profileHtml(){
   <nav class="menu account-menu">
    <button onclick="openPanel('listings')"><span class="m-ic">${ICONS.other}</span><span class="m-txt"><b>${t("myListings")}</b><small>إعلاناتك المنشورة وحالتها</small></span><span class="m-arrow">‹</span></button>
    <button onclick="openPanel('account')"><span class="m-ic">${ICONS.idcard}</span><span class="m-txt"><b>${t("accountData")}</b><small>الاسم والكلية والكود ورقم الواتساب</small></span><span class="m-arrow">‹</span></button>
-   <button class="danger-row" onclick="logout()"><span class="m-ic">${ICONS.out}</span><span class="m-txt"><b>${t("logout")}</b></span><span class="m-arrow">‹</span></button>
+   <button class="danger-row" onclick="confirmLogout()"><span class="m-ic">${ICONS.out}</span><span class="m-txt"><b>${t("logout")}</b></span><span class="m-arrow">‹</span></button>
   </nav>
  </section>`;
 }
