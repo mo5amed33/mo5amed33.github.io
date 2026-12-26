@@ -1010,3 +1010,38 @@ small,.small{font-size:13px}
 .page-kicker,body[data-view="home"] .hero-txt small{font-size:14px!important}
 .card-body h3,.card2 h3{font-size:15.5px!important}
 .card-body .price,.card2 .price{font-size:18px!important}
+
+/* ===== Everything like home; chips like favorites, slightly smaller (Mohamed 2026-12-27)
+   Top/bottom bars fixed and untouched. ===== */
+/* Favorites header = home hero: same crest size/place, same title scale */
+body[data-view="favs"] .page-head{display:flex;align-items:flex-start;gap:12px;padding:16px 2px 0}
+body[data-view="favs"] .page-head-txt{flex:1;min-width:0}
+body[data-view="favs"] .page-kicker{margin:0;color:#D98E04;font-size:14px!important;font-weight:800;line-height:1.4}
+body[data-view="favs"] .page-head h1{margin:0;color:#0A2145;font-size:27px!important;line-height:1.35;font-weight:900;letter-spacing:0}
+body[data-view="favs"] .page-head .fac-logo{width:64px;height:64px;margin-inline-start:auto;border:none;border-radius:0;background:transparent;box-shadow:none;object-fit:contain;flex:none}
+@media(max-width:430px){body[data-view="favs"] .page-head .fac-logo{width:58px;height:58px}}
+/* Chips: favorites style (text only, white pill, navy active), slightly smaller, home + favorites */
+body[data-view="home"] .filter-row,body[data-view="favs"] .fav-chips{display:flex;gap:7px;overflow:visible;padding:2px 0 10px}
+body[data-view="home"] .filter-row{margin:14px 0 4px}
+body[data-view="favs"] .fav-chips{margin:14px 0 4px}
+body[data-view="home"] .filter-row .chip,body[data-view="favs"] .fav-chips .chip{flex:1 1 0;justify-content:center;min-height:36px;padding:6px 4px;background:#fff;border:1px solid #EDE4D6;color:#0A2145;border-radius:999px;box-shadow:0 4px 12px rgba(10,33,69,.05);font-size:12.5px!important;font-weight:800;white-space:nowrap}
+body[data-view="home"] .filter-row .chip svg{display:none}
+body[data-view="home"] .filter-row .chip.on,body[data-view="favs"] .fav-chips .chip.on{background:#0A2145;color:#fff;border-color:#0A2145;box-shadow:0 8px 20px rgba(10,33,69,.22)}
+body[data-view="home"] .filter-row .chip.free-chip{color:#0A2145;background:#fff}
+body[data-view="home"] .filter-row .chip.free-chip.on{background:#0A2145;color:#fff}
+@media(min-width:701px){
+ body[data-view="home"] .filter-row .chip,body[data-view="favs"] .fav-chips .chip{flex:none;padding-inline:16px}
+}
+/* Favorites cards = home cards */
+body[data-view="favs"] .grid{gap:14px}
+body[data-view="favs"] article.card{background:#fff;border:1px solid #F3E9D2;border-radius:20px;box-shadow:0 10px 24px rgba(10,33,69,.07);overflow:hidden;padding:0}
+body[data-view="favs"] .card-photo{aspect-ratio:4/3.1;position:relative;background:#F6EEDC}
+body[data-view="favs"] .card-photo img{width:100%;height:100%;object-fit:cover;display:block}
+body[data-view="favs"] .card-photo .heart{position:absolute;top:9px;inset-inline-end:9px;width:32px;height:32px;min-height:32px;border:none;border-radius:50%;background:rgba(255,255,255,.94);display:grid;place-items:center;box-shadow:0 4px 12px rgba(10,33,69,.16);padding:0;z-index:3}
+body[data-view="favs"] .card-photo .heart svg{width:17px;height:17px;fill:none;stroke:#0A2145;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body[data-view="favs"] .card-photo .heart.on svg{fill:#E0245E;stroke:#E0245E}
+body[data-view="favs"] .card-body{padding:10px 13px 12px;display:flex;flex-direction:column;gap:2px}
+body[data-view="favs"] .card-body h3{margin:0;font-size:15.5px!important;line-height:1.45;font-weight:900;color:#0A2145;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-view="favs"] .price{color:#D98E04;font-size:18px!important;font-weight:900;line-height:1.45}
+body[data-view="favs"] .price small{color:#8A94A6;font-size:11.5px;font-weight:700}
+@media(min-width:701px){body[data-view="favs"] .grid{grid-template-columns:repeat(3,1fr)}}
