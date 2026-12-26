@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#E9EFF9">
+<meta name="theme-color" content="#0A2145">
 <meta name="description" content="SwapMNU — منصة تبادل طلاب جامعة المنصورة الأهلية: أدوات وكتب وبالطو مع زمايلك في نفس الكلية.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: https:; font-src data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="manifest" href="manifest.webmanifest">
@@ -556,12 +556,45 @@ body.home-hero .bell-badge,.bell-badge{border-color:#EDF2FA}
 .account-data .ad-phone{margin-top:16px}
 .account-data .ad-phone label{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin:0 2px 7px}
 @media(max-width:430px){.brand-mark svg,body.home-hero .brand-mark svg{width:88px;height:29px}.hwrap,body.home-hero .hwrap{padding:12px 18px}.account-data{padding-inline:16px}}
+
+/* v28: Mohamed chose design 1 — dark official navy top bar + thin gold line (replaces v27 light-navy bar); home stays warm white */
+header,body.home-hero header{background:linear-gradient(180deg,#0D2A56,#0A2145);border-bottom:2px solid #CC9831;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 6px 18px rgba(10,33,69,.14)}
+.hwrap,body.home-hero .hwrap{padding:12px 20px;overflow:visible}
+.brand,.brand-mark{overflow:visible}
+.brand-mark svg,body.home-hero .brand-mark svg{width:92px;height:30px;overflow:visible}
+header .icon-btn,body.home-hero .icon-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.24);color:#fff;box-shadow:none}
+header .icon-btn:focus-visible,body.home-hero .icon-btn:focus-visible{outline:2px solid #CC9831;outline-offset:2px}
+body.home-hero .bell-badge,.bell-badge{border-color:#0A2145}
+@media(max-width:430px){.brand-mark svg,body.home-hero .brand-mark svg{width:88px;height:29px}.hwrap,body.home-hero .hwrap{padding:12px 18px}}
+
+/* v28 notifications page (Mohamed approved reference shape, SwapMNU colors) */
+body[data-view="notifications"] footer{display:none}
+body[data-view="notifications"] main{overflow-x:visible}
+.notif-page{width:calc(100vw - var(--sbw,0px));margin-inline:calc(50% - 50vw + var(--sbw,0px)/2);margin-top:-12px;margin-bottom:-118px;min-height:calc(100dvh - 68px);padding:30px 18px 140px;background:radial-gradient(560px 340px at 88% -60px,rgba(204,152,49,.28),transparent 65%),radial-gradient(640px 420px at 4% 0,rgba(10,33,69,.16),transparent 62%),linear-gradient(135deg,#DCE8F7 0%,#EEF3FA 46%,#FBF0D7 100%)}
+.notif-page-inner{max-width:760px;margin:0 auto}
+.notif-page h1{margin:0;color:#0A2145;font-size:36px;line-height:1.2;font-weight:900;letter-spacing:-.3px}
+.notif-read{margin:8px 2px 26px;color:#5C6B82;font-size:16.5px}
+.notif-card{background:#fff;border:1px solid rgba(255,255,255,.75);border-radius:32px;box-shadow:0 18px 44px rgba(10,33,69,.10),0 3px 10px rgba(10,33,69,.05);padding:52px 24px 56px}
+.notif-card.has-items{padding:16px}
+.notif-empty{text-align:center;display:grid;justify-items:center}
+.notif-empty-ic{width:106px;height:106px;border-radius:30px;display:grid;place-items:center;color:#0A2145;background:linear-gradient(145deg,#EAF1FB,#FFF7E6);box-shadow:-18px 18px 38px rgba(204,152,49,.28),18px -14px 38px rgba(10,33,69,.16),inset 0 0 0 1px rgba(255,255,255,.8)}
+.notif-empty-ic svg{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.notif-empty h2{margin:34px 0 10px;color:#0A2145;font-size:27px;line-height:1.3;font-weight:900}
+.notif-empty p{margin:0;max-width:340px;color:#5C6B82;font-size:16px;line-height:1.75}
+.notif-card .notif-list{margin-top:0;gap:8px}
+.notif-card .notif-item{background:#fff;border:1px solid #EDF1F7;border-radius:20px;padding:15px;align-items:center;min-height:72px;text-align:start}
+.notif-card .notif-item:active{background:#F7FAFE}
+.notif-card .notif-item .n-ic{background:linear-gradient(145deg,#EAF1FB,#FFF3D9);color:#0A2145;border-radius:16px}
+.notif-card .notif-item .n-txt{flex:1;min-width:0}
+.notif-card .notif-item .n-dot{background:#CC9831;margin-top:0}
+.notif-card .notif-item .n-arrow{color:#9AA8BC;font-size:24px;line-height:1;flex:none}
+@media(max-width:430px){.notif-page{padding:26px 16px 140px}.notif-page h1{font-size:34px}.notif-card{border-radius:30px;padding:46px 20px 50px}.notif-card.has-items{padding:12px}}
 </style>
 </head>
 <body>
 <header><div class="hwrap">
-  <div class="brand"><span class="brand-mark" dir="ltr" aria-label="SwapMNU"><svg viewBox="35 35 665 180" aria-hidden="true"><rect x="45" y="45" width="160" height="160" rx="38" fill="#0A2145"/><path d="M82 118 L125 75 L168 118 L152 118 L125 91 L98 118 Z" fill="#FFFFFF"/><path d="M74 132 L92 132 L125 165 L158 132 L176 132 L125 183 Z" fill="#CC9831"/><text x="235" y="162" font-family="Arial, Helvetica, sans-serif" font-size="96" font-weight="800" letter-spacing="1"><tspan fill="#0A2145">Swap</tspan><tspan fill="#CC9831">MNU</tspan></text></svg></span></div>
-  <button class="icon-btn" id="bellBtn" aria-label="التنبيهات" style="display:none"></button>
+  <div class="brand"><span class="brand-mark" dir="ltr" aria-label="SwapMNU"><svg viewBox="35 35 665 180" aria-hidden="true"><rect x="45" y="45" width="160" height="160" rx="38" fill="#12305E" stroke="rgba(255,255,255,.28)" stroke-width="3"/><path d="M82 118 L125 75 L168 118 L152 118 L125 91 L98 118 Z" fill="#FFFFFF"/><path d="M74 132 L92 132 L125 165 L158 132 L176 132 L125 183 Z" fill="#CC9831"/><text x="235" y="162" font-family="Arial, Helvetica, sans-serif" font-size="96" font-weight="800" letter-spacing="1"><tspan fill="#FFFFFF">Swap</tspan><tspan fill="#FFFFFF">MNU</tspan></text></svg></span></div>
+  <button class="icon-btn" id="bellBtn" aria-label="الإشعارات" style="display:none"></button>
 </div></header>
 <main id="app"></main>
 <footer><div class="fwrap" id="footerBox"></div></footer>
@@ -691,7 +724,7 @@ freeList:"الإعلانات المجانية في الكلية:",noFree:"مفي
 footerUni:"جامعة المنصورة الأهلية",footerAddr:"مدينة جمصة — محافظة الدقهلية، جمهورية مصر العربية",
 footerRights:"© جميع الحقوق محفوظة لجامعة المنصورة الأهلية",
 footerNote:"SwapMNU — منصة تبادل طلاب الجامعة.",
-codeLabel:"الكود",adminTag:"إدارة",notifications:"التنبيهات",noNotifications:"مفيش تنبيهات جديدة.",newListingNotif:"إعلان جديد في الكلية",newBadge:"جديد",filter:"فلترة",sortBy:"الترتيب",resetFilters:"إعادة تعيين",showResults:"عرض النتائج"}
+codeLabel:"الكود",adminTag:"إدارة",notifications:"الإشعارات",noNotifications:"مفيش إشعارات لسه",allRead:"كله مقروء",notifEmptySub:"هيوصلك هنا أي إعلان جديد ينزل في كليتك أول ما يتنشر.",newListingNotif:"إعلان جديد في الكلية",newBadge:"جديد",filter:"فلترة",sortBy:"الترتيب",resetFilters:"إعادة تعيين",showResults:"عرض النتائج"}
 };
 const LS="swapmnu_v6";
 let S;
@@ -714,7 +747,7 @@ function save(){try{localStorage.setItem(LS,JSON.stringify(S));return true;}
  catch(e){try{toast("مساحة التخزين على الجهاز مليانة، فالحفظ ما تمش. احذف إعلان قديم أو قلل الصور وحاول تاني.");}catch(_){}return false;}}
 load();
 let feedSkeletonShown=false;
-let view="home",profilePanel="",authTab="login",signupStep=1,signupCode="",filters={q:"",cat:"all",type:"all",cond:"all",sort:"new"},chatLog=[],editingId="",postState={cat:"tools",type:"sale",cond:"used"};
+let view="home",profilePanel="",notifSnapshot=null,authTab="login",signupStep=1,signupCode="",filters={q:"",cat:"all",type:"all",cond:"all",sort:"new"},chatLog=[],editingId="",postState={cat:"tools",type:"sale",cond:"used"};
 const $=id=>document.getElementById(id);
 const t=k=>T.ar[k]||k;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -813,11 +846,20 @@ function updateBell(){
  b.style.display="inline-grid";b.setAttribute("aria-label",t("notifications"));
  b.innerHTML=ICONS.bell+(n?`<span class="bell-badge">${n>99?"99+":n}</span>`:"");
 }
+function notificationsHtml(){
+  const items=notifSnapshot||notifications();
+  const inner=items.length
+    ? `<div class="notif-list" aria-live="polite">${items.map(n=>`<button class="notif-item" onclick="openDetail('${safeId(n.listing.id)}')"><span class="n-ic">${ICONS[n.icon]||ICONS.bell}</span><span class="n-txt"><b>${esc(n.title)}</b><small>${esc(cleanText(n.sub,80))}</small></span>${n.read?"":'<span class="n-dot" aria-label="جديد"></span>'}<span class="n-arrow" aria-hidden="true">›</span></button>`).join("")}</div>`
+    : `<div class="notif-empty"><span class="notif-empty-ic" aria-hidden="true">${ICONS.bell}</span><h2>${t("noNotifications")}</h2><p>${t("notifEmptySub")}</p></div>`;
+  return `<section class="notif-page"><div class="notif-page-inner"><h1>${t("notifications")}</h1><p class="notif-read">${t("allRead")}</p><div class="notif-card${items.length?" has-items":""}">${inner}</div></div></section>`;
+}
 function openNotifications(){
- const items=notifications();
- openSheet(`<button class="close-x" onclick="closeSheet()" aria-label="إغلاق">✕</button><h2>${t("notifications")}</h2>
-  ${items.length?`<div class="notif-list" aria-live="polite">${items.map(n=>`<button class="notif-item" onclick="openDetail('${safeId(n.listing.id)}')"><span class="n-ic">${ICONS[n.icon]||ICONS.bell}</span><span style="flex:1"><b>${esc(n.title)}</b><small>${esc(cleanText(n.sub,80))}</small></span>${n.read?"":'<span class="n-dot"></span>'}</button>`).join("")}</div>`:`<div class="empty"><span class="empty-ic">${ICONS.bell}</span><p>${t("noNotifications")}</p><button class="btn gold" onclick="closeSheet();go('home')">تصفح إعلانات الكلية</button></div>`}`);
- const u=me();S.notifRead[u.code]=[...new Set([...(S.notifRead[u.code]||[]),...items.map(n=>n.id)])];save();updateBell();
+  const items=notifications();
+  notifSnapshot=items;
+  view="notifications";
+  const u=me();
+  if(u){S.notifRead[u.code]=[...new Set([...(S.notifRead[u.code]||[]),...items.map(n=>n.id)])];save();}
+  render();window.scrollTo({top:0});
 }
 function applyChrome(){
  document.documentElement.lang="ar";
@@ -846,6 +888,7 @@ function render(){
  else if(view==="post"){$("app").innerHTML=postHtml();attachPhoto();}
  else if(view==="assistant")$("app").innerHTML=assistantHtml();
  else if(view==="profile")$("app").innerHTML=profileHtml();
+  else if(view==="notifications")$("app").innerHTML=notificationsHtml();
 }
 function authHtml(){
  const loginForm=`<label for="liCode">${t("code")}</label><input id="liCode" maxlength="20" placeholder="${t("codePh")}" autocomplete="username">

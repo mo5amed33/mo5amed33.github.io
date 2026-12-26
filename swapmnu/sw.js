@@ -1,7 +1,7 @@
 /* SwapMNU service worker — app shell only. No student data is cached:
    listings/accounts live in localStorage and are never intercepted here. */
 "use strict";
-const CACHE = "swapmnu-shell-v27";
+const CACHE = "swapmnu-shell-v28";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
