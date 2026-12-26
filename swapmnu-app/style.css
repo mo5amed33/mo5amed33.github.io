@@ -1273,3 +1273,13 @@ nav.bottom .nwrap button.post-btn svg{width:23px;height:23px;stroke-width:1.8}
 nav.bottom .nwrap button.post-btn.on{color:#fff}
 nav.bottom .nwrap button.post-btn.on .ic{background:#FBE3AC;color:#0A2145}
 body[data-view="assistant"] .nwrap button.post-btn{visibility:visible;pointer-events:auto}
+
+/* ===== Assistant keyboard: bottom nav stays at layout bottom =====
+   JS measures visualViewport and shifts only the chat composer above the
+   keyboard; the nav is counter-shifted on browsers that lift fixed bars. */
+:root{--keyboard-inset:0px;--nav-keyboard-shift:0px;--chat-keyboard-shift:0px}
+nav.bottom{transform:translateY(var(--nav-keyboard-shift));will-change:transform}
+@media(min-width:701px){nav.bottom{transform:translate(-50%,var(--nav-keyboard-shift))}}
+.chatbar{transform:translate(-50%,var(--chat-keyboard-shift));will-change:transform}
+body.keyboard-open nav.bottom{pointer-events:none}
+body.keyboard-open .chat-screen{padding-bottom:calc(84px + var(--keyboard-inset))}
