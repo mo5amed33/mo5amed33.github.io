@@ -878,3 +878,12 @@ header .top-art svg:nth-child(16){display:block;top:24px;left:40%;transform:rota
 header .top-art svg:nth-child(17){display:block;top:-18px;left:67%;transform:rotate(14deg)}
 header .top-art svg:nth-child(18){display:block;top:24px;left:88%;transform:rotate(-14deg)}
 header .top-art svg:nth-child(n+19){display:none}
+
+/* Top bar only (Mohamed 2026-12-26): smaller + lighter drawings, nothing else */
+header .hwrap{height:44px;padding:2px 16px}
+header .top-art svg{width:34px;height:34px;opacity:.07}
+header .top-art svg:nth-child(even){opacity:.08}
+header .top-art svg:nth-child(odd){opacity:.06}
+header #bellBtn{width:36px;height:36px;min-width:36px;min-height:36px}
+header #bellBtn svg{width:19px;height:19px}
+header #bellBtn{flex:none}
