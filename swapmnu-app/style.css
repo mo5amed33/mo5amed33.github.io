@@ -716,3 +716,17 @@ body.auth-page .alt button{height:auto;min-height:0;line-height:1.25}
  body.auth-page .uni{margin-top:44px}
  body.auth-page .auth-page-inner{padding-bottom:28px}
 }
+
+/* Laptop only: spread auth background drawings evenly across width */
+@media(min-width:701px){
+ body.auth-page .hero .art svg:nth-child(1){left:4%!important;right:auto!important}
+ body.auth-page .hero .art svg:nth-child(2){left:26%!important;right:auto!important}
+ body.auth-page .hero .art svg:nth-child(3){left:68%!important;right:auto!important}
+ body.auth-page .hero .art svg:nth-child(4){left:89%!important;right:auto!important}
+ body.auth-page .bg-art svg:nth-child(1){left:7%!important;right:auto!important}
+ body.auth-page .bg-art svg:nth-child(2){left:86%!important;right:auto!important}
+ body.auth-page .bg-art svg:nth-child(3){left:20%!important;right:auto!important}
+ body.auth-page .bg-art svg:nth-child(4){left:74%!important;right:auto!important}
+ body.auth-page .bg-art svg:nth-child(5){left:34%!important;right:auto!important}
+ body.auth-page .bg-art svg:nth-child(6){left:60%!important;right:auto!important}
+}
