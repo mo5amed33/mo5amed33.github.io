@@ -168,7 +168,7 @@ body[data-view="assistant"] main{padding-bottom:170px}
 .choice-chips{padding:2px 2px 8px}
 /* v10 one filter row + full-bleed hero merged with top bar */
 .filter-row{flex-wrap:nowrap;align-items:center;padding-bottom:12px}
-.filter-btn{margin-inline-start:auto;position:relative}
+.filter-btn{position:relative;flex:none}
 .filter-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);flex:none}
 .chip.on .filter-dot{background:#F3D27A}
 .sheet-chips{padding-bottom:12px}
