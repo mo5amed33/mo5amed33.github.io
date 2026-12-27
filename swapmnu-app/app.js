@@ -133,6 +133,7 @@ let favIds=new Set(),favCache=null,favLoading=false,favError="",favFilter="all",
 let mineCache=null,mineLoading=false,mineFilter="all";
 let accountStats=null,accountStatsLoading=false;
 let unreadCount=0;
+let notifTimer=null,notifPolling=false,notifBaseline=false,lastNotifId="",notifAudio=null,notifSoundReady=false;
 const listingsById=new Map(),signedCache=new Map();
 let photosData=[];
 /* Bounded caches (review fix 5): FIFO-evict oldest beyond 500 entries so
@@ -211,7 +212,7 @@ async function ensureFresh(){
  if(exp&&exp-Date.now()<60000)await refreshSession();
 }
 function forceLogout(){
- clearSession();profile=null;favIds=new Set();favCache=null;mineCache=null;accountStats=null;unreadCount=0;
+ stopNotifPolling();clearSession();profile=null;favIds=new Set();favCache=null;mineCache=null;accountStats=null;unreadCount=0;
  listingsById.clear();chatLog=[];view="home";profilePanel="";authTab="login";signupStep=1;signupInfo=null;
  feed={items:[],cursor:null,hasMore:false,loading:false,error:"",seq:feed.seq+1,loaded:false};
  render();
@@ -493,18 +494,69 @@ function updateBell(){
  b.style.display="inline-grid";b.setAttribute("aria-label",t("notifications"));
  b.innerHTML=ICONS.bell+(unreadCount?`<span class="bell-dot" aria-label="إشعارات جديدة"></span>`:"");
 }
-async function loadUnread(){
- if(!me())return;
+function unlockNotifSound(){
  try{
-  const p=new URLSearchParams({select:"id",faculty_id:"eq."+me().fac,
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!notifAudio)notifAudio=new AC();
+  if(notifAudio.state==="suspended")notifAudio.resume();
+  notifSoundReady=notifAudio.state==="running";
+ }catch(e){}
+}
+function playNotifSound(){
+ if(!notifAudio||notifAudio.state!=="running")return;
+ try{
+  const t0=notifAudio.currentTime;
+  [880,1318.5].forEach((f,i)=>{
+   const o=notifAudio.createOscillator(),g=notifAudio.createGain();
+   o.type="sine";o.frequency.value=f;
+   g.gain.setValueAtTime(0.0001,t0+i*0.14);
+   g.gain.exponentialRampToValueAtTime(0.16,t0+i*0.14+0.02);
+   g.gain.exponentialRampToValueAtTime(0.0001,t0+i*0.14+0.32);
+   o.connect(g);g.connect(notifAudio.destination);
+   o.start(t0+i*0.14);o.stop(t0+i*0.14+0.36);
+  });
+  if(navigator.vibrate)navigator.vibrate(60);
+ }catch(e){}
+}
+async function loadUnread(announce){
+ if(!me()||notifPolling)return;
+ notifPolling=true;
+ try{
+  const p=new URLSearchParams({select:"id,title,created_at",faculty_id:"eq."+me().fac,
    seller_id:"neq."+me().id,status:"eq.available",
-   created_at:"gt."+(me().seenAt||new Date(0).toISOString())});
-  const {headers}=await rest("listings?"+p.toString(),{headers:{Prefer:"count=exact",Range:"0-0"}});
+   created_at:"gt."+(me().seenAt||new Date(0).toISOString()),
+   order:"created_at.desc,id.desc"});
+  const {data,headers}=await rest("listings?"+p.toString(),{headers:{Prefer:"count=exact",Range:"0-0"}});
   const range=headers.get("content-range")||"";
   const total=Number(range.split("/")[1]);
+  const prev=unreadCount,prevId=lastNotifId;
   unreadCount=Number.isFinite(total)?total:0;
+  const latest=(data||[])[0]||null;
+  lastNotifId=latest?String(latest.id):"";
+  const isNew=notifBaseline&&latest&&lastNotifId!==prevId&&unreadCount>0;
+  notifBaseline=true;
+  updateBell();
+  if(announce&&isNew){
+   playNotifSound();
+   toast("إعلان جديد في كليتك: "+cleanText(latest.title,60));
+   if(view==="notifications")openNotifications();
+   else if(view==="home")loadFeed(true);
+  }
  }catch(e){/* bell count is best-effort */}
- updateBell();
+ finally{notifPolling=false;}
+}
+function stopNotifPolling(){if(notifTimer){clearTimeout(notifTimer);notifTimer=null;}}
+function scheduleNotifPolling(){
+ stopNotifPolling();
+ if(!me())return;
+ notifTimer=setTimeout(async()=>{
+  if(me()&&document.visibilityState==="visible")await loadUnread(true);
+  scheduleNotifPolling();
+ },document.visibilityState==="visible"?5000:20000);
+}
+function startNotifPolling(){
+ notifBaseline=false;lastNotifId="";
+ loadUnread(false).finally(scheduleNotifPolling);
 }
 function relTime(ts){
  const d=Date.now()-(ts||0);
@@ -534,7 +586,7 @@ async function markAllRead(){
  try{
   await rest("rpc/mark_notifications_seen",{method:"POST",body:"{}"});
   if(profile)profile.seenAt=new Date().toISOString();
-  unreadCount=0;updateBell();
+  unreadCount=0;lastNotifId="";updateBell();
   if(notifSnapshot)notifSnapshot.forEach(n=>n.read=true);
   if(view==="notifications")render();
  }catch(e){toast(t("loadErr"));}
@@ -701,7 +753,7 @@ async function afterLogin(){
  feed={items:[],cursor:null,hasMore:false,loading:false,error:"",seq:feed.seq+1,loaded:false};
  favCache=null;mineCache=null;accountStats=null;notifSnapshot=null;
  render();
- loadFeed(true);loadFavIds();loadUnread();
+ loadFeed(true);loadFavIds();startNotifPolling();
  if(location.hash.startsWith("#item="))openDetail(location.hash.slice(6));
 }
 async function doLogin(){
@@ -1330,6 +1382,10 @@ document.addEventListener("focusout",e=>{
 /* ---------- boot ---------- */
 $("sheetWrap").addEventListener("click",e=>{if(e.target.id==="sheetWrap")closeSheet();});
 $("bellBtn").addEventListener("click",openNotifications);
+["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,unlockNotifSound,{passive:true}));
+document.addEventListener("visibilitychange",()=>{if(me()&&document.visibilityState==="visible"){loadUnread(true);scheduleNotifPolling();}});
+window.addEventListener("focus",()=>{if(me())loadUnread(true);});
+window.addEventListener("online",()=>{if(me())loadUnread(true);});
 loadSession();
 render();
 (async()=>{
