@@ -228,7 +228,10 @@ async function apiFetch(url,opts={},retry=true){
  return res;
 }
 function serverMessage(data,status){
- if(data&&typeof data==="object")return data.error||data.message||data.hint||data.details||("HTTP "+status);
+ /* Never surface PostgREST hint/details (they can contain SQL/GRANT text
+    and failing-row contents). data.error = Arabic Edge Function message;
+    data.message is only matched by publishErrorAr regexes, not shown raw. */
+ if(data&&typeof data==="object")return data.error||data.message||("HTTP "+status);
  return "HTTP "+status;
 }
 async function rest(path,opts={}){
@@ -1282,7 +1285,7 @@ function detailHtml(){
     <span class="seller-txt"><b>${esc(cleanText(l.seller,60))}</b><small>${esc(facName(l.fac))}${l.dept?" · "+esc(l.dept):""}</small></span>
     ${l.dept?`<span class="dept-pill" dir="ltr">${esc(l.dept)}</span>`:""}
    </div>
-   ${!mine&&safeWa(l.wa)?`<a class="wa-btn detail-wa" target="_blank" rel="noopener" href="https://wa.me/${safeWa(l.wa)}?text=${msg}">${t("contactWa")}</a>`:""}
+   ${!mine&&safeWa(l.wa)?`<a class="wa-btn detail-wa" target="_blank" rel="noopener" href="https://wa.me/${safeWa(l.wa)}?text=${msg}"><span class="wa-ic" aria-hidden="true">${ICONS.whatsapp}</span>${t("contactWa")}</a>`:""}
   </div>
  </article>`;
 }

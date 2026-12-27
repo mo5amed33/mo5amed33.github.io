@@ -1033,3 +1033,7 @@ body[data-view="privacy"] footer{display:block}
 .sheet-title{display:flex;align-items:center;gap:9px}.sheet-title-ic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--mnu-navy,#0A2145);color:#F0A91B;flex:none}.sheet-title-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 
 body[data-view="home"] .filter-row .chip.filter-btn svg{display:block!important;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Part B audit fix: WhatsApp icon inside detail contact button */
+.wa-btn .wa-ic{display:inline-grid;place-items:center;flex:none}
+.wa-btn .wa-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
