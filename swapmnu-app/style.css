@@ -1029,3 +1029,5 @@ body.auth-page .auth-input input.code-input{direction:ltr;text-align:left;paddin
 .legal-card p,.legal-card ul{margin:0 0 10px}
 .legal-card ul{padding-inline-start:20px}
 body[data-view="privacy"] footer{display:block}
+
+.sheet-title{display:flex;align-items:center;gap:9px}.sheet-title-ic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--mnu-navy,#0A2145);color:#F0A91B;flex:none}.sheet-title-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}

@@ -339,7 +339,7 @@ function feedQuery(cursor){
    else conds.push("or(price_egp."+op+"."+pr+",and(price_egp.eq."+pr+",created_at.lt."+c+"),and(price_egp.eq."+pr+",created_at.eq."+c+",id.lt."+i+"),price_egp.is.null)");
   }else conds.push("or(created_at.lt."+c+",and(created_at.eq."+c+",id.lt."+i+"))");
  }
- if(conds.length===1)p.set("or",conds[0].slice(3,-1));
+ if(conds.length===1)p.set("or",conds[0].slice(2));
  else if(conds.length>1)p.set("and","("+conds.join(",")+")");
  p.set("order",filters.sort==="low"?"price_egp.asc.nullslast,created_at.desc,id.desc"
   :filters.sort==="high"?"price_egp.desc.nullslast,created_at.desc,id.desc"
@@ -878,7 +878,7 @@ function setFilter(group,val){filters[group]=val;render();loadFeed(true);}
 function setSheetFilter(group,val){filters[group]=val;render();openFilters();loadFeed(true);}
 function openFilters(){
  const chip=(group,val,label,icon)=>`<button class="chip ${filters[group]===val?"on":""}" onclick="setSheetFilter('${group}','${val}')">${icon?ICONS[icon]:""}<span>${esc(label)}</span></button>`;
- openSheet(`<button class="close-x" onclick="closeSheet()" aria-label="إغلاق">✕</button><h2>${t("filter")}</h2>
+ openSheet(`<button class="close-x" onclick="closeSheet()" aria-label="إغلاق">✕</button><h2 class="sheet-title"><span class="sheet-title-ic" aria-hidden="true">${ICONS.filter}</span>${t("filter")}</h2>
   <div class="chip-row-label">${t("faculty")}</div>
   <div class="chips sheet-chips">${chip("fac","all","كل الكليات","all")}${FACULTIES.map(f=>chip("fac",String(f.id),f.ar,"uni")).join("")}</div>
   <div class="chip-row-label">${t("category")}</div>
