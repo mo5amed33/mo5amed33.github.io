@@ -528,8 +528,7 @@ function notificationsHtml(){
    ${n.read?"":'<span class="n-dot" aria-label="جديد"></span>'}
   </button>`).join("");
  const anyUnread=items.some(n=>!n.read);
- return head+`<div class="notif-cards" aria-live="polite">${cards}</div>`
-  +(anyUnread?`<button class="mark-read" onclick="markAllRead()">تعليم الكل كمقروء</button>`:"");
+ return head+(anyUnread?`<button class="mark-read mark-read-top" onclick="markAllRead()">تعليم الكل كمقروء</button>`:"")+`<div class="notif-cards" aria-live="polite">${cards}</div>`;
 }
 async function markAllRead(){
  try{
@@ -604,15 +603,16 @@ const UNI_LOGO="img/uni-logo.png";
 function authHtml(){
  const codeIcon='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 17c.7-1.6 1.7-2.3 3-2.3s2.3.7 3 2.3M15 9h4M15 13h4"/></svg>';
  const lockIcon='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
- const field=(id,label,icon,attrs)=>`<div class="auth-field"><label for="${id}">${label}</label><div class="auth-input">${icon}<input id="${id}" ${attrs}></div></div>`;
- const loginForm=field("liCode","الكود الجامعي",codeIcon,'maxlength="20" autocomplete="username"')
+ const eyeIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>';
+ const field=(id,label,icon,attrs)=>`<div class="auth-field"><label for="${id}">${label}</label><div class="auth-input">${icon}<input id="${id}" ${attrs}>${attrs.includes('type="password"')?`<button type="button" class="eye-btn" onclick="togglePass('${id}',this)" aria-label="إظهار كلمة المرور" aria-pressed="false">${eyeIcon}</button>`:""}</div></div>`;
+ const loginForm=field("liCode","الكود الجامعي",codeIcon,'maxlength="20" autocomplete="username" dir="ltr" inputmode="text" autocapitalize="characters" spellcheck="false" class="code-input"')
   +field("liPass",t("password"),lockIcon,'type="password" maxlength="72" autocomplete="current-password"')
   +`<button type="button" class="forgot" onclick="showErr('تواصل مع إدارة SwapMNU من رقم الواتساب المسجل عشان نصفّر كلمة المرور.')">نسيت كلمة المرور؟</button><div class="err" id="authErr" role="alert"></div>`
   +`<button class="btn auth-btn" id="authBtn" onclick="doLogin()">${t("loginBtn")}</button>`
   +`<div class="alt">لسه ما عندكش حساب؟ <button type="button" onclick="authTab='signup';signupStep=1;signupInfo=null;render()">إنشاء حساب جديد</button></div>`;
  let signupForm="";
  if(signupStep===1){
-  signupForm=field("suCode","الكود الجامعي",codeIcon,'maxlength="20" autocomplete="username"')
+  signupForm=field("suCode","الكود الجامعي",codeIcon,'maxlength="20" autocomplete="username" dir="ltr" inputmode="text" autocapitalize="characters" spellcheck="false" class="code-input"')
    +`<div class="err" id="authErr" role="alert"></div><button class="btn auth-btn" id="authBtn" onclick="signupCheck()">${t("next")}</button>`
    +`<div class="alt">عندك حساب؟ <button type="button" onclick="authTab='login';render()">تسجيل الدخول</button></div>`;
  }else if(signupStep===2&&signupInfo){
@@ -676,6 +676,7 @@ ${authTab==="login"?loginForm:signupForm}</div>
 <footer class="auth-footer"><div class="fwrap">${footerHtml()}</div></footer>
 </div></div>`;
 }
+function togglePass(id,btn){const i=$(id);if(!i)return;const show=i.type==="password";i.type=show?"text":"password";btn.classList.toggle("on",show);btn.setAttribute("aria-pressed",show?"true":"false");btn.setAttribute("aria-label",show?"إخفاء كلمة المرور":"إظهار كلمة المرور");i.focus();}
 function showErr(msg){const e=$("authErr");if(e){e.textContent=msg;e.style.display="block";}}
 function setAuthBusy(busy,label){
  authBusy=busy;const b=$("authBtn");
@@ -824,9 +825,8 @@ function setPostField(group,val,btn){
 }
 function postHtml(edit){
  const u=me();
- /* No category/condition UI (Mohamed image): backend requires both, so
-    new listings use hidden defaults category="other" (عام) and
-    condition="used" (مستعمل); editing keeps the listing's own values. */
+ /* Category has no publish UI yet: backend requires it, so new listings
+    use hidden default category="other"; condition is chosen by seller. */
  const l=edit||{title:"",desc:"",cat:"other",type:"sale",price:"",swapFor:"",cond:"used",photos:[]};
  if(edit)photosData=(l.photos||[]).map(ph=>({src:ph.url||"",path:ph.path})).filter(p=>p.src).slice(0,5);
  postState={cat:CATS.some(c=>c.id===l.cat)?l.cat:"other",type:safeType(l.type),cond:["new","like_new","used"].includes(l.cond)?l.cond:"used"};
@@ -839,6 +839,7 @@ function postHtml(edit){
    <p class="photo-hint">${t("photo")}</p><div class="err" id="photoErr" role="alert" style="display:none"></div>
   </div>
   <div class="pub-seg" role="group" aria-label="${t("type")}">${seg("sale",t("sale"))}${seg("swap",t("swap"))}${seg("free",t("free"))}</div>
+  <div class="pub-field"><label>${t("condition")}</label><div class="pub-seg cond-seg" role="group" aria-label="${t("condition")}">${[["new",t("condNew")],["like_new",t("condLike")],["used",t("condUsed")]].map(([v,l])=>`<button type="button" class="seg-btn ${postState.cond===v?"on":""}" aria-pressed="${postState.cond===v}" onclick="setPostField('cond','${v}',this)">${l}</button>`).join("")}</div></div>
   <div class="pub-field"><label for="pTitle">${t("title")}</label><input id="pTitle" maxlength="80" placeholder="${t("titlePh")}" value="${esc(cleanText(l.title,80))}"></div>
   <div class="pub-field" id="pPriceRow" style="display:${postState.type==="sale"?"block":"none"}"><label for="pPrice">${t("price")}</label><input id="pPrice" type="number" inputmode="numeric" min="0" max="1000000" step="1" placeholder="450" value="${safePrice(l.price)||""}"></div>
   <div class="pub-field" id="pSwapRow" style="display:${postState.type==="swap"?"block":"none"}"><label for="pSwap">${t("swapWant")}</label><input id="pSwap" maxlength="80" placeholder="مثال: كتاب ميكانيكا" value="${esc(cleanText(l.swapFor||"",80))}"></div>

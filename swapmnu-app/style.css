@@ -999,3 +999,13 @@ body.auth-page footer.auth-footer a{color:var(--gold-dark);font-weight:800}
 body.auth-page footer.auth-footer .muted{color:var(--muted-2)}
 body.kb-open nav.bottom{display:none!important}
 body.kb-open .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
+
+/* Eye toggle + code clip + condition + mark-read top (Mohamed 2026-12-27) */
+body.auth-page .auth-input{box-sizing:border-box;overflow:visible}
+body.auth-page .auth-input input.code-input{direction:ltr;text-align:left;padding-inline:2px 8px;letter-spacing:.5px}
+.eye-btn{flex:none;width:40px;height:40px;border:none;background:transparent;color:#7A8194;cursor:pointer;display:grid;place-items:center;padding:0;border-radius:10px}
+.eye-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.eye-btn.on{color:var(--gold-dark)}
+.eye-btn.on svg{opacity:.55}
+.cond-seg{margin-top:6px}
+.mark-read-top{display:block;margin:0 auto 14px}
