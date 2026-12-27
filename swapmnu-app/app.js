@@ -606,7 +606,7 @@ async function openNotifications(){
  if(view==="notifications")render();
 }
 /* ---------- chrome + routing ---------- */
-function footerHtml(){return `<img class="flogo" src="${ASSETS.logo}" alt="شعار جامعة المنصورة الأهلية" loading="lazy" decoding="async" width="124" height="124"><div class="footer-name"><b>${t("footerUni")}</b></div><div class="footer-rule"></div><div>${t("footerAddr")}</div><div class="footer-links"><span class="mnu-ltr">info@mansnu.edu.eg</span><span class="mnu-ltr">01067705333</span><a href="https://www.mansnu.edu.eg" target="_blank" rel="noopener" class="mnu-ltr">mansnu.edu.eg</a></div><div>${t("footerRights")}</div><div class="muted">${t("footerNote")}</div>`;}
+function footerHtml(){return `<img class="flogo" src="${ASSETS.logo}" alt="شعار جامعة المنصورة الأهلية" loading="lazy" decoding="async" width="124" height="124"><div class="footer-name"><b>${t("footerUni")}</b></div><div class="footer-rule"></div><div>${t("footerAddr")}</div><div class="footer-links"><span class="mnu-ltr">info@mansnu.edu.eg</span><span class="mnu-ltr">01067705333</span><a href="https://www.mansnu.edu.eg" target="_blank" rel="noopener" class="mnu-ltr">mansnu.edu.eg</a></div><div class="footer-legal"><button type="button" onclick="go('privacy')">الخصوصية وشروط الاستخدام</button></div><div>${t("footerRights")}</div><div class="muted">${t("footerNote")}</div>`;}
 function applyChrome(){
  document.documentElement.lang="ar";
  document.documentElement.dir="rtl";
@@ -614,7 +614,7 @@ function applyChrome(){
  $("footerBox").innerHTML=footerHtml();
  const nav=$("bottomNav");
  const hdr=$("appHeader");if(hdr)hdr.style.display=me()?"":"none";
- document.body.classList.toggle("auth-page",!me());
+ document.body.classList.toggle("auth-page",!me()&&view!=="privacy");
  if(me()){
   nav.style.display="block";
   const items=[["home",t("home")],["favs",t("favs")],["post",t("post")],["assistant",t("assistant")],["profile",t("profile")]];
@@ -633,7 +633,7 @@ function go(v){
 function openPanel(p){view="profile";profilePanel=p;render();window.scrollTo({top:0});if(p==="listings")loadMine();}
 function render(){
  document.documentElement.style.setProperty("--sbw",Math.max(0,innerWidth-document.documentElement.clientWidth)+"px");
- document.body.dataset.view=me()?view:"auth";
+ document.body.dataset.view=me()?view:(view==="privacy"?"privacy":"auth");
  document.body.dataset.panel=view==="profile"?profilePanel:"";
  document.body.classList.toggle("home-hero",!!me()&&view==="home");
  applyChrome();
@@ -641,6 +641,7 @@ function render(){
   $("app").innerHTML=`<div class="auth-card"><div class="auth-hero"><span class="auth-app-logo" dir="ltr" aria-label="SwapMNU"><svg viewBox="35 35 180 180" aria-hidden="true"><rect x="45" y="45" width="160" height="160" rx="38" fill="#0A2145"/><path d="M82 118 L125 75 L168 118 L152 118 L125 91 L98 118 Z" fill="#FFFFFF"/><path d="M74 132 L92 132 L125 165 L158 132 L176 132 L125 183 Z" fill="#CC9831"/></svg></span><h1>SwapMNU</h1><p class="sub">${t("loading")}</p></div></div>`;
   return;
  }
+ if(view==="privacy"){$("app").innerHTML=privacyHtml();return;}
  if(!me()){$("app").innerHTML=authHtml();return;}
  if(view==="home")$("app").innerHTML=homeHtml();
  else if(view==="favs")$("app").innerHTML=favsHtml();
@@ -649,6 +650,28 @@ function render(){
  else if(view==="profile")$("app").innerHTML=profileHtml();
  else if(view==="notifications")$("app").innerHTML=notificationsHtml();
  else if(view==="detail")$("app").innerHTML=detailHtml();
+}
+
+/* ---------- privacy + terms ---------- */
+function privacyHtml(){
+ const back=me()?"go('profile')":"view='home';render()";
+ return `<section class="legal-page">
+  <section class="legal-head"><button type="button" class="page-back" onclick="${back}" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button><div><p class="page-kicker">SwapMNU</p><h1>الخصوصية وشروط الاستخدام</h1><p>آخر تحديث: 27 ديسمبر 2026</p></div></section>
+  <article class="legal-card">
+   <h2>إيه هي SwapMNU؟</h2>
+   <p>منصة تبادل لطلاب جامعة المنصورة الأهلية. كل طالب يشوف إعلانات كليته بس، والتواصل والدفع والتسليم بيتموا مباشرة بين الطلاب عبر واتساب وداخل الجامعة. SwapMNU مش طرف في البيع أو التبديل ومش بيستلم فلوس.</p>
+   <h2>البيانات اللي بنجمعها</h2>
+   <ul><li>الاسم والكلية والقسم من كشف الجامعة، وكودك الجامعي بصورة مشفرة (HMAC) للتحقق من هويتك.</li><li>رقم واتساب اللي بتسجله، وبيظهر لطلاب كليتك لما يفتحوا إعلانك عشان يتواصلوا معاك.</li><li>إعلاناتك وصورها ووصفها وسعرها، والمفضلة، ووقت آخر قراءة للإشعارات.</li><li>جلسة الدخول على جهازك عشان تفضل مسجل دخولك.</li></ul>
+   <p>مش بنطلب بيانات دفع، ومش بنبيع بياناتك، ومش بنعرض كودك الجامعي لزمايلك.</p>
+   <h2>المساعد والذكاء الاصطناعي</h2>
+   <p>مساعد SwapMNU بيدور في إعلانات كليتك بس ومش بيخترع إعلانات. لو خدمة Gemini مفعلة، سؤالك وبيانات الإعلانات المرشحة ممكن تتبعت لGoogle لصياغة الرد، من غير اسمك أو كودك الجامعي أو رقمك. ما تكتبش بيانات حساسة في أسئلة المساعد.</p>
+   <h2>قواعد النشر والاستخدام</h2>
+   <ul><li>انشر بس حاجات تملكها ومسموح بتداولها داخل الجامعة، بصور ووصف وسعر حقيقيين.</li><li>ممنوع الإعلانات المضللة أو المسيئة أو المخالفة لقواعد الجامعة والقانون، وممنوع انتحال شخصية أو استخدام كود طالب تاني.</li><li>حد أقصى 10 إعلانات نشطة و5 صور للإعلان. عدّل إعلانك أو علّمه «تم التبادل» أو احذفه لما يخلص.</li><li>قابل الطرف التاني في مكان آمن داخل الجامعة، وافحص الحاجة قبل الدفع. المنصة مش مسؤولة عن جودة الحاجة أو إتمام الاتفاق.</li></ul>
+   <h2>الحذف والتواصل</h2>
+   <p>تقدر تحذف إعلاناتك في أي وقت من «إعلاناتي». لطلب حذف حسابك أو تصحيح بياناتك أو الإبلاغ عن إعلان، تواصل مع إدارة SwapMNU. ممكن نحتفظ بسجلات محدودة للحماية من إساءة الاستخدام أو للامتثال لطلب رسمي من الجامعة.</p>
+   <h2>تعديل الشروط</h2>
+   <p>ممكن نحدّث الصفحة دي مع تطور المنصة، وهنغيّر تاريخ آخر تحديث فوق. استمرارك في الاستخدام بعد التحديث يعني قبولك للنسخة الجديدة.</p>
+  </article></section>`;
 }
 /* ---------- auth (Edge Functions: verify-code / complete-signup / login) ---------- */
 const UNI_LOGO="img/uni-logo.png";
@@ -1150,6 +1173,7 @@ function profileHtml(){
   <nav class="menu account-menu">
    <button onclick="openPanel('listings')"><span class="m-ic">${ICONS.other}</span><span class="m-txt"><b>${t("myListings")}</b><small>إعلاناتك المنشورة وحالتها</small></span><span class="m-arrow">‹</span></button>
    <button onclick="openPanel('account')"><span class="m-ic">${ICONS.idcard}</span><span class="m-txt"><b>${t("accountData")}</b><small>الاسم والكلية والكود ورقم الواتساب</small></span><span class="m-arrow">‹</span></button>
+   <button onclick="go('privacy')"><span class="m-ic">${ICONS.lock}</span><span class="m-txt"><b>الخصوصية وشروط الاستخدام</b><small>بياناتك وحقوقك وقواعد المنصة</small></span><span class="m-arrow">‹</span></button>
    <button class="danger-row" onclick="confirmLogout()"><span class="m-ic">${ICONS.out}</span><span class="m-txt"><b>${t("logout")}</b></span><span class="m-arrow">‹</span></button>
   </nav>
  </section>`;
