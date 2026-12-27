@@ -825,8 +825,8 @@ function setPostField(group,val,btn){
 }
 function postHtml(edit){
  const u=me();
- /* Category has no publish UI yet: backend requires it, so new listings
-    use hidden default category="other"; condition is chosen by seller. */
+ /* Category and condition are chosen by the seller (Mohamed 2026-12-27);
+    new listings default to category="other", condition="used". */
  const l=edit||{title:"",desc:"",cat:"other",type:"sale",price:"",swapFor:"",cond:"used",photos:[]};
  if(edit)photosData=(l.photos||[]).map(ph=>({src:ph.url||"",path:ph.path})).filter(p=>p.src).slice(0,5);
  postState={cat:CATS.some(c=>c.id===l.cat)?l.cat:"other",type:safeType(l.type),cond:["new","like_new","used"].includes(l.cond)?l.cond:"used"};
@@ -839,6 +839,7 @@ function postHtml(edit){
    <p class="photo-hint">${t("photo")}</p><div class="err" id="photoErr" role="alert" style="display:none"></div>
   </div>
   <div class="pub-seg" role="group" aria-label="${t("type")}">${seg("sale",t("sale"))}${seg("swap",t("swap"))}${seg("free",t("free"))}</div>
+  <div class="pub-field"><label>${t("category")}</label><div class="pub-seg cat-seg" role="group" aria-label="${t("category")}">${CATS.map(c=>`<button type="button" class="seg-btn ${postState.cat===c.id?"on":""}" aria-pressed="${postState.cat===c.id}" onclick="setPostField('cat','${c.id}',this)">${esc(c.ar)}</button>`).join("")}</div></div>
   <div class="pub-field"><label>${t("condition")}</label><div class="pub-seg cond-seg" role="group" aria-label="${t("condition")}">${[["new",t("condNew")],["like_new",t("condLike")],["used",t("condUsed")]].map(([v,l])=>`<button type="button" class="seg-btn ${postState.cond===v?"on":""}" aria-pressed="${postState.cond===v}" onclick="setPostField('cond','${v}',this)">${l}</button>`).join("")}</div></div>
   <div class="pub-field"><label for="pTitle">${t("title")}</label><input id="pTitle" maxlength="80" placeholder="${t("titlePh")}" value="${esc(cleanText(l.title,80))}"></div>
   <div class="pub-field" id="pPriceRow" style="display:${postState.type==="sale"?"block":"none"}"><label for="pPrice">${t("price")}</label><input id="pPrice" type="number" inputmode="numeric" min="0" max="1000000" step="1" placeholder="450" value="${safePrice(l.price)||""}"></div>

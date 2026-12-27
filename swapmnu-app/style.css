@@ -1009,3 +1009,10 @@ body.auth-page .auth-input input.code-input{direction:ltr;text-align:left;paddin
 .eye-btn.on svg{opacity:.55}
 .cond-seg{margin-top:6px}
 .mark-read-top{display:block;margin:0 auto 14px}
+
+/* Publish category chips (Mohamed 2026-12-27): same pub-seg size as
+   type/condition above (44px min-height, same padding/radius); five
+   labels wrap 3+2 at phone width, font one step down so the longest
+   label fits one line. */
+.cat-seg{margin-top:6px;flex-wrap:wrap}
+.cat-seg .seg-btn{flex:1 1 28%;font-size:14px;line-height:1.3}
