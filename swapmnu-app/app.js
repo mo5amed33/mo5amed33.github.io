@@ -1,7 +1,7 @@
 "use strict";
 /* SwapMNU real frontend (trial). Design preserved from v32;
    data layer is Supabase REST (anon/publishable key + student JWT, RLS
-   faculty isolation) + Edge Functions for code auth and the assistant.
+   university-wide listings, faculty filter) + Edge Functions for code auth and the assistant.
    No fake listings, no fake accounts: everything below is live data. */
 const SB_URL="https://qzrpjhzuzltolaqnrmkn.supabase.co";
 const SB_KEY="sb_publishable_EHoA0R_ceVR8CRd0-9gdWA_umvM_AHn";
@@ -46,7 +46,7 @@ searchPh:"دور على أداة، كتاب، بالطو…",all:"الكل",sale
 condNew:"جديد",condLike:"شبه جديد",condUsed:"مستعمل",anyCond:"أي حالة",
 sortNew:"الأحدث",sortLow:"السعر: من الأقل",sortHigh:"السعر: من الأعلى",
 egp:"جنيه",swapFor:"عايز بداله",
-details:"التفاصيل",noResults:"مفيش إعلانات مطابقة في الكلية دلوقتي.",
+details:"التفاصيل",noResults:"مفيش إعلانات مطابقة دلوقتي.",
 contactWa:"تواصل واتساب",
 offlineNote:"الدفع والتسليم وش لوش جوه الجامعة. اتفقوا على مكان وميعاد في الكلية.",
 seller:"البائع",condition:"الحالة",category:"التصنيف",type:"النوع",description:"الوصف",
@@ -57,17 +57,17 @@ fillAll:"كمّل كل الخانات المطلوبة.",published:"اتنشر �
 myListings:"إعلاناتي",edit:"تعديل",del:"حذف",markDone:"تم البيع/التبديل",done:"تمت",
 save:"حفظ",saved:"اتحفظ",logout:"تسجيل خروج",
 noFavs:"لسه ما حفظتش إعلانات في المفضلة. اضغط القلب على أي إعلان.",
-assistantName:"مساعد SwapMNU",assistantSub:"بدوّر لك في إعلانات كليتك بس",
+assistantName:"مساعد SwapMNU",assistantSub:"بدوّر لك في إعلانات كل الكليات",
 chatPh:"اكتب سؤالك هنا...",send:"إرسال",
-hello:"أهلًا {name}، قولي بتدوّر على إيه وأنا أجيبهولك من إعلانات {fac}.",
-foundN:"لقيت لك {n} إعلانات مناسبة في كليتك:",foundOne:"لقيت لك إعلان واحد مناسب في كليتك:",notFound:"دورت في إعلانات الكلية وملقيتش حاجة مطابقة دلوقتي. جرّب كلمة تانية.",
-howPost:"عشان تنشر إعلان: اضغط زر «نشر» تحت، ضيف صورة واحدة على الأقل، اختار النوع (بيع/تبديل/مجانًا)، اكتب العنوان والسعر والوصف، وبعدين «انشر الإعلان». إعلانك هيظهر لزمايلك في الكلية بس.",
+hello:"أهلًا {name}، قولي بتدوّر على إيه وأنا أجيبهولك من إعلانات كل الكليات.",
+foundN:"لقيت لك {n} إعلانات مناسبة:",foundOne:"لقيت لك إعلان واحد مناسب:",notFound:"دورت في إعلانات كل الكليات وملقيتش حاجة مطابقة دلوقتي. جرّب كلمة تانية.",
+howPost:"عشان تنشر إعلان: اضغط زر «نشر» تحت، ضيف صورة واحدة على الأقل، اختار النوع (بيع/تبديل/مجانًا)، اكتب العنوان والسعر والوصف، وبعدين «انشر الإعلان». إعلانك هيظهر لطلاب الجامعة كلهم.",
 howContact:"التواصل: افتح الإعلان وهتلاقي زر واتساب، بيفتح محادثة مع البائع برسالة جاهزة فيها اسم الإعلان. الدفع والتسليم وش لوش جوه الجامعة.",
-howFaculty:"انت بتشوف إعلانات الكلية بس، والكلية بتتحدد تلقائيًا من كود الجامعة بتاعك ومش بتتغير. ده عشان كل كلية ليها أدواتها واحتياجاتها.",
-howPrice:"الأسعار اللي بقولها من الإعلانات الموجودة فعلًا في الكلية دلوقتي.",
-fallback:"أقدر أساعدك تدور في إعلانات الكلية، أو أشرح لك النشر والتواصل. جرّب تسألني عن حاجة محتاجها.",
-cheapest:"أرخص إعلانات البيع في الكلية دلوقتي:",
-freeList:"الإعلانات المجانية في الكلية:",noFree:"مفيش إعلانات مجانية في الكلية دلوقتي.",
+howFaculty:"انت بتشوف إعلانات كل الكليات، وتقدر تفلتر بكليتك أو أي كلية من أيقونة الفلترة قبل «الكل». كليتك بتتحدد تلقائيًا من كود الجامعة ومش بتتغير.",
+howPrice:"الأسعار اللي بقولها من الإعلانات الموجودة فعلًا دلوقتي.",
+fallback:"أقدر أساعدك تدور في إعلانات كل الكليات، أو أشرح لك النشر والتواصل. جرّب تسألني عن حاجة محتاجها.",
+cheapest:"أرخص إعلانات البيع دلوقتي:",
+freeList:"الإعلانات المجانية:",noFree:"مفيش إعلانات مجانية دلوقتي.",
 footerUni:"جامعة المنصورة الأهلية",footerAddr:"مدينة جمصة — محافظة الدقهلية، جمهورية مصر العربية",
 footerRights:"© جميع الحقوق محفوظة لجامعة المنصورة الأهلية",
 footerNote:"SwapMNU — منصة تبادل طلاب الجامعة.",
@@ -127,7 +127,7 @@ const ICONS={
 const LS_SESSION="swapmnu_session_v1";
 let session=null,profile=null,booting=true;
 let view="home",profilePanel="",notifSnapshot=null,authTab="login",signupStep=1,signupInfo=null;
-let filters={q:"",cat:"all",type:"all",cond:"all",sort:"new"},chatLog=[],editingId="",postState={cat:"other",type:"sale",cond:"used"};
+let filters={q:"",fac:"all",cat:"all",type:"all",cond:"all",sort:"new"},chatLog=[],editingId="",postState={cat:"other",type:"sale",cond:"used"};
 let feed={items:[],cursor:null,hasMore:false,loading:false,error:"",seq:0,loaded:false};
 let favIds=new Set(),favCache=null,favLoading=false,favError="",favFilter="all",detailId="",detailPrev="home";
 let mineCache=null,mineLoading=false,mineFilter="all";
@@ -323,7 +323,7 @@ async function fetchListingsByIds(ids){
 function feedQuery(cursor){
  const u=me(),p=new URLSearchParams();
  p.set("select",LISTING_SELECT);
- p.set("faculty_id","eq."+u.fac);
+ if(filters.fac!=="all")p.set("faculty_id","eq."+filters.fac);
  p.set("status","eq.available");
  if(filters.type!=="all")p.set("type","eq."+filters.type);
  if(filters.cat!=="all")p.set("category","eq."+filters.cat);
@@ -454,7 +454,7 @@ function favsHtml(){
  return head+(favError&&!all.length?`<div class="empty"><span class="empty-ic">${ICONS.favs}</span><p>${esc(favError)}</p><button class="btn gold" onclick="loadFavs()">${t("retry")}</button></div>`
   :list.length?`<div class="grid">${list.map(cardHtml).join("")}</div>`
   :all.length?`<div class="empty"><span class="empty-ic">${ICONS.favs}</span><p>مفيش مفضلة في النوع ده.</p></div>`
-  :`<div class="empty"><span class="empty-ic">${ICONS.favs}</span><p>${t("noFavs")}</p><button class="btn gold" onclick="go('home')">تصفح إعلانات الكلية</button></div>`);
+  :`<div class="empty"><span class="empty-ic">${ICONS.favs}</span><p>${t("noFavs")}</p><button class="btn gold" onclick="go('home')">تصفح الإعلانات</button></div>`);
 }
 /* ---------- my listings ---------- */
 async function loadMine(){
@@ -659,12 +659,12 @@ function privacyHtml(){
   <section class="legal-head"><button type="button" class="page-back" onclick="${back}" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button><div><p class="page-kicker">SwapMNU</p><h1>الخصوصية وشروط الاستخدام</h1><p>آخر تحديث: 27 ديسمبر 2026</p></div></section>
   <article class="legal-card">
    <h2>إيه هي SwapMNU؟</h2>
-   <p>منصة تبادل لطلاب جامعة المنصورة الأهلية. كل طالب يشوف إعلانات كليته بس، والتواصل والدفع والتسليم بيتموا مباشرة بين الطلاب عبر واتساب وداخل الجامعة. SwapMNU مش طرف في البيع أو التبديل ومش بيستلم فلوس.</p>
+   <p>منصة تبادل لطلاب جامعة المنصورة الأهلية. كل طالب يشوف إعلانات كل الكليات ويقدر يفلتر بالكلية، والتواصل والدفع والتسليم بيتموا مباشرة بين الطلاب عبر واتساب وداخل الجامعة. SwapMNU مش طرف في البيع أو التبديل ومش بيستلم فلوس.</p>
    <h2>البيانات اللي بنجمعها</h2>
-   <ul><li>الاسم والكلية والقسم من كشف الجامعة، وكودك الجامعي بصورة مشفرة (HMAC) للتحقق من هويتك.</li><li>رقم واتساب اللي بتسجله، وبيظهر لطلاب كليتك لما يفتحوا إعلانك عشان يتواصلوا معاك.</li><li>إعلاناتك وصورها ووصفها وسعرها، والمفضلة، ووقت آخر قراءة للإشعارات.</li><li>جلسة الدخول على جهازك عشان تفضل مسجل دخولك.</li></ul>
+   <ul><li>الاسم والكلية والقسم من كشف الجامعة، وكودك الجامعي بصورة مشفرة (HMAC) للتحقق من هويتك.</li><li>رقم واتساب اللي بتسجله، وبيظهر لطلاب الجامعة لما يفتحوا إعلانك عشان يتواصلوا معاك.</li><li>إعلاناتك وصورها ووصفها وسعرها، والمفضلة، ووقت آخر قراءة للإشعارات.</li><li>جلسة الدخول على جهازك عشان تفضل مسجل دخولك.</li></ul>
    <p>مش بنطلب بيانات دفع، ومش بنبيع بياناتك، ومش بنعرض كودك الجامعي لزمايلك.</p>
    <h2>المساعد والذكاء الاصطناعي</h2>
-   <p>مساعد SwapMNU بيدور في إعلانات كليتك بس ومش بيخترع إعلانات. لو خدمة Gemini مفعلة، سؤالك وبيانات الإعلانات المرشحة ممكن تتبعت لGoogle لصياغة الرد، من غير اسمك أو كودك الجامعي أو رقمك. ما تكتبش بيانات حساسة في أسئلة المساعد.</p>
+   <p>مساعد SwapMNU بيدور في إعلانات كل الكليات ومش بيخترع إعلانات. لو خدمة Gemini مفعلة، سؤالك وبيانات الإعلانات المرشحة ممكن تتبعت لGoogle لصياغة الرد، من غير اسمك أو كودك الجامعي أو رقمك. ما تكتبش بيانات حساسة في أسئلة المساعد.</p>
    <h2>قواعد النشر والاستخدام</h2>
    <ul><li>انشر بس حاجات تملكها ومسموح بتداولها داخل الجامعة، بصور ووصف وسعر حقيقيين.</li><li>ممنوع الإعلانات المضللة أو المسيئة أو المخالفة لقواعد الجامعة والقانون، وممنوع انتحال شخصية أو استخدام كود طالب تاني.</li><li>حد أقصى 10 إعلانات نشطة و5 صور للإعلان. عدّل إعلانك أو علّمه «تم التبادل» أو احذفه لما يخلص.</li><li>قابل الطرف التاني في مكان آمن داخل الجامعة، وافحص الحاجة قبل الدفع. المنصة مش مسؤولة عن جودة الحاجة أو إتمام الاتفاق.</li></ul>
    <h2>الحذف والتواصل</h2>
@@ -861,11 +861,11 @@ function homeHtml(){
     </div>
     <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="شعار كلية ${esc(facName(u.fac))}" loading="eager" decoding="sync" width="96" height="96">
    </div>
-   <div class="searchrow"><span class="search-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><label class="sr-only" for="q">البحث في إعلانات الكلية</label><input id="q" type="search" maxlength="80" placeholder="دور على أداة أو كتاب..." value="${esc(filters.q)}" oninput="onSearch(this.value)"></div>
+   <div class="searchrow"><span class="search-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><label class="sr-only" for="q">البحث في إعلانات كل الكليات</label><input id="q" type="search" maxlength="80" placeholder="دور على أداة أو كتاب..." value="${esc(filters.q)}" oninput="onSearch(this.value)"></div>
   </section>
  <div class="chips filter-row">
+  <button class="chip filter-btn ${(filters.fac!=="all"||filters.cat!=="all"||filters.cond!=="all"||filters.sort!=="new")?"on":""}" onclick="openFilters()" aria-label="${t("filter")}">${ICONS.filter}${(filters.fac!=="all"||filters.cat!=="all"||filters.cond!=="all"||filters.sort!=="new")?'<i class="filter-dot"></i>':""}</button>
   ${chip("type","all",t("all"),"all")}${chip("type","sale",t("sale"),"sale")}${chip("type","swap",t("swap"),"swap")}${chip("type","free",t("free"),"free")}
-  <button class="chip filter-btn ${(filters.cat!=="all"||filters.cond!=="all"||filters.sort!=="new")?"on":""}" onclick="openFilters()">${ICONS.filter}<span>${t("filter")}</span>${(filters.cat!=="all"||filters.cond!=="all"||filters.sort!=="new")?'<i class="filter-dot"></i>':""}</button>
  </div>
  <div id="feed" aria-live="polite">${feedHtml()}</div>`;
 }
@@ -879,16 +879,18 @@ function setSheetFilter(group,val){filters[group]=val;render();openFilters();loa
 function openFilters(){
  const chip=(group,val,label,icon)=>`<button class="chip ${filters[group]===val?"on":""}" onclick="setSheetFilter('${group}','${val}')">${icon?ICONS[icon]:""}<span>${esc(label)}</span></button>`;
  openSheet(`<button class="close-x" onclick="closeSheet()" aria-label="إغلاق">✕</button><h2>${t("filter")}</h2>
+  <div class="chip-row-label">${t("faculty")}</div>
+  <div class="chips sheet-chips">${chip("fac","all","كل الكليات","all")}${FACULTIES.map(f=>chip("fac",String(f.id),f.ar,"uni")).join("")}</div>
   <div class="chip-row-label">${t("category")}</div>
   <div class="chips sheet-chips">${chip("cat","all",t("all"),"all")}${CATS.map(c=>chip("cat",c.id,c.ar,c.icon)).join("")}</div>
   <div class="chip-row-label">${t("condition")}</div>
   <div class="chips sheet-chips">${chip("cond","all",t("anyCond"),"all")}${chip("cond","new",t("condNew"),"condNew")}${chip("cond","like_new",t("condLike"),"condLike")}${chip("cond","used",t("condUsed"),"condUsed")}</div>
   <div class="chip-row-label">${t("sortBy")}</div>
   <div class="chips sheet-chips">${chip("sort","new",t("sortNew"),"sortNew")}${chip("sort","low",t("sortLow"),"sortLow")}${chip("sort","high",t("sortHigh"),"sortHigh")}</div>
-  <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="filters.cat='all';filters.cond='all';filters.sort='new';render();openFilters();loadFeed(true)">${t("resetFilters")}</button>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="filters.fac='all';filters.cat='all';filters.cond='all';filters.sort='new';render();openFilters();loadFeed(true)">${t("resetFilters")}</button>
   <button class="btn gold" onclick="closeSheet()">${t("showResults")}</button></div>`);
 }
-function clearFilters(){filters={q:"",cat:"all",type:"all",cond:"all",sort:"new"};render();loadFeed(true);}
+function clearFilters(){filters={q:"",fac:"all",cat:"all",type:"all",cond:"all",sort:"new"};render();loadFeed(true);}
 /* ---------- post / edit / publish ---------- */
 function setPostField(group,val,btn){
  const allowed={cat:CATS.map(c=>c.id),type:["sale","swap","free"],cond:["new","like_new","used"]};
@@ -1333,7 +1335,7 @@ async function localAssistantReply(q){
  if(has("انشر","أنشر","أبيع","ابيع","إعلان جديد","اعلان جديد"))return{who:"bot",text:t("howPost")};
  if(has("تواصل","واتساب","whatsapp","أكلم","اكلم"))return{who:"bot",text:t("howContact")};
  if(has("كلية","كليتي","ليه مش شايف"))return{who:"bot",text:t("howFaculty")};
- const u=me(),p=new URLSearchParams({select:LISTING_SELECT,faculty_id:"eq."+u.fac,
+ const u=me(),p=new URLSearchParams({select:LISTING_SELECT,
   status:"eq.available",order:"created_at.desc,id.desc",limit:"5"});
  if(has("مجان","ببلاش"))p.set("type","eq.free");
  else if(has("أرخص","ارخص","أقل سعر","اقل سعر")){p.set("type","eq.sale");p.set("order","price_egp.asc.nullslast,created_at.desc");p.set("limit","3");}
