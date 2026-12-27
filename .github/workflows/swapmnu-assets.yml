@@ -1,0 +1,44 @@
+name: SwapMNU assets decode
+
+on:
+  push:
+    paths:
+      - 'swapmnu-app/.assets-b64/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Decode base64 assets from manifest
+        run: |
+          set -euo pipefail
+          staging="swapmnu-app/.assets-b64"
+          if [ ! -f "$staging/manifest.txt" ]; then
+            echo "No manifest found; nothing to decode."
+            exit 0
+          fi
+          while read -r src target; do
+            [ -n "${src:-}" ] || continue
+            mkdir -p "swapmnu-app/$(dirname "$target")"
+            base64 -d "$staging/$src" > "swapmnu-app/$target"
+            echo "Decoded $src -> swapmnu-app/$target"
+          done < "$staging/manifest.txt"
+          rm -rf "$staging"
+
+      - name: Commit and push decoded assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "Decode SwapMNU assets"
+          git push
