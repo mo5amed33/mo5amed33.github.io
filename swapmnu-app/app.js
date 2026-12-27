@@ -555,11 +555,12 @@ async function openNotifications(){
  if(view==="notifications")render();
 }
 /* ---------- chrome + routing ---------- */
+function footerHtml(){return `<img class="flogo" src="${ASSETS.logo}" alt="شعار جامعة المنصورة الأهلية" loading="lazy" decoding="async" width="124" height="124"><div class="footer-name"><b>${t("footerUni")}</b></div><div class="footer-rule"></div><div>${t("footerAddr")}</div><div class="footer-links"><span class="mnu-ltr">info@mansnu.edu.eg</span><span class="mnu-ltr">01067705333</span><a href="https://www.mansnu.edu.eg" target="_blank" rel="noopener" class="mnu-ltr">mansnu.edu.eg</a></div><div>${t("footerRights")}</div><div class="muted">${t("footerNote")}</div>`;}
 function applyChrome(){
  document.documentElement.lang="ar";
  document.documentElement.dir="rtl";
  updateBell();
- $("footerBox").innerHTML=`<img class="flogo" src="${ASSETS.logo}" alt="شعار جامعة المنصورة الأهلية" loading="lazy" decoding="async" width="124" height="124"><div class="footer-name"><b>${t("footerUni")}</b></div><div class="footer-rule"></div><div>${t("footerAddr")}</div><div class="footer-links"><span class="mnu-ltr">info@mansnu.edu.eg</span><span class="mnu-ltr">01067705333</span><a href="https://www.mansnu.edu.eg" target="_blank" rel="noopener" class="mnu-ltr">mansnu.edu.eg</a></div><div>${t("footerRights")}</div><div class="muted">${t("footerNote")}</div>`;
+ $("footerBox").innerHTML=footerHtml();
  const nav=$("bottomNav");
  const hdr=$("appHeader");if(hdr)hdr.style.display=me()?"":"none";
  document.body.classList.toggle("auth-page",!me());
@@ -672,13 +673,7 @@ function authHtml(){
 <div class="card2"><h1>${authTab==="login"?"أهلًا بيك":"حساب جديد"}</h1>
 ${authTab==="signup"?`<div class="steps"><i class="${signupStep>=1?"on":""}"></i><i class="${signupStep>=2?"on":""}"></i><i class="${signupStep>=3?"on":""}"></i></div>`:""}
 ${authTab==="login"?loginForm:signupForm}</div>
-<div class="uni"><img src="${UNI_LOGO}" alt=""><span>${t("footerUni")}</span></div>
-<div class="foot-plain">
-<div>${t("footerAddr")}</div>
-<div class="foot-contact"><span>info@mansnu.edu.eg</span><span class="sep">·</span><span>01067705333</span><span class="sep">·</span><span>mansnu.edu.eg</span></div>
-<div>${t("footerRights")}</div>
-<div>${t("footerNote")}</div>
-</div>
+<footer class="auth-footer"><div class="fwrap">${footerHtml()}</div></footer>
 </div></div>`;
 }
 function showErr(msg){const e=$("authErr");if(e){e.textContent=msg;e.style.display="block";}}
@@ -833,15 +828,15 @@ function postHtml(edit){
     new listings use hidden defaults category="other" (عام) and
     condition="used" (مستعمل); editing keeps the listing's own values. */
  const l=edit||{title:"",desc:"",cat:"other",type:"sale",price:"",swapFor:"",cond:"used",photos:[]};
- photosData=(l.photos||[]).map(ph=>({src:ph.url||"",path:ph.path})).filter(p=>p.src).slice(0,5);
+ if(edit)photosData=(l.photos||[]).map(ph=>({src:ph.url||"",path:ph.path})).filter(p=>p.src).slice(0,5);
  postState={cat:CATS.some(c=>c.id===l.cat)?l.cat:"other",type:safeType(l.type),cond:["new","like_new","used"].includes(l.cond)?l.cond:"used"};
  const seg=(val,label)=>`<button type="button" class="seg-btn ${postState.type===val?"on":""}" aria-pressed="${postState.type===val}" onclick="setPostField('type','${val}',this)">${esc(label)}</button>`;
  return `<section class="pub-page">
   <section class="page-head pub-head"><div class="page-head-txt"><p class="page-kicker">${edit?"تعديل إعلان":"إعلان جديد"}</p><h1>${edit?"عدّل إعلانك":t("postTitle")}</h1></div><img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="شعار كلية ${esc(facName(u.fac))}" loading="eager" decoding="async" width="96" height="96"></section>
   <div class="pub-photos">
-   <input id="pPhoto" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp" multiple aria-label="ضيف صورة للإعلان">
+   <input id="pPhoto" class="sr-only" type="file" accept="image/*" multiple aria-label="ضيف صورة للإعلان">
    <div id="photoPrev"></div>
-   <p class="photo-hint">${t("photo")}</p>
+   <p class="photo-hint">${t("photo")}</p><div class="err" id="photoErr" role="alert" style="display:none"></div>
   </div>
   <div class="pub-seg" role="group" aria-label="${t("type")}">${seg("sale",t("sale"))}${seg("swap",t("swap"))}${seg("free",t("free"))}</div>
   <div class="pub-field"><label for="pTitle">${t("title")}</label><input id="pTitle" maxlength="80" placeholder="${t("titlePh")}" value="${esc(cleanText(l.title,80))}"></div>
@@ -1126,27 +1121,29 @@ async function photoMagicOk(file){try{const b=new Uint8Array(await file.slice(0,
  if(file.type==="image/png")return b[0]===0x89&&b[1]===0x50&&b[2]===0x4E&&b[3]===0x47;
  if(file.type==="image/webp")return String.fromCharCode(...b.slice(0,4))==="RIFF"&&String.fromCharCode(...b.slice(8,12))==="WEBP";
  return false;}catch(e){return false;}}
-function compressPhoto(file){return new Promise(resolve=>{const url=URL.createObjectURL(file);const img=new Image();
- img.onload=()=>{URL.revokeObjectURL(url);
-  if(!img.naturalWidth||!img.naturalHeight){resolve("");return;}
-  const encode=(max,q)=>{const scale=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
-   const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
-   const ctx=c.getContext("2d");if(!ctx)return "";ctx.drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q);};
-  let data=encode(900,.8);
-  if(data.length>420000)data=encode(700,.68);
-  if(data.length>420000)data=encode(540,.58);
-  resolve(safeImg(data));};
- img.onerror=()=>{URL.revokeObjectURL(url);resolve("");};img.src=url;});}
+async function compressPhoto(file){let src=null,url="";
+ try{if(window.createImageBitmap)src=await createImageBitmap(file);}catch(e){src=null;}
+ if(!src){url=URL.createObjectURL(file);src=await new Promise(res=>{const img=new Image();img.onload=()=>res(img);img.onerror=()=>res(null);img.src=url;});}
+ if(url)URL.revokeObjectURL(url);
+ const w=src&&(src.naturalWidth||src.width),h=src&&(src.naturalHeight||src.height);
+ if(!src||!w||!h)return "";
+ const encode=(max,q)=>{const scale=Math.min(1,max/Math.max(w,h));
+  const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
+  const ctx=c.getContext("2d");if(!ctx)return "";ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(src,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q);};
+ let data=encode(900,.8);
+ if(data.length>420000)data=encode(700,.68);
+ if(data.length>420000)data=encode(540,.58);
+ if(src.close)src.close();
+ return safeImg(data);}
+function photoErr(msg){const e=$("photoErr");if(e){e.textContent=msg;e.style.display=msg?"block":"none";}if(msg)toast(msg);}
 function attachPhoto(){renderPhotoPreviews();const inp=$("pPhoto");if(!inp)return;inp.addEventListener("change",async function(){
  const files=[...this.files];this.value="";
  if(files.length&&photosData.length+files.length>5)toast("الحد الأقصى 5 صور، هنضيف أول صور بس.");
  for(const f of files){
   if(photosData.length>=5)break;
-  if(!PHOTO_TYPES.includes(f.type)){toast("الصورة دي مش مدعومة. اختار JPG أو PNG أو WebP بس.");continue;}
-  if(f.size>PHOTO_MAX_BYTES){toast("الصورة أكبر من 8 ميجا. اختار صورة أصغر.");continue;}
-  if(!(await photoMagicOk(f))){toast("الملف ده مش صورة سليمة. اختار صورة تانية.");continue;}
-  const data=await compressPhoto(f);
-  if(data)photosData.push({src:data});else toast("ما قدرناش نقرا الصورة دي. جرّب صورة تانية.");
+  if(f.type&&!f.type.startsWith("image/")){photoErr("الملف ده مش صورة. اختار صورة من المعرض.");continue;}
+  const data=await compressPhoto(f).catch(()=>"");
+  if(data){photosData.push({src:data});photoErr("");}else photoErr("ما قدرناش نقرا الصورة دي. جرّب صورة تانية أو صوّرها سكرين شوت.");
  }
  renderPhotoPreviews();});}
 function carouselHtml(l){const photos=listingPhotos(l),alt=esc(cleanText(l.title,80));

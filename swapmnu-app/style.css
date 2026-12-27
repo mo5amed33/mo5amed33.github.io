@@ -988,3 +988,14 @@ body[data-view="assistant"].chat-focused:not(.kb-open) nav.bottom{display:block!
 footer .flogo{object-fit:contain;background:transparent}
 .footer-links{align-items:center}
 .footer-links>*{display:inline-flex;align-items:center;min-height:42px}
+
+/* Unified footer + kb nav + visible toast (Mohamed 2026-12-27) */
+body.auth-page footer.auth-footer{display:block!important;background:transparent;border:none;margin:52px 0 0;position:relative;z-index:2}
+body.auth-page footer.auth-footer .fwrap{max-width:720px;margin:0 auto;padding:26px 16px calc(28px + env(safe-area-inset-bottom));color:var(--muted-2);font-size:12.5px;line-height:1.9;text-align:center}
+body.auth-page footer.auth-footer .flogo{width:60px;height:60px;border:none;box-shadow:none;margin-bottom:6px;background:transparent;object-fit:contain}
+body.auth-page footer.auth-footer .footer-name b{color:var(--mnu-navy);font-size:15px;font-weight:900}
+body.auth-page footer.auth-footer .footer-rule{width:64px;height:3px;border-radius:99px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:10px auto 12px}
+body.auth-page footer.auth-footer a{color:var(--gold-dark);font-weight:800}
+body.auth-page footer.auth-footer .muted{color:var(--muted-2)}
+body.kb-open nav.bottom{display:none!important}
+body.kb-open .toast{bottom:auto;top:calc(12px + env(safe-area-inset-top))}
