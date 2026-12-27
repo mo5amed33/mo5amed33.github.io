@@ -959,3 +959,13 @@ body[data-view="profile"] footer{display:block;background:var(--cream);border-to
 body[data-view="profile"] .fwrap{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
 .seller-txt b,.seller-txt small,.account-who h2{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.6}
 .seller-card{align-items:flex-start}
+/* ===== Safe design fixes S1-S4,S6,S7,S11 (2026-12-27): no shape/color/layout change ===== */
+html{overflow-x:clip;scroll-padding-top:62px;scroll-padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+body{-webkit-tap-highlight-color:transparent;text-size-adjust:100%;-webkit-text-size-adjust:100%}
+img,svg,video,canvas{max-width:100%}
+button,a,input,textarea,select{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold-bright);outline-offset:2px}
+.chatbar:focus-within{border-color:var(--gold-bright)}
+body[data-view="assistant"] .chat{overflow-anchor:auto;scrollbar-gutter:stable}
+body[data-view="assistant"] .chatbar input{min-height:46px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

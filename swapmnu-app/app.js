@@ -1243,7 +1243,7 @@ function assistantHtml(){
   <div class="ai-head"><div class="spark" aria-hidden="true">${ICONS.assistant}</div><div class="ai-head-txt"><h2>${t("assistantName")}</h2><p>${t("assistantSub")}</p></div></div>
   <div class="chat" id="chatBox" aria-live="polite" aria-label="محادثة مساعد SwapMNU">${chatLog.map(m=>`<div class="msg-row ${m.who}"><div class="msg ${m.who}">${m.typing?'<span class="typing"><i></i><i></i><i></i></span>':esc(m.text)}</div>${m.items?m.items.map(id=>{const l=listingsById.get(id);return l?assistantCardHtml(l):"";}).join(""):""}</div>`).join("")}</div>
   <div class="ai-suggestions">${suggestions.map(q=>`<button type="button" class="chip ai-chip" onclick="askSuggestion('${q}')">${q}</button>`).join("")}</div>
-  <div class="chatbar"><label class="sr-only" for="chatInput">اكتب سؤالك لمساعد SwapMNU</label><input id="chatInput" maxlength="500" placeholder="${t("chatPh")}" onkeydown="if(event.key==='Enter')sendChat()">
+  <div class="chatbar"><label class="sr-only" for="chatInput">اكتب سؤالك لمساعد SwapMNU</label><input id="chatInput" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" maxlength="500" placeholder="${t("chatPh")}" onkeydown="if(event.key==='Enter')sendChat()">
   <button class="chat-send" onclick="sendChat()" aria-label="${t("send")}">${ICONS.send}</button></div></div>`;
 }
 function askSuggestion(q){
@@ -1282,10 +1282,10 @@ async function localAssistantReply(q){
 async function sendChat(){
  if(chatBusy)return;
  const inp=$("chatInput"),q=cleanText(inp.value,500);if(!q)return;
- chatBusy=true;
+ chatBusy=true;const keepFocus=document.activeElement===inp;
  chatLog.push({who:"me",text:q});
  chatLog.push({who:"bot",text:"",typing:true});
- render();scrollChat();
+ render();scrollChat();if(keepFocus){const n=$("chatInput");if(n)n.focus({preventScroll:true});syncVV();}
  let reply=null;
  try{
   const data=await fnCall("assistant",{message:q},true);
@@ -1300,7 +1300,7 @@ async function sendChat(){
  chatLog=chatLog.filter(m=>!m.typing);
  chatLog.push(reply);
  chatBusy=false;
- if(view==="assistant"){render();scrollChat();}
+ if(view==="assistant"){render();scrollChat();if(keepFocus){const n=$("chatInput");if(n)n.focus({preventScroll:true});syncVV();}}
 }
 /* ---------- assistant composer focus ----------
    No keyboard measurements: the 100dvh flex layout shrinks with the
@@ -1309,7 +1309,7 @@ async function sendChat(){
    only hides the bottom nav while typing on a phone. */
 function syncVV(){const vv=window.visualViewport;if(!vv)return;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty("--vvh",vv.height+"px");document.documentElement.style.setProperty("--vv-top",vv.offsetTop+"px");document.documentElement.style.setProperty("--kb",kb+"px");}
 if(window.visualViewport){visualViewport.addEventListener("resize",syncVV);visualViewport.addEventListener("scroll",syncVV);}
-window.addEventListener("resize",syncVV);syncVV();
+window.addEventListener("resize",syncVV);window.addEventListener("orientationchange",()=>setTimeout(syncVV,120));window.addEventListener("pageshow",syncVV);syncVV();
 document.addEventListener("focusin",e=>{
  if(e.target&&e.target.id==="chatInput"){
   document.body.classList.add("chat-focused");
