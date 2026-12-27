@@ -564,7 +564,7 @@ function applyChrome(){
  const hdr=$("appHeader");if(hdr)hdr.style.display=me()?"":"none";
  document.body.classList.toggle("auth-page",!me());
  if(me()){
-  nav.style.display=document.body.classList.contains("chat-focused")?"none":"block";
+  nav.style.display="block";
   const items=[["home",t("home")],["favs",t("favs")],["post",t("post")],["assistant",t("assistant")],["profile",t("profile")]];
   $("navWrap").innerHTML=items.map(([v,label])=>`<button class="${v}-btn ${view===v?"on":""}${v==="post"?" post-btn":""}" onclick="go('${v}')" aria-label="${esc(label)}" aria-current="${view===v?"page":"false"}"><span class="ic">${ICONS[v]}</span>${esc(label)}</button>`).join("");
  }else nav.style.display="none";
@@ -1307,13 +1307,13 @@ async function sendChat(){
    keyboard (interactive-widget=resizes-content) and the composer is
    in normal flow, so it stays visible above the keyboard. The class
    only hides the bottom nav while typing on a phone. */
-function syncVV(){const vv=window.visualViewport;if(!vv)return;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty("--vvh",vv.height+"px");document.documentElement.style.setProperty("--vv-top",vv.offsetTop+"px");document.documentElement.style.setProperty("--kb",kb+"px");}
+let maxVV=0;
+function syncVV(){const vv=window.visualViewport;if(!vv)return;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);if(!document.body.classList.contains("chat-focused"))maxVV=Math.max(maxVV,vv.height);const shrink=maxVV?maxVV-vv.height:0;const kbOpen=kb>100||shrink>100;document.body.classList.toggle("kb-open",kbOpen);document.documentElement.style.setProperty("--vvh",vv.height+"px");document.documentElement.style.setProperty("--vv-top",vv.offsetTop+"px");document.documentElement.style.setProperty("--kb",kb+"px");if(kbOpen)scrollChat();}
 if(window.visualViewport){visualViewport.addEventListener("resize",syncVV);visualViewport.addEventListener("scroll",syncVV);}
-window.addEventListener("resize",syncVV);window.addEventListener("orientationchange",()=>setTimeout(syncVV,120));window.addEventListener("pageshow",syncVV);syncVV();
+window.addEventListener("resize",syncVV);window.addEventListener("orientationchange",()=>{maxVV=0;setTimeout(syncVV,120)});window.addEventListener("pageshow",syncVV);syncVV();
 document.addEventListener("focusin",e=>{
  if(e.target&&e.target.id==="chatInput"){
   document.body.classList.add("chat-focused");
-  const nav=$("bottomNav");if(nav)nav.style.display="none";
   syncVV();
   [50,150,300,500,800].forEach(ms=>setTimeout(()=>{syncVV();scrollChat();},ms));
  }
@@ -1322,9 +1322,8 @@ document.addEventListener("focusout",e=>{
  if(e.target&&e.target.id==="chatInput"){
   setTimeout(()=>{
    if(!document.activeElement||document.activeElement.id!=="chatInput"){
-    document.body.classList.remove("chat-focused");
-    document.documentElement.style.setProperty("--kb","0px");
-    const nav=$("bottomNav");if(nav&&me())nav.style.display="block";
+    document.body.classList.remove("chat-focused","kb-open");
+    document.documentElement.style.setProperty("--kb","0px");syncVV();
    }
   },0);
  }

@@ -969,3 +969,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 body[data-view="assistant"] .chat{overflow-anchor:auto;scrollbar-gutter:stable}
 body[data-view="assistant"] .chatbar input{min-height:46px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Assistant keyboard v5 (Mohamed 2026-12-27): composer in flow at
+   bottom of visual-viewport-pinned body = stuck to keyboard, no
+   fixed --kb double offset. Navy nav hides only while keyboard is
+   actually open (.kb-open from visualViewport), so closing keyboard
+   with back button brings nav back even if input stays focused. */
+body[data-view="assistant"].chat-focused .chatbar,body[data-view="assistant"].kb-open .chatbar{position:static;left:auto;right:auto;bottom:auto;transform:none;width:auto;max-width:none;margin:10px 0 0;z-index:auto}
+body[data-view="assistant"].kb-open nav.bottom{display:none!important}
+body[data-view="assistant"]:not(.kb-open) nav.bottom{display:block}
+body[data-view="assistant"].kb-open .chat-screen{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+body[data-view="assistant"]:not(.kb-open) .chat-screen{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+body[data-view="assistant"].kb-open .ai-suggestions{display:none}
+body[data-view="assistant"].chat-focused:not(.kb-open) nav.bottom{display:block!important}
