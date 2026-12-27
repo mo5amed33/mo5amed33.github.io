@@ -127,7 +127,7 @@ const ICONS={
 const LS_SESSION="swapmnu_session_v1";
 let session=null,profile=null,booting=true;
 let view="home",profilePanel="",notifSnapshot=null,authTab="login",signupStep=1,signupInfo=null;
-let filters={q:"",fac:"all",cat:"all",type:"all",cond:"all",sort:"new"},chatLog=[],editingId="",postState={cat:"other",type:"sale",cond:"used"};
+let filters={q:"",fac:"all",cat:"all",type:"all",cond:"all",sort:"new"},chatLog=[],editingId="",postState={cat:"",type:"sale",cond:""};
 let feed={items:[],cursor:null,hasMore:false,loading:false,error:"",seq:0,loaded:false};
 let favIds=new Set(),favCache=null,favLoading=false,favError="",favFilter="all",detailId="",detailPrev="home";
 let mineCache=null,mineLoading=false,mineFilter="all";
@@ -596,7 +596,7 @@ async function markAllRead(){
 }
 async function openNotifications(){
  if(!me())return;
- view="notifications";notifSnapshot=null;render();window.scrollTo({top:0});
+ view="notifications";history.replaceState(null,"","#notifications");notifSnapshot=null;render();window.scrollTo({top:0});
  try{
   const p=new URLSearchParams({select:LISTING_SELECT,faculty_id:"eq."+me().fac,
    seller_id:"neq."+me().id,status:"eq.available",
@@ -609,7 +609,7 @@ async function openNotifications(){
  if(view==="notifications")render();
 }
 /* ---------- chrome + routing ---------- */
-function footerHtml(){return `<img class="flogo" src="${ASSETS.logo}" alt="شعار جامعة المنصورة الأهلية" loading="lazy" decoding="async" width="124" height="124"><div class="footer-name"><b>${t("footerUni")}</b></div><div class="footer-rule"></div><div>${t("footerAddr")}</div><div class="footer-links"><span class="mnu-ltr">info@mansnu.edu.eg</span><span class="mnu-ltr">01067705333</span><a href="https://www.mansnu.edu.eg" target="_blank" rel="noopener" class="mnu-ltr">mansnu.edu.eg</a></div><div class="footer-legal"><button type="button" onclick="go('privacy')">الخصوصية وشروط الاستخدام</button></div><div>${t("footerRights")}</div><div class="muted">${t("footerNote")}</div>`;}
+function footerHtml(){return `<img class="flogo" src="img/uni-logo.png" alt="شعار جامعة المنصورة الأهلية" loading="lazy" decoding="async" width="124" height="124"><div class="footer-name"><b>${t("footerUni")}</b></div><div class="footer-rule"></div><div>${t("footerAddr")}</div><div class="footer-links"><span class="mnu-ltr">info@mansnu.edu.eg</span><span class="mnu-ltr">01067705333</span><a href="https://www.mansnu.edu.eg" target="_blank" rel="noopener" class="mnu-ltr">mansnu.edu.eg</a></div><div class="footer-legal"><button type="button" onclick="go('privacy')">الخصوصية وشروط الاستخدام</button></div><div>${t("footerRights")}</div><div class="muted">${t("footerNote")}</div>`;}
 function applyChrome(){
  document.documentElement.lang="ar";
  document.documentElement.dir="rtl";
@@ -625,7 +625,7 @@ function applyChrome(){
  }else nav.style.display="none";
 }
 function go(v){
- view=v;
+ view=v;history.replaceState(null,"","#"+v);
  if(v==="profile")profilePanel="";
  if(v==="post")editingId="";
  render();window.scrollTo({top:0});
@@ -633,7 +633,7 @@ function go(v){
  else if(v==="favs")loadFavs();
  else if(v==="profile"){loadMine();loadAccountStats();}
 }
-function openPanel(p){view="profile";profilePanel=p;render();window.scrollTo({top:0});if(p==="listings")loadMine();}
+function openPanel(p){view="profile";profilePanel=p;history.replaceState(null,"","#profile/"+p);render();window.scrollTo({top:0});if(p==="listings")loadMine();}
 function render(){
  document.documentElement.style.setProperty("--sbw",Math.max(0,innerWidth-document.documentElement.clientWidth)+"px");
  document.body.dataset.view=me()?view:(view==="privacy"?"privacy":"auth");
@@ -775,11 +775,12 @@ async function loadProfile(){
   role:row.role||"student",seenAt:row.notifications_seen_at};
 }
 async function afterLogin(){
- booting=false;view="home";profilePanel="";chatLog=[];
+ booting=false;const h=location.hash.slice(1);view=["home","favs","post","assistant","profile","notifications","privacy"].includes(h.split("/")[0])?h.split("/")[0]:"home";profilePanel=view==="profile"?(h.split("/")[1]||""):"";chatLog=[];
  feed={items:[],cursor:null,hasMore:false,loading:false,error:"",seq:feed.seq+1,loaded:false};
  favCache=null;mineCache=null;accountStats=null;notifSnapshot=null;
  render();
  loadFeed(true);loadFavIds();startNotifPolling();
+ if(view==="favs")loadFavs();else if(view==="profile"){loadMine();loadAccountStats();}else if(view==="notifications")openNotifications();
  if(location.hash.startsWith("#item="))openDetail(location.hash.slice(6));
 }
 async function doLogin(){
@@ -907,9 +908,9 @@ function postHtml(edit){
  const u=me();
  /* Category and condition are chosen by the seller (Mohamed 2026-12-27);
     new listings default to category="other", condition="used". */
- const l=edit||{title:"",desc:"",cat:"other",type:"sale",price:"",swapFor:"",cond:"used",photos:[]};
+ const l=edit||{title:"",desc:"",cat:"",type:"sale",price:"",swapFor:"",cond:"",photos:[]};
  if(edit)photosData=(l.photos||[]).map(ph=>({src:ph.url||"",path:ph.path})).filter(p=>p.src).slice(0,5);
- postState={cat:CATS.some(c=>c.id===l.cat)?l.cat:"other",type:safeType(l.type),cond:["new","like_new","used"].includes(l.cond)?l.cond:"used"};
+ postState={cat:CATS.some(c=>c.id===l.cat)?l.cat:"",type:safeType(l.type),cond:["new","like_new","used"].includes(l.cond)?l.cond:""};
  const seg=(val,label)=>`<button type="button" class="seg-btn ${postState.type===val?"on":""}" aria-pressed="${postState.type===val}" onclick="setPostField('type','${val}',this)">${esc(label)}</button>`;
  return `<section class="pub-page">
   <section class="page-head pub-head"><div class="page-head-txt"><p class="page-kicker">${edit?"تعديل إعلان":"إعلان جديد"}</p><h1>${edit?"عدّل إعلانك":t("postTitle")}</h1></div><img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="شعار كلية ${esc(facName(u.fac))}" loading="eager" decoding="async" width="96" height="96"></section>
@@ -982,8 +983,8 @@ async function publishListing(){
  if(!photos.length){fail(t("needPhoto"));return;}
  if(title.length<3||!desc||(type==="swap"&&!swapFor)){fail(t("fillAll"));return;}
  if(type==="sale"&&(!Number.isFinite(price)||price<=0||price>1000000)){fail("اكتب سعر صحيح أكبر من صفر وحتى 1,000,000 جنيه.");return;}
- const cat=CATS.some(c=>c.id===postState.cat)?postState.cat:"other";
- const cond=["new","like_new","used"].includes(postState.cond)?postState.cond:"used";
+ const cat=postState.cat,cond=postState.cond;
+ if(!CATS.some(c=>c.id===cat)||!["new","like_new","used"].includes(cond)){fail("اختار التصنيف وحالة الحاجة الأول.");return;}
  const fields={title,description:desc,category:cat,type,
   price_egp:type==="sale"?safePrice(price):null,
   swap_for:type==="swap"?swapFor:null,condition:cond};

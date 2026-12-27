@@ -504,7 +504,8 @@ nav.bottom .nwrap button svg{width:23px;height:23px;fill:none;stroke:currentColo
 nav.bottom .nwrap button.on{color:var(--mnu-white)}
 nav.bottom .nwrap button.on .ic{background:#FBE3AC;color:var(--mnu-navy)}
 nav.bottom .nwrap button.on svg{fill:none}
-nav.bottom .nwrap button[data-nav="assistant"] .ic,nav.bottom .nwrap button.assistant-btn .ic{color:var(--gold-bright)}
+nav.bottom .nwrap button.assistant-btn .ic{color:inherit}
+nav.bottom .nwrap button.assistant-btn.on .ic{color:var(--mnu-navy)}
 @media(min-width:701px){body[data-view="home"] main{padding-inline:24px}
 nav.bottom{left:50%;right:auto;transform:translateX(-50%);width:min(640px,calc(100% - 28px))}}
 @media(max-width:430px){header .brand-mark svg,body.home-hero .brand-mark svg{width:132px;height:40px}
@@ -1037,3 +1038,7 @@ body[data-view="home"] .filter-row .chip.filter-btn svg{display:block!important;
 /* Part B audit fix: WhatsApp icon inside detail contact button */
 .wa-btn .wa-ic{display:inline-grid;place-items:center;flex:none}
 .wa-btn .wa-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* review fixes: bottom bar never covers content/footer */
+body:not(.auth-page) footer{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
+body[data-view="profile"] main{padding-bottom:24px}
