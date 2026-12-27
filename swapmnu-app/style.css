@@ -789,7 +789,7 @@ body[data-view="home"] .searchrow input::placeholder,.pub-field input::placehold
 .account-menu button.danger-row .m-ic{background:#FDECEA;color:#D92D20}
 .account-menu button:active{background:#FBF6EA}
 /* Account footer = login footer (global footerBox), on cream; hidden in sub-panels */
-body[data-view="home"] .filter-row .chip svg,body[data-view="post"] footer,.account-card::after,body[data-view="profile"][data-panel="listings"] footer,body[data-view="profile"][data-panel="account"] footer{display:none}
+body[data-view="home"] .filter-row .chip:not(.filter-btn) svg,body[data-view="post"] footer,.account-card::after,body[data-view="profile"][data-panel="listings"] footer,body[data-view="profile"][data-panel="account"] footer{display:none}
 body[data-view="profile"] main{padding-bottom:10px}
 body[data-view="profile"] .fwrap{max-width:720px;padding:26px 16px calc(128px + env(safe-area-inset-bottom));color:var(--muted-2);font-size:12.5px;line-height:1.9}
 body[data-view="profile"] footer .flogo{width:60px;height:60px;border:none;box-shadow:none;margin-bottom:6px;background:transparent}
@@ -1031,3 +1031,5 @@ body.auth-page .auth-input input.code-input{direction:ltr;text-align:left;paddin
 body[data-view="privacy"] footer{display:block}
 
 .sheet-title{display:flex;align-items:center;gap:9px}.sheet-title-ic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--mnu-navy,#0A2145);color:#F0A91B;flex:none}.sheet-title-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+body[data-view="home"] .filter-row .chip.filter-btn svg{display:block!important;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
