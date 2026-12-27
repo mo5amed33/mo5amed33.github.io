@@ -982,3 +982,9 @@ body[data-view="assistant"].kb-open .chat-screen{padding-bottom:calc(8px + env(s
 body[data-view="assistant"]:not(.kb-open) .chat-screen{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
 body[data-view="assistant"].kb-open .ai-suggestions{display:none}
 body[data-view="assistant"].chat-focused:not(.kb-open) nav.bottom{display:block!important}
+
+/* Logo/footer contain fixes (DeepSeek 2026-12-27): faculty/university crests never crop; footer links align. */
+.confirm-box img{object-fit:contain;background:transparent}
+footer .flogo{object-fit:contain;background:transparent}
+.footer-links{align-items:center}
+.footer-links>*{display:inline-flex;align-items:center;min-height:42px}
