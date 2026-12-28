@@ -1067,3 +1067,11 @@ header{contain:none!important}
 main,article.card,.msg{animation:none!important;transition:none!important}
 body{background:var(--cream)}
 main{background:var(--cream)}
+
+/* Fixed image frames 2026-12-28: tall images scale inside, never expand */
+.card-photo,.photo-thumb,.my-photo{overflow:hidden}
+.card-photo img,.photo-thumb img,.my-photo img,.thumb img{width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important}
+.detail-media{height:240px!important;max-height:240px!important;aspect-ratio:auto!important;overflow:hidden!important}
+.detail-media .carousel,.detail-media .carousel-track,.detail-media .carousel-slide{height:240px!important;max-height:240px!important}
+.detail-media .detail-photo,.detail-media .carousel-slide img{width:100%!important;height:240px!important;max-height:240px!important;object-fit:contain!important}
+@media(min-width:700px){.detail-media,.detail-media .carousel,.detail-media .carousel-track,.detail-media .carousel-slide,.detail-media .detail-photo,.detail-media .carousel-slide img{height:320px!important;max-height:320px!important}}
