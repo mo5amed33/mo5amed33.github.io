@@ -3,7 +3,7 @@
    cache only as offline fallback). Images/fonts/icons = cache-first
    (immutable-ish assets). Supabase/API/auth requests are NEVER cached. */
 "use strict";
-const VERSION = "swapmnu-v20261228topbar2";
+const VERSION = "swapmnu-v20261228topbar3";
 const ASSET_CACHE = VERSION + "-assets";
 const PAGE_CACHE = VERSION + "-pages";
 self.addEventListener("install", (event) => { event.waitUntil(self.skipWaiting()); });
