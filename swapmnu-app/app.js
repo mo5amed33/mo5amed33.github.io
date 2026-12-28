@@ -418,6 +418,7 @@ async function loadFavIds(){
 }
 async function loadFavs(){
  if(!me())return;
+ if(!favIds.size)await loadFavIds();
  favLoading=true;favError="";if(view==="favs")render();
  try{
   const ids=[...favIds];
@@ -564,8 +565,8 @@ function startNotifPolling(){
 function relTime(ts){
  const d=Date.now()-(ts||0);
  if(d<60e3)return "دلوقتي";
- if(d<3600e3){const m=Math.floor(d/60e3);return m===1?"منذ دقيقة":"منذ "+m+" دقيقة";}
- if(d<86400e3){const h=Math.floor(d/3600e3);return h===1?"منذ ساعة":h===2?"منذ ساعتين":"منذ "+h+" ساعة";}
+ if(d<3600e3){const m=Math.floor(d/60e3);return m===1?"منذ دقيقة":m===2?"منذ دقيقتين":m<=10?"منذ "+m+" دقائق":"منذ "+m+" دقيقة";}
+ if(d<86400e3){const h=Math.floor(d/3600e3);return h===1?"منذ ساعة":h===2?"منذ ساعتين":h<=10?"منذ "+h+" ساعات":"منذ "+h+" ساعة";}
  if(d<2*86400e3)return "أمس";
  const days=Math.floor(d/86400e3);if(days===2)return "منذ يومين";if(days===7)return "منذ أسبوع";if(days>7&&days%7===0)return "منذ "+(days/7)+" أسابيع";return "منذ "+days+" يوم";
 }
@@ -627,7 +628,7 @@ function applyChrome(){
 function go(v){
  view=v;history.replaceState(null,"","#"+v);
  if(v==="profile")profilePanel="";
- if(v==="post")editingId="";
+ if(v==="post"){editingId="";photosData=[];}
  render();window.scrollTo({top:0});
  if(v==="home")loadFeed(true);
  else if(v==="favs")loadFavs();
@@ -657,14 +658,14 @@ function render(){
 
 /* ---------- privacy + terms ---------- */
 function privacyHtml(){
- const back=me()?"go('profile')":"view='home';render()";
+ const back=me()?"go('profile')":"history.replaceState(null,'',location.pathname+location.search);view='home';render()";
  return `<section class="legal-page">
   <section class="legal-head"><button type="button" class="page-back" onclick="${back}" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button><div><p class="page-kicker">SwapMNU</p><h1>الخصوصية وشروط الاستخدام</h1><p>آخر تحديث: 27 ديسمبر 2026</p></div></section>
   <article class="legal-card">
    <h2>إيه هي SwapMNU؟</h2>
    <p>منصة تبادل لطلاب جامعة المنصورة الأهلية. كل طالب يشوف إعلانات كل الكليات ويقدر يفلتر بالكلية، والتواصل والدفع والتسليم بيتموا مباشرة بين الطلاب عبر واتساب وداخل الجامعة. SwapMNU مش طرف في البيع أو التبديل ومش بيستلم فلوس.</p>
    <h2>البيانات اللي بنجمعها</h2>
-   <ul><li>الاسم والكلية والقسم من كشف الجامعة، وكودك الجامعي بصورة مشفرة (HMAC) للتحقق من هويتك.</li><li>رقم واتساب اللي بتسجله، وبيظهر لطلاب الجامعة لما يفتحوا إعلانك عشان يتواصلوا معاك.</li><li>إعلاناتك وصورها ووصفها وسعرها، والمفضلة، ووقت آخر قراءة للإشعارات.</li><li>جلسة الدخول على جهازك عشان تفضل مسجل دخولك.</li></ul>
+   <ul><li>الاسم والكلية والقسم من كشف الجامعة، وكودك الجامعي للتحقق من هويتك: كشف الجامعة محفوظ بصورة مشفرة (HMAC)، وكودك في حسابك بيظهر لك انت بس ومقنّع في بيانات الحساب.</li><li>رقم واتساب اللي بتسجله، وبيظهر لطلاب الجامعة لما يفتحوا إعلانك عشان يتواصلوا معاك.</li><li>إعلاناتك وصورها ووصفها وسعرها، والمفضلة، ووقت آخر قراءة للإشعارات.</li><li>جلسة الدخول على جهازك عشان تفضل مسجل دخولك.</li></ul>
    <p>مش بنطلب بيانات دفع، ومش بنبيع بياناتك، ومش بنعرض كودك الجامعي لزمايلك.</p>
    <h2>المساعد والذكاء الاصطناعي</h2>
    <p>مساعد SwapMNU بيدور في إعلانات كل الكليات ومش بيخترع إعلانات. لو خدمة Gemini مفعلة، سؤالك وبيانات الإعلانات المرشحة ممكن تتبعت لGoogle لصياغة الرد، من غير اسمك أو كودك الجامعي أو رقمك. ما تكتبش بيانات حساسة في أسئلة المساعد.</p>
@@ -683,14 +684,14 @@ function authHtml(){
  const lockIcon='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
  const eyeIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>';
  const field=(id,label,icon,attrs)=>`<div class="auth-field"><label for="${id}">${label}</label><div class="auth-input">${icon}<input id="${id}" ${attrs}>${attrs.includes('type="password"')?`<button type="button" class="eye-btn" onclick="togglePass('${id}',this)" aria-label="إظهار كلمة المرور" aria-pressed="false">${eyeIcon}</button>`:""}</div></div>`;
- const loginForm=field("liCode","الكود الجامعي",codeIcon,'maxlength="20" autocomplete="username" dir="ltr" inputmode="text" autocapitalize="characters" spellcheck="false" class="code-input"')
-  +field("liPass",t("password"),lockIcon,'type="password" maxlength="72" autocomplete="current-password"')
+ const loginForm=field("liCode","الكود الجامعي",codeIcon,'maxlength="20" autocomplete="username" dir="ltr" inputmode="text" autocapitalize="characters" spellcheck="false" class="code-input" onkeydown="if(event.key===\'Enter\')doLogin()"')
+  +field("liPass",t("password"),lockIcon,'type="password" maxlength="72" autocomplete="current-password" onkeydown="if(event.key===\'Enter\')doLogin()"')
   +`<button type="button" class="forgot" onclick="showErr('تواصل مع إدارة SwapMNU من رقم الواتساب المسجل عشان نصفّر كلمة المرور.')">نسيت كلمة المرور؟</button><div class="err" id="authErr" role="alert"></div>`
   +`<button class="btn auth-btn" id="authBtn" onclick="doLogin()">${t("loginBtn")}</button>`
   +`<div class="alt">لسه ما عندكش حساب؟ <button type="button" onclick="authTab='signup';signupStep=1;signupInfo=null;render()">إنشاء حساب جديد</button></div>`;
  let signupForm="";
  if(signupStep===1){
-  signupForm=field("suCode","الكود الجامعي",codeIcon,'maxlength="20" autocomplete="username" dir="ltr" inputmode="text" autocapitalize="characters" spellcheck="false" class="code-input"')
+  signupForm=field("suCode","الكود الجامعي",codeIcon,'maxlength="20" autocomplete="username" dir="ltr" inputmode="text" autocapitalize="characters" spellcheck="false" class="code-input" onkeydown="if(event.key===\'Enter\')signupCheck()"')
    +`<div class="err" id="authErr" role="alert"></div><button class="btn auth-btn" id="authBtn" onclick="signupCheck()">${t("next")}</button>`
    +`<div class="alt">عندك حساب؟ <button type="button" onclick="authTab='login';render()">تسجيل الدخول</button></div>`;
  }else if(signupStep===2&&signupInfo){
@@ -704,7 +705,7 @@ function authHtml(){
  }else{
   signupForm=field("suPass",t("password"),lockIcon,'type="password" maxlength="72" autocomplete="new-password"')
    +field("suPass2",t("password2"),lockIcon,'type="password" maxlength="72" autocomplete="new-password"')
-   +field("suWa",t("whatsapp"),codeIcon,'type="tel" maxlength="15" inputmode="tel" autocomplete="tel" required pattern="(?:\+?20)?01[0125][0-9]{8}" placeholder="01xxxxxxxxx"')
+   +field("suWa",t("whatsapp"),codeIcon,'type="tel" maxlength="15" inputmode="tel" autocomplete="tel" required pattern="(?:\+?20)?01[0125][0-9]{8}" placeholder="01xxxxxxxxx" onkeydown="if(event.key===\'Enter\')signupFinish()"')
    +`<div class="err" id="authErr" role="alert"></div><div style="height:14px"></div>`
    +`<div class="row"><button class="btn ghost" onclick="signupStep=2;render()">${t("back")}</button>`
    +`<button class="btn auth-btn" id="authBtn" onclick="signupFinish()">${t("createAccount")}</button></div>`;
@@ -865,7 +866,7 @@ function homeHtml(){
     </div>
     <img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="شعار كلية ${esc(facName(u.fac))}" loading="eager" decoding="sync" width="96" height="96">
    </div>
-   <div class="searchrow"><span class="search-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><label class="sr-only" for="q">البحث في إعلانات كل الكليات</label><input id="q" type="search" maxlength="80" placeholder="دور على أداة أو كتاب..." value="${esc(filters.q)}" oninput="onSearch(this.value)"></div>
+   <div class="searchrow"><span class="search-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><label class="sr-only" for="q">البحث في إعلانات كل الكليات</label><input id="q" type="search" maxlength="80" placeholder="دور على أداة، كتاب، بالطو…" value="${esc(filters.q)}" oninput="onSearch(this.value)"></div>
   </section>
  <div class="chips filter-row">
   <button class="chip filter-btn ${(filters.fac!=="all"||filters.cat!=="all"||filters.cond!=="all"||filters.sort!=="new")?"on":""}" onclick="openFilters()" aria-label="${t("filter")}">${ICONS.filter}${(filters.fac!=="all"||filters.cat!=="all"||filters.cond!=="all"||filters.sort!=="new")?'<i class="filter-dot"></i>':""}</button>
@@ -1236,7 +1237,11 @@ function carouselHtml(l){const photos=listingPhotos(l),alt=esc(cleanText(l.title
  return `<div class="carousel"><div class="carousel-track" onscroll="carouselDots(this)">${photos.map((src,i)=>`<div class="carousel-slide"><img src="${src}" alt="${alt} — صورة ${i+1}" loading="lazy" decoding="async" width="800" height="500"></div>`).join("")}</div><button class="carousel-btn prev" onclick="carouselGo(this,1)" aria-label="الصورة السابقة">›</button><button class="carousel-btn next" onclick="carouselGo(this,-1)" aria-label="الصورة التالية">‹</button><div class="carousel-dots">${photos.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div></div>`;}
 function carouselGo(btn,dir){const track=btn.parentElement.querySelector(".carousel-track");track.scrollBy({left:dir*track.clientWidth,behavior:"smooth"});}
 function carouselDots(track){const i=Math.round(Math.abs(track.scrollLeft)/track.clientWidth);track.parentElement.querySelectorAll(".carousel-dots i").forEach((d,j)=>d.classList.toggle("on",j===i));}
-async function deleteListing(id){
+function deleteListing(id){
+ if(!safeId(id))return;
+ openSheet(`<div class="logout-sheet" role="alertdialog" aria-labelledby="delTitle"><span class="logout-handle" aria-hidden="true"></span><span class="logout-ic">${ICONS.trash}</span><h2 id="delTitle">حذف الإعلان؟</h2><p>الإعلان هيتحذف نهائيًا ومش هتقدر ترجعه.</p><div class="logout-actions"><button type="button" class="logout-cancel" onclick="closeSheet()">إلغاء</button><button type="button" class="logout-confirm" onclick="closeSheet();doDeleteListing(\'${id}\')">حذف</button></div></div>`);
+}
+async function doDeleteListing(id){
  if(!safeId(id))return;
  const l=listingsById.get(id);
  try{
@@ -1280,6 +1285,7 @@ function detailHtml(){
     <span class="d-badge">${condName(l.cond)}</span>
     <span class="d-badge">${esc(facName(l.fac))}${l.dept?" · "+esc(l.dept):""}</span>
    </div>
+   ${l.type==="swap"&&l.swapFor?`<p class="detail-desc"><b>${t("swapFor")}:</b> ${esc(cleanText(l.swapFor,80))}</p>`:""}
    ${l.desc?`<p class="detail-desc">${esc(cleanDesc(l.desc,1000))}</p>`:""}
    <div class="seller-card">
     <span class="seller-ava" aria-hidden="true">${initial}</span>
@@ -1319,7 +1325,7 @@ function assistantCardHtml(l){
 function assistantHtml(){
  const u=me();
  if(!chatLog.length)chatLog=[{who:"bot",text:t("hello").replace("{name}",cleanText(u.name,60).split(" ")[0]).replace("{fac}",facName(u.fac))}];
- const suggestions=["كتب مجانًا","أدوات رسم","لاب كوت","ملخصات"];
+ const suggestions=["كتب مجانًا","أدوات رسم","بالطو","ملخصات"];
  return `<div class="chat-screen">
   <div class="ai-head"><div class="spark" aria-hidden="true">${ICONS.assistant}</div><div class="ai-head-txt"><h2>${t("assistantName")}</h2><p>${t("assistantSub")}</p></div></div>
   <div class="chat" id="chatBox" aria-live="polite" aria-label="محادثة مساعد SwapMNU">${chatLog.map(m=>`<div class="msg-row ${m.who}"><div class="msg ${m.who}">${m.typing?'<span class="typing"><i></i><i></i><i></i></span>':esc(m.text)}</div>${m.items?m.items.map(id=>{const l=listingsById.get(id);return l?assistantCardHtml(l):"";}).join(""):""}</div>`).join("")}</div>
