@@ -1046,3 +1046,8 @@ body[data-view="profile"] main{padding-bottom:24px}
 /* Top bar glitch fix 2026-12-28: static pattern, no rotated SVG layers */
 header .top-art{display:none!important}
 header,body.home-hero header{background-color:var(--mnu-navy);background-image:repeating-linear-gradient(115deg,rgba(240,169,27,.05) 0 1px,transparent 1px 26px),repeating-linear-gradient(25deg,rgba(157,184,221,.05) 0 1px,transparent 1px 34px);transform:translateZ(0);backface-visibility:hidden;will-change:auto}
+
+/* Detail image fit 2026-12-28 */
+.detail-media .detail-photo,.detail-media .carousel-slide img{aspect-ratio:auto;height:min(62vw,340px);max-height:340px;object-fit:contain;background:#E9E2D2}
+.detail-media .thumb{height:min(62vw,340px)!important}
+.detail-media .thumb svg{width:56px;height:56px}
