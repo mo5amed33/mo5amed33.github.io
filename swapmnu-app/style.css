@@ -1042,3 +1042,7 @@ body[data-view="home"] .filter-row .chip.filter-btn svg{display:block!important;
 /* review fixes: bottom bar never covers content/footer */
 body:not(.auth-page) footer{padding-bottom:calc(128px + env(safe-area-inset-bottom))}
 body[data-view="profile"] main{padding-bottom:24px}
+
+/* Top bar glitch fix 2026-12-28: static pattern, no rotated SVG layers */
+header .top-art{display:none!important}
+header,body.home-hero header{background-color:var(--mnu-navy);background-image:repeating-linear-gradient(115deg,rgba(240,169,27,.05) 0 1px,transparent 1px 26px),repeating-linear-gradient(25deg,rgba(157,184,221,.05) 0 1px,transparent 1px 34px);transform:translateZ(0);backface-visibility:hidden;will-change:auto}
