@@ -626,10 +626,10 @@ function applyChrome(){
  }else nav.style.display="none";
 }
 function go(v){
- view=v;history.replaceState(null,"","#"+v);
+ closeSheet();view=v;history.replaceState(null,"","#"+v);
  if(v==="profile")profilePanel="";
  if(v==="post"){editingId="";photosData=[];}
- render();window.scrollTo({top:0});
+ render();void document.body.offsetHeight;window.scrollTo({top:0});
  if(v==="home")loadFeed(true);
  else if(v==="favs")loadFavs();
  else if(v==="profile"){loadMine();loadAccountStats();}
