@@ -3,7 +3,7 @@
    cache only as offline fallback). Images/fonts/icons = cache-first
    (immutable-ish assets). Supabase/API/auth requests are NEVER cached. */
 "use strict";
-const VERSION = "swapmnu-v20261228imgframe1";
+const VERSION = "swapmnu-v20261230notif1";
 const ASSET_CACHE = VERSION + "-assets";
 const PAGE_CACHE = VERSION + "-pages";
 self.addEventListener("install", (event) => { event.waitUntil(self.skipWaiting()); });
@@ -43,5 +43,19 @@ self.addEventListener("fetch", (event) => {
       if (hit) return hit;
       throw e;
     }
+  })());
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const list = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const c of list) {
+      if (new URL(c.url).origin === self.location.origin) {
+        await c.focus();
+        if ("navigate" in c) { try { await c.navigate("/#notifications"); } catch (e) {} }
+        return;
+      }
+    }
+    await self.clients.openWindow("/#notifications");
   })());
 });

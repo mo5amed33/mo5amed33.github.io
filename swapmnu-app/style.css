@@ -1075,3 +1075,13 @@ main{background:var(--cream)}
 .detail-media .carousel,.detail-media .carousel-track,.detail-media .carousel-slide{height:240px!important;max-height:240px!important}
 .detail-media .detail-photo,.detail-media .carousel-slide img{width:100%!important;height:240px!important;max-height:240px!important;object-fit:contain!important}
 @media(min-width:700px){.detail-media,.detail-media .carousel,.detail-media .carousel-track,.detail-media .carousel-slide,.detail-media .detail-photo,.detail-media .carousel-slide img{height:320px!important;max-height:320px!important}}
+/* Browser-notification enable card + visible legal back (2026-12-30) */
+.notif-enable{width:100%;display:flex;align-items:center;gap:14px;text-align:start;background:var(--mnu-white);border:1px solid var(--cream-2);border-radius:20px;padding:16px;margin:0 0 14px;box-shadow:0 8px 24px rgba(10,33,69,.07);font:inherit;color:inherit;cursor:pointer}
+.notif-enable>span{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:16px;background:var(--cream-3);color:var(--gold-dark)}
+.notif-enable>span svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.notif-enable div{display:grid;gap:3px}
+.notif-enable b{color:var(--mnu-navy);font-size:16px;font-weight:900}
+.notif-enable small{color:var(--muted-2);font-size:13.5px;line-height:1.6}
+.notif-enable.is-on{cursor:default}
+@media(min-width:701px){.notif-enable{max-width:720px;margin-inline:auto}}
+.legal-head .page-back{background:var(--mnu-white);border:1px solid var(--cream-2);color:var(--mnu-navy);box-shadow:0 8px 24px rgba(10,33,69,.08)}

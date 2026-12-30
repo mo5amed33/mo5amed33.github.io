@@ -543,6 +543,7 @@ async function loadUnread(announce){
   if(announce&&isNew){
    playNotifSound();
    toast("إعلان جديد في كليتك: "+cleanText(latest.title,60));
+   showBrowserNotif("إعلان جديد في كليتك",cleanText(latest.title,80));
    if(view==="notifications")openNotifications();
    else if(view==="home")loadFeed(true);
   }
@@ -570,8 +571,37 @@ function relTime(ts){
  if(d<2*86400e3)return "أمس";
  const days=Math.floor(d/86400e3);if(days===2)return "منذ يومين";if(days===7)return "منذ أسبوع";if(days>7&&days%7===0)return "منذ "+(days/7)+" أسابيع";return "منذ "+days+" يوم";
 }
+function notifPermState(){return ("Notification" in window)?Notification.permission:"unsupported";}
+async function showBrowserNotif(title,body){
+ if(notifPermState()!=="granted")return;
+ try{
+  const reg=("serviceWorker" in navigator)?await navigator.serviceWorker.getRegistration():null;
+  const opts={body:body||"",icon:"icon-192.png",badge:"icon-192.png",tag:"swapmnu-new-listing",renotify:true,dir:"rtl",lang:"ar"};
+  if(reg&&reg.showNotification)await reg.showNotification(title,opts);
+  else new Notification(title,opts);
+ }catch(e){}
+}
+async function enableBrowserNotifs(){
+ if(notifPermState()==="unsupported"){toast("المتصفح ده مش بيدعم الإشعارات");return;}
+ try{
+  const p=await Notification.requestPermission();
+  if(p==="granted"){
+   await showBrowserNotif("SwapMNU","إشعارات المتصفح اتفعّلت. هيوصلك تنبيه عند نزول إعلان جديد في كليتك.");
+   toast("اتفعّلت إشعارات المتصفح");
+  }else if(p==="denied")toast("الإشعارات محظورة من إعدادات المتصفح");
+  else toast("اختار Allow عشان تفعّل الإشعارات");
+ }catch(e){toast("ما قدرناش نفعّل الإشعارات");}
+ if(view==="notifications")render();
+}
+function notifEnableHtml(){
+ const p=notifPermState();
+ if(p==="unsupported")return "";
+ if(p==="granted")return `<div class="notif-enable is-on"><span>${ICONS.bell}</span><div><b>إشعارات المتصفح مفعّلة</b><small>هيوصلك تنبيه عند نزول إعلان جديد في كليتك وSwapMNU مفتوحة.</small></div></div>`;
+ if(p==="denied")return `<div class="notif-enable"><span>${ICONS.bell}</span><div><b>إشعارات المتصفح محظورة</b><small>فعّلها من إعدادات الموقع في المتصفح عشان توصلك التنبيهات.</small></div></div>`;
+ return `<button type="button" class="notif-enable" onclick="enableBrowserNotifs()"><span>${ICONS.bell}</span><div><b>فعّل إشعارات المتصفح</b><small>اضغط واختار Allow عشان يوصلك تنبيه عند نزول إعلان جديد في كليتك.</small></div></button>`;
+}
 function notificationsHtml(){
- const head=`<section class="notif-head"><h1>${t("notifications")}</h1><button class="page-back" onclick="go('home')" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button></section>`;
+ const head=`<section class="notif-head"><h1>${t("notifications")}</h1><button class="page-back" onclick="go('home')" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button></section>`+notifEnableHtml();
  if(notifSnapshot===null)
   return head+`<div class="notif-empty-card"><span class="notif-empty-ic" aria-hidden="true">${ICONS.bell}</span><h2>${t("loading")}</h2></div>`;
  const items=notifSnapshot;
