@@ -130,10 +130,10 @@ let view="home",profilePanel="",notifSnapshot=null,authTab="login",signupStep=1,
 let filters={q:"",fac:"all",cat:"all",type:"all",cond:"all",sort:"new"},chatLog=[],editingId="",postState={cat:"",type:"sale",cond:""};
 let feed={items:[],cursor:null,hasMore:false,loading:false,error:"",seq:0,loaded:false};
 let favIds=new Set(),favCache=null,favLoading=false,favError="",favFilter="all",detailId="",detailPrev="home";
-let mineCache=null,mineLoading=false,mineFilter="all";
+let mineCache=null,mineLoading=false,mineFilter="all",mineError="";
 let accountStats=null,accountStatsLoading=false;
 let unreadCount=0;
-let notifTimer=null,notifPolling=false,notifBaseline=false,lastNotifId="",notifAudio=null,notifSoundReady=false;
+let notifTimer=null,notifPolling=false,notifBaseline=false,lastNotifId="",lastNotifAt="",detailScrollY=0,notifAudio=null,notifSoundReady=false;
 const listingsById=new Map(),signedCache=new Map();
 let photosData=[];
 /* Bounded caches (review fix 5): FIFO-evict oldest beyond 500 entries so
@@ -153,6 +153,22 @@ const safeType=v=>["sale","swap","free"].includes(v)?v:"free";
 const safeWa=v=>{const d=String(v??"").replace(/\D/g,"");return /^20\d{10}$/.test(d)?d:"";};
 const cleanText=(v,max)=>String(v??"").replace(/[\u0000-\u001F\u007F]/g," ").replace(/\s+/g," ").trim().slice(0,max);
 const cleanDesc=(v,max)=>String(v??"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g," ").trim().slice(0,max);
+function arabicVariants(word){
+ const norm=String(word||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي");
+ let out=[""];
+ [...norm].forEach((ch,i,arr)=>{
+  const last=i===arr.length-1;
+  const opts=(ch==="ا"&&i===0)?["ا","أ","إ","آ"]:(ch==="ه"&&last)?["ه","ة"]:(ch==="ي"&&last)?["ي","ى"]:[ch];
+  out=out.flatMap(v=>opts.map(o=>v+o)).slice(0,16);
+ });
+ return [...new Set(out)];
+}
+function arabicIlikeConds(q){
+ const words=String(q||"").trim().split(/\s+/).filter(Boolean).slice(0,3);
+ if(!words.length)return "";
+ /* Each word must match in some spelling variant (title or description). */
+ return "and("+words.map(w=>"or("+arabicVariants(w).flatMap(v=>["title.ilike.*"+v+"*","description.ilike.*"+v+"*"]).join(",")+")").join(",")+")";
+}
 function highlight(text,q){const words=String(q||"").trim().split(/\s+/).filter(w=>w.length>1);
  if(!words.length)return esc(text);
  const re=new RegExp("("+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");
@@ -212,6 +228,7 @@ async function ensureFresh(){
  if(exp&&exp-Date.now()<60000)await refreshSession();
 }
 function forceLogout(){
+ authBusy=false;
  stopNotifPolling();clearSession();profile=null;favIds=new Set();favCache=null;mineCache=null;accountStats=null;unreadCount=0;
  listingsById.clear();chatLog=[];view="home";profilePanel="";authTab="login";signupStep=1;signupInfo=null;
  feed={items:[],cursor:null,hasMore:false,loading:false,error:"",seq:feed.seq+1,loaded:false};
@@ -277,14 +294,14 @@ async function signPaths(paths){
  paths.forEach(p=>{const hit=signedCache.get(p);if(hit)out[p]=hit.url;});
  return out;
 }
-async function enrichListings(rows){
+async function enrichListings(rows,includePhone){
  rows=Array.isArray(rows)?rows:[];
  if(!rows.length)return [];
  const sellerIds=[...new Set(rows.map(r=>r.seller_id).filter(Boolean))];
  const sellers={};
  if(sellerIds.length){
   try{
-   const {data}=await rest("profiles?select=id,full_name,department_id,phone,faculty_id&id=in.("+sellerIds.join(",")+")");
+   const {data}=await rest("profiles?select=id,full_name,department_id"+(includePhone?",phone":"")+",faculty_id&id=in.("+sellerIds.join(",")+")");
    (data||[]).forEach(p=>{sellers[p.id]=p;});
   }catch(e){/* seller names degrade gracefully */}
  }
@@ -300,7 +317,7 @@ async function enrichListings(rows){
    price:r.price_egp,swapFor:r.swap_for||"",cond:r.condition,status:r.status,
    created:Date.parse(r.created_at)||0,createdAt:r.created_at,
    seller:seller.full_name||"",sellerDeptId:seller.department_id||null,
-   wa:safeWa(seller.phone),
+   wa:includePhone?safeWa(seller.phone):(listingsById.get(r.id)||{}).wa||"",
    photos:images.map(im=>({path:im.storage_path,url:signed[im.storage_path]||""}))};
   cacheSet(listingsById,l.id,l);
   return l;
@@ -309,7 +326,7 @@ async function enrichListings(rows){
 async function fetchListing(id){
  if(listingsById.has(id))return listingsById.get(id);
  const {data}=await rest("listings?select="+LISTING_SELECT+"&id=eq."+encodeURIComponent(id)+"&limit=1");
- const list=await enrichListings(data||[]);
+ const list=await enrichListings(data||[],true);
  return list[0]||null;
 }
 async function fetchListingsByIds(ids){
@@ -333,7 +350,7 @@ function feedQuery(cursor){
  if(filters.cond!=="all")p.set("condition","eq."+filters.cond);
  const conds=[];
  const q=cleanText(filters.q,80).replace(/[%_,()*\\]/g," ").replace(/\s+/g," ").trim();
- if(q)conds.push("or(title.ilike.*"+q+"*,description.ilike.*"+q+"*)");
+ if(q)conds.push(arabicIlikeConds(q));
  if(cursor){
   const c=cursor.created_at,i=cursor.id,pr=cursor.price_egp;
   if(filters.sort==="low"||filters.sort==="high"){
@@ -342,7 +359,7 @@ function feedQuery(cursor){
    else conds.push("or(price_egp."+op+"."+pr+",and(price_egp.eq."+pr+",created_at.lt."+c+"),and(price_egp.eq."+pr+",created_at.eq."+c+",id.lt."+i+"),price_egp.is.null)");
   }else conds.push("or(created_at.lt."+c+",and(created_at.eq."+c+",id.lt."+i+"))");
  }
- if(conds.length===1)p.set("or",conds[0].slice(2));
+ if(conds.length===1){if(conds[0].startsWith("and("))p.set("and",conds[0].slice(3));else p.set("or",conds[0].slice(2));}
  else if(conds.length>1)p.set("and","("+conds.join(",")+")");
  p.set("order",filters.sort==="low"?"price_egp.asc.nullslast,created_at.desc,id.desc"
   :filters.sort==="high"?"price_egp.desc.nullslast,created_at.desc,id.desc"
@@ -370,7 +387,7 @@ async function loadFeed(reset){
  }catch(e){
   if(seq!==feed.seq)return;
   feed.error=t("loadErr");
-  if(reset&&!feed.loaded)feed.items=[];
+  if(reset)feed.items=[];
  }finally{
   if(seq===feed.seq){feed.loading=false;renderFeed();}
  }
@@ -414,13 +431,14 @@ async function loadFavIds(){
   const {data}=await rest("favorites?select=listing_id,listings!inner(status)&user_id=eq."+me().id+"&listings.status=eq.available");
   favIds=new Set((data||[]).map(r=>r.listing_id));
   if(view==="home")renderFeed();
- }catch(e){/* hearts just start empty */}
+  return true;
+ }catch(e){return false;}
 }
 async function loadFavs(){
  if(!me())return;
- if(!favIds.size)await loadFavIds();
  favLoading=true;favError="";if(view==="favs")render();
  try{
+  if(!favIds.size&&!(await loadFavIds()))throw new Error(t("loadErr"));
   const ids=[...favIds];
   if(!ids.length){favCache=[];}
   else{
@@ -463,11 +481,11 @@ function favsHtml(){
 /* ---------- my listings ---------- */
 async function loadMine(){
  if(!me()||mineLoading)return;
- mineLoading=true;
+ mineLoading=true;mineError="";
  try{
   const {data}=await rest("listings?select="+LISTING_SELECT+"&seller_id=eq."+me().id+"&order=created_at.desc,id.desc&limit=50");
   mineCache=await enrichListings(data||[]);
- }catch(e){if(!mineCache)mineCache=[];}
+ }catch(e){mineError=t("loadErr");if(!mineCache)mineCache=[];}
  mineLoading=false;
  if(view==="profile")render();
 }
@@ -533,18 +551,19 @@ async function loadUnread(announce){
   const {data,headers}=await rest("listings?"+p.toString(),{headers:{Prefer:"count=exact",Range:"0-0"}});
   const range=headers.get("content-range")||"";
   const total=Number(range.split("/")[1]);
-  const prev=unreadCount,prevId=lastNotifId;
+  const prev=unreadCount,prevAt=lastNotifAt;
   unreadCount=Number.isFinite(total)?total:0;
   const latest=(data||[])[0]||null;
   lastNotifId=latest?String(latest.id):"";
-  const isNew=notifBaseline&&latest&&lastNotifId!==prevId&&unreadCount>0;
+  lastNotifAt=latest?String(latest.created_at||""):"";
+  const isNew=notifBaseline&&latest&&prevAt&&lastNotifAt>prevAt&&unreadCount>0;
   notifBaseline=true;
   updateBell();
   if(announce&&isNew){
    playNotifSound();
    toast("إعلان جديد في كليتك: "+cleanText(latest.title,60));
    showBrowserNotif("إعلان جديد في كليتك",cleanText(latest.title,80));
-   if(view==="notifications")openNotifications();
+   if(view==="notifications")openNotifications(false);
    else if(view==="home")loadFeed(true);
   }
  }catch(e){/* bell count is best-effort */}
@@ -557,10 +576,10 @@ function scheduleNotifPolling(){
  notifTimer=setTimeout(async()=>{
   if(me()&&document.visibilityState==="visible")await loadUnread(true);
   scheduleNotifPolling();
- },document.visibilityState==="visible"?5000:20000);
+ },document.visibilityState==="visible"?30000:60000);
 }
 function startNotifPolling(){
- notifBaseline=false;lastNotifId="";
+ notifBaseline=false;lastNotifId="";lastNotifAt="";
  loadUnread(false).finally(scheduleNotifPolling);
 }
 function relTime(ts){
@@ -620,14 +639,14 @@ async function markAllRead(){
  try{
   await rest("rpc/mark_notifications_seen",{method:"POST",body:"{}"});
   if(profile)profile.seenAt=new Date().toISOString();
-  unreadCount=0;lastNotifId="";updateBell();
+  unreadCount=0;lastNotifId="";lastNotifAt="";updateBell();
   if(notifSnapshot)notifSnapshot.forEach(n=>n.read=true);
   if(view==="notifications")render();
  }catch(e){toast(t("loadErr"));}
 }
-async function openNotifications(){
+async function openNotifications(push=true){
  if(!me())return;
- view="notifications";history.replaceState(null,"","#notifications");notifSnapshot=null;render();window.scrollTo({top:0});
+ view="notifications";if(push)history.pushState({swap:1,view:"notifications"},"","#notifications");notifSnapshot=null;render();window.scrollTo({top:0});
  try{
   const p=new URLSearchParams({select:LISTING_SELECT,faculty_id:"eq."+me().fac,
    seller_id:"neq."+me().id,status:"eq.available",
@@ -655,8 +674,10 @@ function applyChrome(){
   $("navWrap").innerHTML=items.map(([v,label])=>`<button class="${v}-btn ${view===v?"on":""}${v==="post"?" post-btn":""}" onclick="go('${v}')" aria-label="${esc(label)}" aria-current="${view===v?"page":"false"}"><span class="ic">${ICONS[v]}</span>${esc(label)}</button>`).join("");
  }else nav.style.display="none";
 }
-function go(v){
- closeSheet();view=v;history.replaceState(null,"","#"+v);
+function navHash(v){return "#"+v;}
+function go(v,push=true){
+ closeSheet();view=v;
+ if(push)history.pushState({swap:1,view:v},"",navHash(v));else history.replaceState({swap:1,view:v},"",navHash(v));
  if(v==="profile")profilePanel="";
  if(v==="post"){editingId="";photosData=[];}
  render();void document.body.offsetHeight;window.scrollTo({top:0});
@@ -664,7 +685,7 @@ function go(v){
  else if(v==="favs")loadFavs();
  else if(v==="profile"){loadMine();loadAccountStats();}
 }
-function openPanel(p){view="profile";profilePanel=p;history.replaceState(null,"","#profile/"+p);render();window.scrollTo({top:0});if(p==="listings")loadMine();}
+function openPanel(p,push=true){view="profile";profilePanel=p;if(push)history.pushState({swap:1,view:"profile",panel:p},"","#profile/"+p);render();window.scrollTo({top:0});if(p==="listings")loadMine();}
 function render(){
  document.documentElement.style.setProperty("--sbw",Math.max(0,innerWidth-document.documentElement.clientWidth)+"px");
  document.body.dataset.view=me()?view:(view==="privacy"?"privacy":"auth");
@@ -735,7 +756,7 @@ function authHtml(){
  }else{
   signupForm=field("suPass",t("password"),lockIcon,'type="password" maxlength="72" autocomplete="new-password"')
    +field("suPass2",t("password2"),lockIcon,'type="password" maxlength="72" autocomplete="new-password"')
-   +field("suWa",t("whatsapp"),codeIcon,'type="tel" maxlength="15" inputmode="tel" autocomplete="tel" required pattern="(?:\+?20)?01[0125][0-9]{8}" placeholder="01xxxxxxxxx" onkeydown="if(event.key===\'Enter\')signupFinish()"')
+   +field("suWa",t("whatsapp"),codeIcon,'type="tel" maxlength="15" inputmode="tel" autocomplete="tel" required pattern="(?:\\+?20)?01[0125][0-9]{8}" placeholder="01xxxxxxxxx" onkeydown="if(event.key===\'Enter\')signupFinish()"')
    +`<div class="err" id="authErr" role="alert"></div><div style="height:14px"></div>`
    +`<div class="row"><button class="btn ghost" onclick="signupStep=2;render()">${t("back")}</button>`
    +`<button class="btn auth-btn" id="authBtn" onclick="signupFinish()">${t("createAccount")}</button></div>`;
@@ -806,6 +827,7 @@ async function loadProfile(){
   role:row.role||"student",seenAt:row.notifications_seen_at};
 }
 async function afterLogin(){
+ authBusy=false;
  booting=false;const h=location.hash.slice(1);view=["home","favs","post","assistant","profile","notifications","privacy"].includes(h.split("/")[0])?h.split("/")[0]:"home";profilePanel=view==="profile"?(h.split("/")[1]||""):"";chatLog=[];
  feed={items:[],cursor:null,hasMore:false,loading:false,error:"",seq:feed.seq+1,loaded:false};
  favCache=null;mineCache=null;accountStats=null;notifSnapshot=null;
@@ -830,7 +852,7 @@ async function doLogin(){
  }catch(e){
   clearSession();profile=null;
   setAuthBusy(false,t("loginBtn"));
-  showErr(e.status===400||e.status===401?t("loginErr"):(e.message||t("genericErr")));
+  showErr(e.status===400||e.status===401?t("loginErr"):(!e.status?t("netErr"):(e.message||t("genericErr"))));
  }
 }
 async function signupCheck(){
@@ -845,7 +867,7 @@ async function signupCheck(){
   signupStep=2;authBusy=false;render();
  }catch(e){
   setAuthBusy(false,t("next"));
-  showErr(e.status===400?t("codeErr"):(e.message||t("genericErr")));
+  showErr(e.status===400?t("codeErr"):(!e.status?t("netErr"):(e.message||t("genericErr"))));
  }
 }
 async function signupFinish(){
@@ -940,7 +962,7 @@ function postHtml(edit){
  /* Category and condition are chosen by the seller (Mohamed 2026-12-27);
     new listings default to category="other", condition="used". */
  const l=edit||{title:"",desc:"",cat:"",type:"sale",price:"",swapFor:"",cond:"",photos:[]};
- if(edit)photosData=(l.photos||[]).map(ph=>({src:ph.url||"",path:ph.path})).filter(p=>p.src).slice(0,5);
+ if(edit)photosData=(l.photos||[]).map(ph=>({src:ph.url||"",path:ph.path})).filter(p=>p.path||p.src).slice(0,5);
  postState={cat:CATS.some(c=>c.id===l.cat)?l.cat:"",type:safeType(l.type),cond:["new","like_new","used"].includes(l.cond)?l.cond:""};
  const seg=(val,label)=>`<button type="button" class="seg-btn ${postState.type===val?"on":""}" aria-pressed="${postState.type===val}" onclick="setPostField('type','${val}',this)">${esc(label)}</button>`;
  return `<section class="pub-page">
@@ -1064,9 +1086,21 @@ async function publishListing(){
      }
     }
    }catch(e){
-    await deleteStoragePaths(added.map(p=>p.path));
-    added.forEach(p=>{p.path="";}); /* retry must re-upload, not reuse a deleted path */
-    throw e;
+    /* Ambiguous network failure: server may have saved the new image set.
+       Verify listing_images before deleting any newly uploaded photo. */
+    let saved=false;
+    if(!e.status){
+     try{
+      const {data}=await rest("listing_images?select=storage_path&listing_id=eq."+id);
+      const serverPaths=(data||[]).map(r=>r.storage_path);
+      saved=photos.every(p=>serverPaths.includes(p.path));
+     }catch(e2){saved=false;}
+    }
+    if(!saved){
+     await deleteStoragePaths(added.map(p=>p.path));
+     added.forEach(p=>{p.path="";}); /* retry must re-upload, not reuse a deleted path */
+     throw e;
+    }
    }
    const removed=oldPaths.filter(path=>!photos.some(p=>p.path===path));
    await deleteStoragePaths(removed);
@@ -1159,6 +1193,7 @@ function profileHtml(){
   return `<section class="sub-page">${subHead(t("myListings"))}
   <div class="mine-chips">${chip("all",t("all"))}${chip("available","منشور")}${chip("completed","تم التبادل")}</div>
   ${mineLoading&&!mineCache?`<div class="empty"><span class="empty-ic">${ICONS.list}</span><p>${t("loading")}</p></div>`
+  :mineError&&!mine.length?`<div class="empty"><span class="empty-ic">${ICONS.list}</span><p>${esc(mineError)}</p><button class="btn gold" onclick="loadMine()">${t("retry")}</button></div>`
   :shown.length?`<div class="my-list">${shown.map(card).join("")}</div>`
   :`<div class="empty"><span class="empty-ic">${ICONS.list}</span><p>${mine.length?"مفيش إعلانات في التصنيف ده.":"لسه ما نشرت إعلانات."}</p></div>`}
   <button type="button" class="pub-submit mine-publish" onclick="go('post')"><span aria-hidden="true">+</span> نشر إعلان جديد</button>
@@ -1225,9 +1260,9 @@ async function editListing(id){
 }
 function renderPhotoPreviews(){
  const box=$("photoPrev");if(!box)return;
- const arr=photosData.filter(p=>p&&safeImg(p.src));
+ const arr=photosData.filter(p=>p&&(safeImg(p.src)||p.path));
  photosData=arr;
- box.innerHTML=`<div class="photo-previews">${arr.map((p,i)=>`<div class="photo-thumb"><img src="${p.src}" alt="صورة مرفقة ${i+1}" loading="lazy" decoding="async" width="200" height="200"><button type="button" onclick="removePhoto(${i})" aria-label="حذف الصورة ${i+1}">✕</button></div>`).join("")}${arr.length<5?`<label class="photo-add" for="pPhoto"><span class="photo-add-ic" aria-hidden="true">${ICONS.camera}</span><span>ضيف صورة</span></label>`:""}</div>`;
+ box.innerHTML=`<div class="photo-previews">${arr.map((p,i)=>`<div class="photo-thumb">${safeImg(p.src)?`<img src="${p.src}" alt="صورة مرفقة ${i+1}" loading="lazy" decoding="async" width="200" height="200">`:`<span class="my-photo-ph" aria-label="صورة محفوظة ${i+1}">${ICONS.other}</span>`}<button type="button" onclick="removePhoto(${i})" aria-label="حذف الصورة ${i+1}">✕</button></div>`).join("")}${arr.length<5?`<label class="photo-add" for="pPhoto"><span class="photo-add-ic" aria-hidden="true">${ICONS.camera}</span><span>ضيف صورة</span></label>`:""}</div>`;
 }
 function removePhoto(i){photosData.splice(i,1);renderPhotoPreviews();}
 const PHOTO_TYPES=["image/jpeg","image/png","image/webp"],PHOTO_MAX_BYTES=8*1024*1024;
@@ -1256,7 +1291,9 @@ function attachPhoto(){renderPhotoPreviews();const inp=$("pPhoto");if(!inp)retur
  if(files.length&&photosData.length+files.length>5)toast("الحد الأقصى 5 صور، هنضيف أول صور بس.");
  for(const f of files){
   if(photosData.length>=5)break;
-  if(f.type&&!f.type.startsWith("image/")){photoErr("الملف ده مش صورة. اختار صورة من المعرض.");continue;}
+  if(f.type&&!PHOTO_TYPES.includes(f.type)){photoErr("الصورة لازم تكون JPG أو PNG أو WebP.");continue;}
+  if(f.size>PHOTO_MAX_BYTES){photoErr("الصورة كبيرة أوي، اختار صورة أصغر من 8 ميجا.");continue;}
+  if(f.type&&!(await photoMagicOk(f))){photoErr("الملف ده مش صورة سليمة. اختار صورة تانية.");continue;}
   const data=await compressPhoto(f).catch(()=>"");
   if(data){photosData.push({src:data});photoErr("");}else photoErr("ما قدرناش نقرا الصورة دي. جرّب صورة تانية أو صوّرها سكرين شوت.");
  }
@@ -1281,14 +1318,21 @@ async function doDeleteListing(id){
  listingsById.delete(id);favIds.delete(id);
  feed.items=feed.items.filter(x=>x.id!==id);
  if(mineCache)mineCache=mineCache.filter(x=>x.id!==id);
+ if(accountStats){if(accountStats.listings!==null)accountStats.listings=Math.max(0,accountStats.listings-1);if(l&&l.status==="completed"&&accountStats.completed!==null)accountStats.completed=Math.max(0,accountStats.completed-1);}
  toast(t("deleted"));render();
 }
-async function completeListing(id){
+function completeListing(id){
+ if(!safeId(id))return;
+ openSheet(`<div class="logout-sheet" role="alertdialog" aria-labelledby="doneTitle"><span class="logout-handle" aria-hidden="true"></span><span class="logout-ic">${ICONS.check}</span><h2 id="doneTitle">تم البيع/التبديل؟</h2><p>الإعلان هيتشال من المنشور ويتحسب ضمن «تم التبادل».</p><div class="logout-actions"><button type="button" class="logout-cancel" onclick="closeSheet()">إلغاء</button><button type="button" class="logout-confirm" onclick="closeSheet();doCompleteListing(\'${id}\')">تم</button></div></div>`);
+}
+async function doCompleteListing(id){
  if(!safeId(id))return;
  try{
   await rest("listings?id=eq."+id,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"completed"})});
  }catch(e){toast(t("genericErr"));return;}
  const l=listingsById.get(id);if(l)l.status="completed";
+ if(mineCache){const m=mineCache.find(x=>x.id===id);if(m)m.status="completed";}
+ if(accountStats&&accountStats.completed!==null)accountStats.completed+=1;
  feed.items=feed.items.filter(x=>x.id!==id);
  toast(t("completedToast"));render();
 }
@@ -1327,19 +1371,21 @@ function detailHtml(){
  </article>`;
 }
 function closeDetail(){
- if(location.hash.startsWith("#item="))history.replaceState(null,"",location.pathname+location.search);
- go(detailPrev&&detailPrev!=="detail"?detailPrev:"home");
+ if(history.state&&history.state.swap&&history.state.view==="detail"){history.back();return;}
+ view=detailPrev&&detailPrev!=="detail"?detailPrev:"home";
+ history.replaceState({swap:1,view},"","#"+view);render();window.scrollTo({top:detailScrollY||0});
 }
 async function openDetail(id){
  if(!safeId(id)||!me())return;
- if(view!=="detail")detailPrev=view;
+ if(view!=="detail"){detailPrev=view;detailScrollY=window.scrollY||0;}
  detailId=id;view="detail";render();window.scrollTo({top:0});
- if(!listingsById.has(id)){
+ history.pushState({swap:1,view:"detail",id},"","#item="+safeId(id));
+ const cached=listingsById.get(id);
+ if(!cached||!cached.wa){
   const l=await fetchListing(id).catch(()=>null);
-  if(!l){toast(t("noResults"));closeDetail();return;}
+  if(!l&&!cached){toast(t("noResults"));closeDetail();return;}
   if(view==="detail"&&detailId===id)render();
  }
- history.replaceState(null,"","#item="+safeId(id));
 }
 /* ---------- assistant (Edge Function + local-search fallback) ---------- */
 function assistantCardHtml(l){
@@ -1374,15 +1420,16 @@ async function localAssistantReply(q){
  const has=(...ws)=>ws.some(w=>s.includes(w));
  if(has("انشر","أنشر","أبيع","ابيع","إعلان جديد","اعلان جديد"))return{who:"bot",text:t("howPost")};
  if(has("تواصل","واتساب","whatsapp","أكلم","اكلم"))return{who:"bot",text:t("howContact")};
- if(has("كلية","كليتي","ليه مش شايف"))return{who:"bot",text:t("howFaculty")};
+ if(has("ليه مش شايف")||(has("كلية","كليتي")&&has("ليه","ازاي","إزاي","كيف","فلتر","فلترة","اشوف","أشوف")))return{who:"bot",text:t("howFaculty")};
  const u=me(),p=new URLSearchParams({select:LISTING_SELECT,
   status:"eq.available",order:"created_at.desc,id.desc",limit:"5"});
  if(has("مجان","ببلاش"))p.set("type","eq.free");
  else if(has("أرخص","ارخص","أقل سعر","اقل سعر")){p.set("type","eq.sale");p.set("order","price_egp.asc.nullslast,created_at.desc");p.set("limit","3");}
  else{
-  const words=q.replace(/[%_,()*\\]/g," ").split(/\s+/).filter(w=>w.length>1).slice(0,4);
+  const stop=new Set(["كلية","كليه","في","من","على","عايز","عاوز","دور","ابحث","عن"]);
+  const words=q.replace(/[%_,()*\\]/g," ").split(/\s+/).filter(w=>w.length>1&&!stop.has(w)).slice(0,3);
   if(!words.length)return{who:"bot",text:t("notFound")+" "+t("fallback")};
-  p.set("or","("+words.map(w=>"title.ilike.*"+w+"*,description.ilike.*"+w+"*").join(",")+")");
+  p.set("and",arabicIlikeConds(words.join(" ")).slice(3));
  }
  const {data}=await rest("listings?"+p.toString());
  const list=await enrichListings(data||[]);
@@ -1452,12 +1499,30 @@ $("bellBtn").addEventListener("click",openNotifications);
 document.addEventListener("visibilitychange",()=>{if(me()&&document.visibilityState==="visible"){loadUnread(true);scheduleNotifPolling();}});
 window.addEventListener("focus",()=>{if(me())loadUnread(true);});
 window.addEventListener("online",()=>{if(me())loadUnread(true);});
+window.addEventListener("popstate",()=>{
+ closeSheet();
+ const h=location.hash.slice(1);
+ if(h.startsWith("item=")){
+  const id=h.slice(5);if(safeId(id)){detailId=id;view="detail";render();window.scrollTo({top:0});if(!listingsById.has(id))openDetail(id);}return;
+ }
+ const parts=h.split("/"),v=parts[0];
+ if(["home","favs","post","assistant","profile","notifications","privacy"].includes(v)){
+  view=v;profilePanel=v==="profile"?(parts[1]||""):"";render();
+  window.scrollTo({top:v==="home"?(detailScrollY||0):0});
+  if(v==="favs")loadFavs();else if(v==="profile"){loadMine();loadAccountStats();}
+  else if(v==="notifications")openNotifications(false);
+ }else{view="home";render();}
+});
 loadSession();
 render();
 (async()=>{
  if(session){
   try{await loadProfile();await afterLogin();}
-  catch(e){clearSession();profile=null;booting=false;render();}
+  catch(e){
+   if(e&&(e.status===401||e.status===403))clearSession();
+   profile=null;booting=false;render();
+   if(session)showErr(t("netErr"));
+  }
  }else{booting=false;render();}
 })();
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}
