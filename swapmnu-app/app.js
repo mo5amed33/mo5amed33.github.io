@@ -125,7 +125,7 @@ const ICONS={
 };
 /* ---------- state ---------- */
 const LS_SESSION="swapmnu_session_v1";
-let session=null,profile=null,booting=true;
+let session=null,profile=null,booting=true,bootOffline=false;
 let view="home",profilePanel="",notifSnapshot=null,authTab="login",signupStep=1,signupInfo=null;
 let filters={q:"",fac:"all",cat:"all",type:"all",cond:"all",sort:"new"},chatLog=[],editingId="",postState={cat:"",type:"sale",cond:""};
 let feed={items:[],cursor:null,hasMore:false,loading:false,error:"",seq:0,loaded:false};
@@ -161,7 +161,7 @@ function arabicVariants(word){
   const opts=(ch==="ا"&&i===0)?["ا","أ","إ","آ"]:(ch==="ه"&&last)?["ه","ة"]:(ch==="ي"&&last)?["ي","ى"]:[ch];
   out=out.flatMap(v=>opts.map(o=>v+o)).slice(0,16);
  });
- return [...new Set(out)];
+ return [...new Set([String(word),...out])];
 }
 function arabicIlikeConds(q){
  const words=String(q||"").trim().split(/\s+/).filter(Boolean).slice(0,3);
@@ -324,7 +324,7 @@ async function enrichListings(rows,includePhone){
  });
 }
 async function fetchListing(id){
- if(listingsById.has(id))return listingsById.get(id);
+ const c=listingsById.get(id);if(c&&c.wa)return c;
  const {data}=await rest("listings?select="+LISTING_SELECT+"&id=eq."+encodeURIComponent(id)+"&limit=1");
  const list=await enrichListings(data||[],true);
  return list[0]||null;
@@ -556,7 +556,7 @@ async function loadUnread(announce){
   const latest=(data||[])[0]||null;
   lastNotifId=latest?String(latest.id):"";
   lastNotifAt=latest?String(latest.created_at||""):"";
-  const isNew=notifBaseline&&latest&&prevAt&&lastNotifAt>prevAt&&unreadCount>0;
+  const isNew=notifBaseline&&latest&&lastNotifAt>prevAt&&unreadCount>0;
   notifBaseline=true;
   updateBell();
   if(announce&&isNew){
@@ -802,7 +802,7 @@ function authHtml(){
 </div>
 <div class="card2"><h1>${authTab==="login"?"أهلًا بيك":"حساب جديد"}</h1>
 ${authTab==="signup"?`<div class="steps"><i class="${signupStep>=1?"on":""}"></i><i class="${signupStep>=2?"on":""}"></i><i class="${signupStep>=3?"on":""}"></i></div>`:""}
-${authTab==="login"?loginForm:signupForm}</div>
+${bootOffline&&session?`<button type="button" class="btn primary" onclick="retryBoot()">حاول تاني</button>`:""}${authTab==="login"?loginForm:signupForm}</div>
 <footer class="auth-footer"><div class="fwrap">${footerHtml()}</div></footer>
 </div></div>`;
 }
@@ -1492,6 +1492,7 @@ document.addEventListener("focusout",e=>{
   },0);
  }
 });
+async function retryBoot(){if(!session)return;booting=true;bootOffline=false;render();try{await loadProfile();await afterLogin();}catch(e){if(e&&(e.status===401||e.status===403))clearSession();profile=null;booting=false;bootOffline=!!session;render();if(session)showErr(t("netErr"));}}
 /* ---------- boot ---------- */
 $("sheetWrap").addEventListener("click",e=>{if(e.target.id==="sheetWrap")closeSheet();});
 $("bellBtn").addEventListener("click",openNotifications);
@@ -1505,7 +1506,7 @@ window.addEventListener("popstate",()=>{
  if(h.startsWith("item=")){
   const id=h.slice(5);if(safeId(id)){detailId=id;view="detail";render();window.scrollTo({top:0});if(!listingsById.has(id))openDetail(id);}return;
  }
- const parts=h.split("/"),v=parts[0];
+ const parts=h.split("/"),v=parts[0]||"home";
  if(["home","favs","post","assistant","profile","notifications","privacy"].includes(v)){
   view=v;profilePanel=v==="profile"?(parts[1]||""):"";render();
   window.scrollTo({top:v==="home"?(detailScrollY||0):0});
@@ -1513,6 +1514,7 @@ window.addEventListener("popstate",()=>{
   else if(v==="notifications")openNotifications(false);
  }else{view="home";render();}
 });
+if("scrollRestoration" in history)history.scrollRestoration="manual";
 loadSession();
 render();
 (async()=>{
@@ -1520,7 +1522,7 @@ render();
   try{await loadProfile();await afterLogin();}
   catch(e){
    if(e&&(e.status===401||e.status===403))clearSession();
-   profile=null;booting=false;render();
+   profile=null;booting=false;bootOffline=!!session;render();
    if(session)showErr(t("netErr"));
   }
  }else{booting=false;render();}
