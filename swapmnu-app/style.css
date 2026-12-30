@@ -1085,3 +1085,26 @@ main{background:var(--cream)}
 .notif-enable.is-on{cursor:default}
 @media(min-width:701px){.notif-enable{max-width:720px;margin-inline:auto}}
 .legal-head .page-back{background:var(--mnu-white);border:1px solid var(--cream-2);color:var(--mnu-navy);box-shadow:0 8px 24px rgba(10,33,69,.08)}
+
+/* ===== P1 frontend 20261230p1 (no shape/top-drawing changes) ===== */
+/* Carousel dots overlay inside the fixed 240px frame (were clipped below it) */
+.detail-media .carousel-dots{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;z-index:5;margin:0;padding:5px 9px;border-radius:999px;background:rgba(6,21,45,.45);backdrop-filter:blur(4px)}
+.detail-media .carousel-dots i{background:rgba(255,255,255,.55)}
+.detail-media .carousel-dots i.on{background:var(--gold)}
+/* Touch targets: visual size unchanged, hit area expanded to >=44px */
+body[data-view="home"] .card-photo .heart,body[data-view="favs"] .card-photo .heart{overflow:visible}
+body[data-view="home"] .card-photo .heart::after,body[data-view="favs"] .card-photo .heart::after{content:"";position:absolute;inset:-6px;border-radius:50%}
+.pub-photos .photo-thumb button{overflow:visible}
+.pub-photos .photo-thumb button::after{content:"";position:absolute;inset:-8px;border-radius:50%}
+body[data-view="home"] .filter-row .chip,body[data-view="favs"] .fav-chips .chip,.mine-chips .chip{min-height:44px}
+/* Visible search focus (input itself is borderless inside the pill) */
+body[data-view="home"] .searchrow:focus-within{outline:3px solid var(--gold-bright);outline-offset:2px}
+/* Keyboard-focusable cards */
+article.card[tabindex]:focus-visible{outline:3px solid var(--gold-bright);outline-offset:2px}
+/* Sheet scroll lock */
+body.sheet-open{overflow:hidden}
+/* Flicker: cards no longer re-animate on every targeted refresh */
+article.card{animation:none}
+/* Photo compression placeholder keeps thumb geometry */
+.photo-loading{display:grid;place-items:center;opacity:.65}
+@media (prefers-reduced-motion:reduce){article.card,.wa-btn{transition:none}}

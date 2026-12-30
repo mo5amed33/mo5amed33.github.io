@@ -3,10 +3,20 @@
    cache only as offline fallback). Images/fonts/icons = cache-first
    (immutable-ish assets). Supabase/API/auth requests are NEVER cached. */
 "use strict";
-const VERSION = "swapmnu-v20261230review2";
+const VERSION = "swapmnu-v20261230p1";
 const ASSET_CACHE = VERSION + "-assets";
 const PAGE_CACHE = VERSION + "-pages";
-self.addEventListener("install", (event) => { event.waitUntil(self.skipWaiting()); });
+const PRECACHE = ["./", "index.html", "style.css?v=20261230p1", "app.js?v=20261230p1",
+  "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
+  "fonts/tajawal-400.woff2", "fonts/tajawal-700.woff2", "fonts/tajawal-900.woff2",
+  "img/logo.png", "img/uni-logo.png"];
+self.addEventListener("install", (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(PAGE_CACHE);
+    await Promise.allSettled(PRECACHE.map((u) => cache.add(u)));
+    await self.skipWaiting();
+  })());
+});
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
@@ -18,7 +28,26 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // Supabase etc.: network only
+  // Listing images (signed, cross-origin): cache-first keyed WITHOUT the
+  // token so re-entry is instant even after the signed URL rotates.
+  // Paths are UUID-immutable; cache is purged on logout from the page.
+  if (url.pathname.includes("/storage/v1/") &&
+      (url.pathname.includes("/object/sign/") || url.pathname.includes("/render/image/sign/"))) {
+    event.respondWith((async () => {
+      const cache = await caches.open("swapmnu-images-v1");
+      const key = url.origin + url.pathname +
+        "?w=" + (url.searchParams.get("width") || "") + "&q=" + (url.searchParams.get("quality") || "");
+      const hit = await cache.match(key);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok && (res.headers.get("content-type") || "").startsWith("image/")) {
+        cache.put(key, res.clone());
+      }
+      return res;
+    })());
+    return;
+  }
+  if (url.origin !== self.location.origin) return; // Supabase API/auth: network only
   const isAsset = /\.(?:png|jpg|jpeg|webp|svg|woff2|ico)$/.test(url.pathname);
   if (isAsset) {
     event.respondWith((async () => {
@@ -39,7 +68,8 @@ self.addEventListener("fetch", (event) => {
       if (res.ok) cache.put(req, res.clone());
       return res;
     } catch (e) {
-      const hit = await cache.match(req, { ignoreSearch: true });
+      const hit = await cache.match(req) ||
+        (req.mode === "navigate" ? await cache.match("index.html") : null);
       if (hit) return hit;
       throw e;
     }

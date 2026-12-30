@@ -142,6 +142,14 @@ let photosData=[];
 const CACHE_MAX=500;
 function cacheSet(map,key,val){if(map.has(key))map.delete(key);map.set(key,val);while(map.size>CACHE_MAX)map.delete(map.keys().next().value);}
 let searchTimer=null,authBusy=false,chatBusy=false;
+/* P1 frontend (20261230p1): auth generation guards every async loader so a
+   slow response for a previous account can never render after logout/login
+   on a shared device. Bump on logout and on every new session. */
+let authGen=0,photoBusy=0,photoQueue=Promise.resolve(),publishBusy=false;
+let favVersion=0,statsVersion=0,pendingFeedRefresh=false,postDraft=null;
+let phoneRpcMissing=false,myProfileRpcMissing=false,transformDisabled=false,phoneLimitHit=false;
+const favChains=new Map(),resignAt=new Map();
+const staleGen=g=>g!==authGen;
 const $=id=>document.getElementById(id);
 const t=k=>T.ar[k]||k;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -153,26 +161,72 @@ const safeType=v=>["sale","swap","free"].includes(v)?v:"free";
 const safeWa=v=>{const d=String(v??"").replace(/\D/g,"");return /^20\d{10}$/.test(d)?d:"";};
 const cleanText=(v,max)=>String(v??"").replace(/[\u0000-\u001F\u007F]/g," ").replace(/\s+/g," ").trim().slice(0,max);
 const cleanDesc=(v,max)=>String(v??"").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g," ").trim().slice(0,max);
+function normalizeArabic(v){
+ return String(v??"")
+  .replace(/[\u064B-\u065F\u0670\u0640]/g,"")
+  .replace(/[أإآٱ]/g,"ا").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+  .replace(/ة/g,"ه").replace(/ى/g,"ي")
+  .replace(/[٠-٩]/g,d=>String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+  .replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+  .toLowerCase();
+}
 function arabicVariants(word){
- const norm=String(word||"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي");
- let out=[""];
- [...norm].forEach((ch,i,arr)=>{
-  const last=i===arr.length-1;
-  const opts=(ch==="ا"&&i===0)?["ا","أ","إ","آ"]:(ch==="ه"&&last)?["ه","ة"]:(ch==="ي"&&last)?["ي","ى"]:[ch];
-  out=out.flatMap(v=>opts.map(o=>v+o)).slice(0,16);
- });
- return [...new Set([String(word),...out])];
+ /* Variants at ANY position (mid-word hamza included), capped: fully
+    normalized, original, every single-position substitution, then BFS
+    combinations. Diacritics/tatweel stripped, Arabic digits folded. */
+ const raw=String(word||"").replace(/[\u064B-\u065F\u0670\u0640]/g,"");
+ const norm=normalizeArabic(raw);
+ const alt={"ا":["ا","أ","إ","آ"],"ه":["ه","ة"],"ي":["ي","ى","ئ"],"و":["و","ؤ"]};
+ const seen=new Set([raw,norm]),out=[norm];
+ if(raw&&raw!==norm)out.push(raw);
+ const chars=[...norm];
+ for(let i=0;i<chars.length&&out.length<32;i++){
+  for(const o of (alt[chars[i]]||[])){
+   if(o===chars[i])continue;
+   const v=chars.slice(0,i).join("")+o+chars.slice(i+1).join("");
+   if(!seen.has(v)){seen.add(v);out.push(v);if(out.length>=32)break;}
+  }
+ }
+ let frontier=[norm];
+ while(out.length<32&&frontier.length){
+  const next=[];
+  for(const base of frontier){
+   const bc=[...base];
+   for(let i=0;i<bc.length&&out.length<32;i++){
+    for(const o of (alt[bc[i]]||[])){
+     if(o===bc[i])continue;
+     const v=bc.slice(0,i).join("")+o+bc.slice(i+1).join("");
+     if(!seen.has(v)){seen.add(v);out.push(v);next.push(v);if(out.length>=32)break;}
+    }
+   }
+   if(out.length>=32)break;
+  }
+  frontier=next;
+ }
+ /* Arabic-Indic digit spellings for any digit in the word. */
+ if(/\d/.test(norm)&&out.length<32){
+  const ar=norm.replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+  if(!seen.has(ar))out.push(ar);
+ }
+ return [...new Set(out.filter(Boolean))].slice(0,32);
 }
 function arabicIlikeConds(q){
  const words=String(q||"").trim().split(/\s+/).filter(Boolean).slice(0,3);
  if(!words.length)return "";
- /* Each word must match in some spelling variant (title or description). */
  return "and("+words.map(w=>"or("+arabicVariants(w).flatMap(v=>["title.ilike.*"+v+"*","description.ilike.*"+v+"*"]).join(",")+")").join(",")+")";
 }
-function highlight(text,q){const words=String(q||"").trim().split(/\s+/).filter(w=>w.length>1);
+function highlight(text,q){
+ const words=String(q||"").trim().split(/\s+/).filter(w=>w.length>1);
  if(!words.length)return esc(text);
- const re=new RegExp("("+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");
- return String(text??"").split(re).map((part,i)=>i%2?`<mark>${esc(part)}</mark>`:esc(part)).join("");}
+ const cls={"ا":"[اأإآٱ]","ه":"[هة]","ي":"[يىئ]","و":"[وؤ]"};
+ const pat=words.map(w=>[...normalizeArabic(w)].map(ch=>{
+  const e=ch.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const base=cls[ch]||(/[0-9]/.test(ch)?"["+ch+"٠١٢٣٤٥٦٧٨٩"[0]+"-"+ch+"]":e);
+  return (cls[ch]?base:/[0-9]/.test(ch)?"["+ch+"٠١٢٣٤٥٦٧٨٩".charAt(1+Number(ch))+"]":e)+"[\u064B-\u065F\u0670\u0640]*";
+ }).join("")).join("|");
+ let re;try{re=new RegExp("("+pat+")","gi");}catch(e){return esc(text);}
+ return String(text??"").split(re).map((part,i)=>i%2?`<mark>${esc(part)}</mark>`:esc(part)).join("");
+}
 const fac=id=>FACULTIES.find(f=>f.id===Number(id));
 const facName=id=>fac(id)?fac(id).ar:"";
 const deptOf=id=>DEPTS.find(x=>x.id===Number(id))||null;
@@ -196,6 +250,21 @@ function priceHtml(l){
 function listingPhotos(l){return (Array.isArray(l.photos)?l.photos:[]).map(ph=>safeImg(ph&&ph.url)).filter(Boolean).slice(0,5);}
 function listingPhotoPaths(l){return (Array.isArray(l.photos)?l.photos:[]).map(ph=>ph&&ph.path).filter(Boolean);}
 function isNewListing(l){return Date.now()-l.created<=2*24*3600e3;}
+/* Image speed: cards/assistant/my-listings request a small transformed
+   thumbnail from the same signed URL; if transforms are not enabled on
+   the project the first error disables them for the session and every
+   thumb falls back to the original signed URL (see img error handler).
+   Signed URLs are reused from signedCache across views/re-entry until
+   5 minutes before expiry; the service worker also caches the image
+   bytes keyed without the token, so leaving and re-entering is instant. */
+function thumbUrl(url,w){
+ if(!url||transformDisabled||!url.includes("/storage/v1/object/sign/"))return url;
+ return url.replace("/storage/v1/object/sign/","/storage/v1/render/image/sign/")
+  +(url.includes("?")?"&":"?")+"width="+w+"&quality=70&resize=contain";
+}
+function imgAttrs(src,full,eager){
+ return `src="${src}"${full&&full!==src?` data-full="${full}"`:""} loading="${eager?"eager":"lazy"}" decoding="async"${eager?' fetchpriority="high"':""}`;
+}
 /* ---------- session + Supabase transport ---------- */
 function saveSession(){try{localStorage.setItem(LS_SESSION,JSON.stringify(session));}catch(e){}}
 function loadSession(){try{const raw=localStorage.getItem(LS_SESSION);session=raw?JSON.parse(raw):null;
@@ -205,20 +274,32 @@ function sessionUserId(){
  if(session&&session.user&&session.user.id)return session.user.id;
  try{const p=JSON.parse(atob(session.access_token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")));return p.sub||"";}catch(e){return "";}
 }
-let refreshPromise=null;
+let refreshPromise=null,refreshInvalid=false;
+function fetchTimeout(url,opts={},ms=15000){
+ const ctl=new AbortController();
+ const timer=setTimeout(()=>ctl.abort(),ms);
+ const {timeoutMs,...rest}=opts;
+ return fetch(url,{...rest,signal:ctl.signal}).catch(e=>{
+  if(e&&e.name==="AbortError"){const err=new Error(t("netErr"));err.name="TimeoutError";err.status=0;throw err;}
+  throw e;
+ }).finally(()=>clearTimeout(timer));
+}
 async function refreshSession(){
  if(refreshPromise)return refreshPromise;
  if(!session||!session.refresh_token)return false;
+ const gen=authGen,token=session.refresh_token;
  refreshPromise=(async()=>{
  try{
-  const res=await fetch(SB_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",
+  const res=await fetchTimeout(SB_URL+"/auth/v1/token?grant_type=refresh_token",{method:"POST",
    headers:{apikey:SB_KEY,"Content-Type":"application/json"},
-   body:JSON.stringify({refresh_token:session.refresh_token})});
-  if(!res.ok)return false;
+   body:JSON.stringify({refresh_token:token})},12000);
+  if(!res.ok){refreshInvalid=(res.status===400||res.status===401||res.status===403);return false;}
   const data=await res.json();
-  if(!data.access_token)return false;
+  if(!data.access_token){refreshInvalid=true;return false;}
+  if(staleGen(gen)||!session||session.refresh_token!==token)return false;
+  refreshInvalid=false;
   session={...session,...data};saveSession();return true;
- }catch(e){return false;}
+ }catch(e){refreshInvalid=false;return false;} /* network/timeout: keep session */
  })().finally(()=>{refreshPromise=null;});
  return refreshPromise;
 }
@@ -227,20 +308,31 @@ async function ensureFresh(){
  const exp=session.expires_at?session.expires_at*1000:(session._expMs||0);
  if(exp&&exp-Date.now()<60000)await refreshSession();
 }
+function purgeImageCache(){
+ try{if(window.caches)caches.delete("swapmnu-images-v1").catch(()=>{});}catch(e){}
+}
 function forceLogout(){
- authBusy=false;
+ authGen++;authBusy=false;chatBusy=false;publishBusy=false;
  stopNotifPolling();clearSession();profile=null;favIds=new Set();favCache=null;mineCache=null;accountStats=null;unreadCount=0;
- listingsById.clear();chatLog=[];view="home";profilePanel="";authTab="login";signupStep=1;signupInfo=null;
+ listingsById.clear();signedCache.clear();chatLog=[];view="home";profilePanel="";authTab="login";signupStep=1;signupInfo=null;
+ editingId="";photosData=[];postDraft=null;postState={cat:"",type:"sale",cond:""};
+ detailId="";notifSnapshot=null;notifBaseline=false;lastNotifId="";lastNotifAt="";
+ favFilter="all";mineFilter="all";favLoading=false;mineLoading=false;accountStatsLoading=false;
+ filters={q:"",fac:"all",cat:"all",type:"all",cond:"all",sort:"new"};
+ clearTimeout(searchTimer);closeSheet();purgeImageCache();
  feed={items:[],cursor:null,hasMore:false,loading:false,error:"",seq:feed.seq+1,loaded:false};
+ try{history.replaceState({swap:1,view:"home"},"",location.pathname+location.search);}catch(e){}
  render();
 }
 async function apiFetch(url,opts={},retry=true){
  await ensureFresh();
+ const gen=authGen;
  const headers={apikey:SB_KEY,Authorization:"Bearer "+((session&&session.access_token)||SB_KEY),...(opts.headers||{})};
- const res=await fetch(url,{...opts,headers});
- if(res.status===401&&session&&retry){
+ const res=await fetchTimeout(url,{...opts,headers},opts.timeoutMs||15000);
+ if(res.status===401&&session&&retry&&!staleGen(gen)){
   if(await refreshSession())return apiFetch(url,opts,false);
-  forceLogout();
+  if(refreshInvalid){forceLogout();}
+  else{const err=new Error(t("netErr"));err.status=0;err.name="TimeoutError";throw err;} /* offline refresh: session kept */
  }
  return res;
 }
@@ -253,7 +345,7 @@ function serverMessage(data,status){
 }
 async function rest(path,opts={}){
  const headers={"Content-Type":"application/json",...(opts.headers||{})};
- const res=await apiFetch(SB_URL+"/rest/v1/"+path,{...opts,headers});
+ const res=await apiFetch(SB_URL+"/rest/v1/"+path,{...opts,headers,timeoutMs:opts.timeoutMs||15000});
  const text=await res.text();
  let data=null;try{data=text?JSON.parse(text):null;}catch(e){data=text;}
  if(!res.ok){const err=new Error(serverMessage(data,res.status));err.status=res.status;err.body=data;throw err;}
@@ -264,7 +356,7 @@ async function fnCall(name,body,useAuth){
   Authorization:"Bearer "+(useAuth&&session?session.access_token:SB_KEY)};
  if(useAuth)await ensureFresh();
  if(useAuth&&session)headers.Authorization="Bearer "+session.access_token;
- const res=await fetch(SB_URL+"/functions/v1/"+name,{method:"POST",headers,body:JSON.stringify(body||{})});
+ const res=await fetchTimeout(SB_URL+"/functions/v1/"+name,{method:"POST",headers,body:JSON.stringify(body||{})},name==="assistant"?30000:20000);
  const text=await res.text();
  let data=null;try{data=text?JSON.parse(text):null;}catch(e){data=null;}
  if(!res.ok){const err=new Error(serverMessage(data,res.status));err.status=res.status;err.body=data;throw err;}
@@ -275,7 +367,7 @@ async function signPaths(paths){
  const now=Date.now(),missing=[];
  [...new Set(paths.filter(Boolean))].forEach(p=>{
   const hit=signedCache.get(p);
-  if(!hit||hit.exp<now+60000)missing.push(p);
+  if(!hit||hit.exp<now+300000)missing.push(p);
  });
  if(missing.length){
   try{
@@ -294,39 +386,73 @@ async function signPaths(paths){
  paths.forEach(p=>{const hit=signedCache.get(p);if(hit)out[p]=hit.url;});
  return out;
 }
+/* Phone RPC contract (migration 0009):
+   POST rpc/get_seller_phone {p_listing_id} -> phone string;
+     error "phone reveal limit reached" when the daily cap is hit.
+   POST rpc/get_my_profile {} -> own profile incl. phone/code/role.
+   Publish sequence: this frontend ships BEFORE 0009 safely — RPC first,
+   and only on 404/function-missing does it fall back to the old single-row
+   profiles phone select. Any other RPC error (limit etc.) never falls
+   back. After 0009 + column revoke, the fallback path simply never runs.
+   Seller cards select only id,full_name,faculty_id,department_id. */
+function rpcMissing(e){return e&&(e.status===404||/PGRST202|get_seller_phone|get_my_profile/i.test(String(e.message||"")+" "+JSON.stringify(e.body||"")));}
+async function fetchSellerPhone(listingId,sellerId){
+ if(!phoneRpcMissing){
+  try{
+   const {data}=await rest("rpc/get_seller_phone",{method:"POST",body:JSON.stringify({p_listing_id:listingId})});
+   return safeWa(typeof data==="string"?data:(data&&data.phone));
+  }catch(e){
+   if(/phone reveal limit/i.test(String(e.message||""))){phoneLimitHit=true;return "";}
+   if(!rpcMissing(e))return "";
+   phoneRpcMissing=true;
+  }
+ }
+ try{
+  const {data}=await rest("profiles?select=phone&id=eq."+sellerId+"&limit=1");
+  return safeWa(((data||[])[0]||{}).phone);
+ }catch(e){return "";}
+}
 async function enrichListings(rows,includePhone){
+ const gen=authGen;
  rows=Array.isArray(rows)?rows:[];
  if(!rows.length)return [];
  const sellerIds=[...new Set(rows.map(r=>r.seller_id).filter(Boolean))];
  const sellers={};
  if(sellerIds.length){
   try{
-   const {data}=await rest("profiles?select=id,full_name,department_id"+(includePhone?",phone":"")+",faculty_id&id=in.("+sellerIds.join(",")+")");
+   const {data}=await rest("profiles?select=id,full_name,department_id,faculty_id&id=in.("+sellerIds.join(",")+")");
    (data||[]).forEach(p=>{sellers[p.id]=p;});
   }catch(e){/* seller names degrade gracefully */}
  }
  const paths=[];
  rows.forEach(r=>(r.listing_images||[]).forEach(im=>paths.push(im.storage_path)));
  const signed=await signPaths(paths);
+ const phones={};
+ if(includePhone){
+  for(const r of rows)phones[r.id]=await fetchSellerPhone(r.id,r.seller_id);
+ }
+ if(staleGen(gen))return [];
  return rows.map(r=>{
   const seller=sellers[r.seller_id]||{};
   const images=(r.listing_images||[]).slice().sort((a,b)=>a.sort_order-b.sort_order);
+  const prev=listingsById.get(r.id)||{};
   const l={id:r.id,sellerId:r.seller_id,fac:r.faculty_id,deptId:r.department_id,
    dept:deptCode(r.department_id)||deptCode(seller.department_id),
    title:r.title,desc:r.description||"",cat:r.category,type:r.type,
    price:r.price_egp,swapFor:r.swap_for||"",cond:r.condition,status:r.status,
-   created:Date.parse(r.created_at)||0,createdAt:r.created_at,
-   seller:seller.full_name||"",sellerDeptId:seller.department_id||null,
-   wa:includePhone?safeWa(seller.phone):(listingsById.get(r.id)||{}).wa||"",
+   created:Date.parse(r.created_at)||0,createdAt:r.created_at,fetchedAt:Date.now(),
+   seller:seller.full_name||prev.seller||"",sellerDeptId:seller.department_id||null,
+   wa:includePhone?(phones[r.id]||""):(prev.wa||""),
    photos:images.map(im=>({path:im.storage_path,url:signed[im.storage_path]||""}))};
   cacheSet(listingsById,l.id,l);
   return l;
  });
 }
 async function fetchListing(id){
- const c=listingsById.get(id);if(c&&c.wa)return c;
+ const gen=authGen;
  const {data}=await rest("listings?select="+LISTING_SELECT+"&id=eq."+encodeURIComponent(id)+"&limit=1");
  const list=await enrichListings(data||[],true);
+ if(staleGen(gen))return null;
  return list[0]||null;
 }
 async function fetchListingsByIds(ids){
@@ -369,27 +495,27 @@ function feedQuery(cursor){
 }
 async function loadFeed(reset){
  if(!me())return;
- const seq=++feed.seq;
+ const gen=authGen,seq=++feed.seq;
  feed.loading=true;feed.error="";
  if(reset){feed.cursor=null;feed.hasMore=false;}
  renderFeed();
  try{
   const {data}=await rest(feedQuery(reset?null:feed.cursor));
-  if(seq!==feed.seq)return;
+  if(seq!==feed.seq||staleGen(gen))return;
   const rows=data||[];
   feed.hasMore=rows.length>20;
   const page=await enrichListings(rows.slice(0,20));
-  if(seq!==feed.seq)return;
+  if(seq!==feed.seq||staleGen(gen))return;
   feed.items=reset?page:feed.items.concat(page);
   const last=rows[Math.min(20,rows.length)-1];
   feed.cursor=last?{created_at:last.created_at,id:last.id,price_egp:last.price_egp}:feed.cursor;
   feed.loaded=true;
  }catch(e){
-  if(seq!==feed.seq)return;
+  if(seq!==feed.seq||staleGen(gen))return;
   feed.error=t("loadErr");
   if(reset)feed.items=[];
  }finally{
-  if(seq===feed.seq){feed.loading=false;renderFeed();}
+  if(seq===feed.seq&&!staleGen(gen)){feed.loading=false;renderFeed();}
  }
 }
 function feedHtml(){
@@ -399,19 +525,26 @@ function feedHtml(){
   return `<div class="empty"><span class="empty-ic">${ICONS.all}</span><p>${esc(feed.error)}</p><button class="btn gold" onclick="loadFeed(true)">${t("retry")}</button></div>`;
  if(!feed.items.length)
   return `<div class="empty"><span class="empty-ic">${ICONS.all}</span><p>${t("noResults")}</p><button class="btn gold" onclick="clearFilters()">مسح البحث والفلاتر</button></div>`;
- return `<div class="grid">${feed.items.map(cardHtml).join("")}</div>`
+ return `<div class="grid">${feed.items.map((l,i)=>cardHtml(l,i)).join("")}</div>`
   +(feed.error?`<p class="muted" style="text-align:center;margin-top:14px">${esc(feed.error)}</p>`:"")
   +(feed.hasMore?`<div style="margin-top:16px"><button class="btn ghost" ${feed.loading?"disabled":""} onclick="loadFeed(false)">${feed.loading?t("loading"):t("loadMore")}</button></div>`:"");
 }
-function renderFeed(){const el=$("feed");if(el&&view==="home")el.innerHTML=feedHtml();}
-function cardHtml(l){
+let lastFeedHtml="";
+function renderFeed(){
+ const el=$("feed");if(!el||view!=="home")return;
+ const html=feedHtml();
+ if(html===lastFeedHtml&&el.innerHTML)return; /* no flicker on identical refresh */
+ const y=window.scrollY;lastFeedHtml=html;el.innerHTML=html;
+ if(y&&Math.abs(window.scrollY-y)>2)window.scrollTo({top:y});
+}
+function cardHtml(l,idx){
  const fav=favIds.has(l.id),id=safeId(l.id),photos=listingPhotos(l);
  const status=l.type==="free"?t("free"):condName(l.cond);
- return `<article class="card" onclick="openDetail('${id}')">
+ return `<article class="card" tabindex="0" role="button" aria-label="${esc(cleanText(l.title,80))}" onclick="openDetail('${id}')" onkeydown="cardKey(event,'${id}')">
   <div class="card-photo">
-   ${photos.length?`<img src="${photos[0]}" alt="${esc(cleanText(l.title,80))}" loading="lazy" decoding="async" width="400" height="300">`:`<div class="ph-ic" aria-hidden="true">${ICONS.other}</div>`}
+   ${photos.length?`<img ${imgAttrs(thumbUrl(photos[0],400),photos[0],idx<4)} alt="${esc(cleanText(l.title,80))}" width="400" height="300">`:`<div class="ph-ic" aria-hidden="true">${ICONS.other}</div>`}
    ${l.photos&&l.photos.length>1?`<span class="photo-count">${ICONS.all} ${l.photos.length}</span>`:""}
-   <button class="heart ${fav?"on":""}" onclick="event.stopPropagation();toggleFav('${id}')" aria-label="${fav?"إزالة من المفضلة":"حفظ في المفضلة"}: ${esc(cleanText(l.title,80))}" aria-pressed="${fav}">${ICONS.heart}</button>
+   <button class="heart ${fav?"on":""}" data-fav-id="${id}" onclick="event.stopPropagation();toggleFav('${id}')" aria-label="${fav?"إزالة من المفضلة":"حفظ في المفضلة"}: ${esc(cleanText(l.title,80))}" aria-pressed="${fav}">${ICONS.heart}</button>
    <span class="status-badge${l.type==="free"?" free":""}">${esc(status)}</span>
   </div>
   <div class="card-body">
@@ -421,21 +554,26 @@ function cardHtml(l){
   </div>
  </article>`;
 }
+function cardKey(e,id){
+ if(e.target.closest("button,a"))return;
+ if(e.key==="Enter"||e.key===" "){e.preventDefault();openDetail(id);}
+}
 /* ---------- favorites ---------- */
 async function loadFavIds(){
- if(!me())return;
+ if(!me())return false;
+ const gen=authGen,ver=favVersion;
  try{
-  /* Unified with loadFavs (review fix 10): only favorites whose listing is
-     still available count as favorites anywhere (hearts, favs page, account
-     stats). Completed listings drop out of favIds on next load. */
   const {data}=await rest("favorites?select=listing_id,listings!inner(status)&user_id=eq."+me().id+"&listings.status=eq.available");
+  if(staleGen(gen))return false;
+  if(ver!==favVersion)return loadFavIds(); /* optimistic toggle happened mid-flight */
   favIds=new Set((data||[]).map(r=>r.listing_id));
-  if(view==="home")renderFeed();
+  if(view==="home"){lastFeedHtml="";renderFeed();}
   return true;
  }catch(e){return false;}
 }
 async function loadFavs(){
  if(!me())return;
+ const gen=authGen;
  favLoading=true;favError="";if(view==="favs")render();
  try{
   if(!favIds.size&&!(await loadFavIds()))throw new Error(t("loadErr"));
@@ -445,47 +583,84 @@ async function loadFavs(){
    const {data}=await rest("listings?select="+LISTING_SELECT+"&status=eq.available&order=created_at.desc,id.desc&id=in.("+ids.join(",")+")");
    favCache=await enrichListings(data||[]);
   }
- }catch(e){favError=t("loadErr");if(!favCache)favCache=[];}
+ }catch(e){if(staleGen(gen))return;favError=t("loadErr");if(!favCache)favCache=[];}
+ if(staleGen(gen))return;
  favLoading=false;if(view==="favs")render();
 }
-async function toggleFav(id){
- if(!safeId(id)||!me())return;
- const wasFav=favIds.has(id);
- if(wasFav)favIds.delete(id);else favIds.add(id);
- if(accountStats&&accountStats.favs!==null)accountStats.favs=Math.max(0,accountStats.favs+(wasFav?-1:1));
- if(view==="favs"&&wasFav&&favCache)favCache=favCache.filter(l=>l.id!==id);
- if(view==="home")renderFeed();else render();
- try{
-  if(wasFav)await rest("favorites?user_id=eq."+me().id+"&listing_id=eq."+id,{method:"DELETE",headers:{Prefer:"return=minimal"}});
-  else await rest("favorites",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({user_id:me().id,listing_id:id})});
- }catch(e){
-  if(wasFav)favIds.add(id);else favIds.delete(id);
-   if(accountStats&&accountStats.favs!==null)accountStats.favs=Math.max(0,accountStats.favs+(wasFav?1:-1));
-  toast(t("genericErr"));
-  if(view==="home")renderFeed();else if(view==="favs")loadFavs();else render();
- }
+function paintFavButtons(id){
+ const fav=favIds.has(id);
+ document.querySelectorAll('[data-fav-id="'+id+'"]').forEach(b=>{
+  b.classList.toggle("on",fav);b.setAttribute("aria-pressed",fav?"true":"false");
+ });
+ const dh=document.querySelector(".detail-heart");
+ if(dh&&detailId===id){dh.classList.toggle("on",fav);dh.setAttribute("aria-pressed",fav?"true":"false");}
 }
-function setFavFilter(v){favFilter=v;render();}
+function toggleFav(id){
+ if(!safeId(id)||!me())return Promise.resolve();
+ const gen=authGen,uid=me().id;
+ const wasFav=favIds.has(id);
+ favVersion++;
+ if(wasFav)favIds.delete(id);else favIds.add(id);
+ if(accountStats&&accountStats.favs!==null){accountStats.favs=Math.max(0,accountStats.favs+(wasFav?-1:1));statsVersion++;}
+ paintFavButtons(id);
+ if(view==="favs"&&wasFav&&favCache){
+  favCache=favCache.filter(l=>l.id!==id);
+  const card=document.querySelector('article.card[onclick*="'+id+'"]');
+  if(card&&favCache.length)card.remove();else render();
+ }
+ const prev=favChains.get(id)||Promise.resolve();
+ const run=prev.then(async()=>{
+  if(staleGen(gen))return;
+  try{
+   if(wasFav)await rest("favorites?user_id=eq."+uid+"&listing_id=eq."+id,{method:"DELETE",headers:{Prefer:"return=minimal"}});
+   else await rest("favorites",{method:"POST",headers:{Prefer:"return=minimal"},body:JSON.stringify({user_id:uid,listing_id:id})});
+  }catch(e){
+   if(staleGen(gen))return;
+   /* Roll back only if no newer toggle superseded this state. */
+   if(favIds.has(id)===!wasFav){
+    favVersion++;
+    if(wasFav)favIds.add(id);else favIds.delete(id);
+    if(accountStats&&accountStats.favs!==null){accountStats.favs=Math.max(0,accountStats.favs+(wasFav?1:-1));statsVersion++;}
+    paintFavButtons(id);
+   }
+   toast(t("genericErr"));
+   if(view==="favs")loadFavs();
+  }
+ });
+ favChains.set(id,run.finally(()=>{if(favChains.get(id)===run)favChains.delete(id);}));
+ return run;
+}
+function setFavFilter(v){
+ favFilter=v;
+ if(view!=="favs"){render();return;}
+ document.querySelectorAll(".fav-chips .chip").forEach((c,i)=>c.classList.toggle("on",["all","sale","swap","free"][i]===v));
+ const wrap=$("favGrid");if(wrap)wrap.innerHTML=favGridHtml();else render();
+}
+function favGridHtml(){
+ const all=favCache||[];
+ const list=favFilter==="all"?all:all.filter(l=>l.type===favFilter);
+ return favError&&!all.length?`<div class="empty"><span class="empty-ic">${ICONS.favs}</span><p>${esc(favError)}</p><button class="btn gold" onclick="loadFavs()">${t("retry")}</button></div>`
+  :list.length?`<div class="grid">${list.map((l,i)=>cardHtml(l,i)).join("")}</div>`
+  :all.length?`<div class="empty"><span class="empty-ic">${ICONS.favs}</span><p>مفيش مفضلة في النوع ده.</p></div>`
+  :`<div class="empty"><span class="empty-ic">${ICONS.favs}</span><p>${t("noFavs")}</p><button class="btn gold" onclick="go('home')">تصفح الإعلانات</button></div>`;
+}
 function favsHtml(){
  const u=me();
  const head=`<section class="page-head"><div class="page-head-txt"><p class="page-kicker">محفوظة عندك</p><h1>${t("favs")}</h1></div><img class="fac-logo" src="${ASSETS[fac(u.fac).logo]}" alt="شعار كلية ${esc(facName(u.fac))}" loading="eager" decoding="async" width="96" height="96"></section>
  <div class="chips filter-row fav-chips">${[["all",t("all")],["sale",t("sale")],["swap",t("swap")],["free",t("free")]].map(([v,label])=>`<button class="chip ${favFilter===v?"on":""}" onclick="setFavFilter('${v}')"><span>${esc(label)}</span></button>`).join("")}</div>`;
  if(favLoading&&!favCache)return head+`<div class="skel-grid" aria-busy="true" aria-label="${t("loading")}">${'<div class="skel"><i class="sk-img"></i><i class="sk-line"></i><i class="sk-line short"></i></div>'.repeat(4)}</div>`;
- const all=favCache||[];
- const list=favFilter==="all"?all:all.filter(l=>l.type===favFilter);
- return head+(favError&&!all.length?`<div class="empty"><span class="empty-ic">${ICONS.favs}</span><p>${esc(favError)}</p><button class="btn gold" onclick="loadFavs()">${t("retry")}</button></div>`
-  :list.length?`<div class="grid">${list.map(cardHtml).join("")}</div>`
-  :all.length?`<div class="empty"><span class="empty-ic">${ICONS.favs}</span><p>مفيش مفضلة في النوع ده.</p></div>`
-  :`<div class="empty"><span class="empty-ic">${ICONS.favs}</span><p>${t("noFavs")}</p><button class="btn gold" onclick="go('home')">تصفح الإعلانات</button></div>`);
+ return head+`<div id="favGrid">${favGridHtml()}</div>`;
 }
 /* ---------- my listings ---------- */
 async function loadMine(){
  if(!me()||mineLoading)return;
+ const gen=authGen;
  mineLoading=true;mineError="";
  try{
   const {data}=await rest("listings?select="+LISTING_SELECT+"&seller_id=eq."+me().id+"&order=created_at.desc,id.desc&limit=50");
   mineCache=await enrichListings(data||[]);
- }catch(e){mineError=t("loadErr");if(!mineCache)mineCache=[];}
+ }catch(e){if(staleGen(gen))return;mineError=t("loadErr");if(!mineCache)mineCache=[];}
+ if(staleGen(gen))return;
  mineLoading=false;
  if(view==="profile")render();
 }
@@ -498,20 +673,28 @@ async function countRows(path){
 }
 async function loadAccountStats(){
  if(!me()||accountStatsLoading)return;
+ const gen=authGen,ver=statsVersion;
  accountStatsLoading=true;
  try{
   const [listings,favs,completed]=await Promise.all([
    countRows("listings?select=id&seller_id=eq."+me().id),
    countRows("favorites?select=listing_id,listings!inner(status)&user_id=eq."+me().id+"&listings.status=eq.available"),
    countRows("listings?select=id&seller_id=eq."+me().id+"&status=eq.completed")]);
+  if(staleGen(gen))return;
   accountStats={listings,favs,completed};
+  if(ver!==statsVersion){accountStatsLoading=false;return loadAccountStats();}
  }catch(e){/* fall back to caches in profileHtml */}
+ if(staleGen(gen))return;
  accountStatsLoading=false;
  if(view==="profile"&&!profilePanel)render();
 }
 /* ---------- notifications (derived, no fan-out rows) ---------- */
+let bellKey="";
 function updateBell(){
  const b=$("bellBtn");if(!b)return;
+ const k=(me()?me().id:"")+"|"+unreadCount;
+ if(k===bellKey&&b.innerHTML)return;
+ bellKey=k;
  if(!me()){b.style.display="none";return;}
  b.style.display="inline-grid";b.setAttribute("aria-label",t("notifications"));
  b.innerHTML=ICONS.bell+(unreadCount?`<span class="bell-dot" aria-label="إشعارات جديدة"></span>`:"");
@@ -542,6 +725,7 @@ function playNotifSound(){
 }
 async function loadUnread(announce){
  if(!me()||notifPolling)return;
+ const gen=authGen;
  notifPolling=true;
  try{
   const p=new URLSearchParams({select:"id,title,created_at",faculty_id:"eq."+me().fac,
@@ -551,6 +735,7 @@ async function loadUnread(announce){
   const {data,headers}=await rest("listings?"+p.toString(),{headers:{Prefer:"count=exact",Range:"0-0"}});
   const range=headers.get("content-range")||"";
   const total=Number(range.split("/")[1]);
+  if(staleGen(gen))return;
   const prev=unreadCount,prevAt=lastNotifAt;
   unreadCount=Number.isFinite(total)?total:0;
   const latest=(data||[])[0]||null;
@@ -560,11 +745,21 @@ async function loadUnread(announce){
   notifBaseline=true;
   updateBell();
   if(announce&&isNew){
-   playNotifSound();
-   toast("إعلان جديد في كليتك: "+cleanText(latest.title,60));
-   showBrowserNotif("إعلان جديد في كليتك",cleanText(latest.title,80));
-   if(view==="notifications")openNotifications(false);
-   else if(view==="home")loadFeed(true);
+   if(document.visibilityState==="hidden"||!document.hasFocus()){
+    showBrowserNotif("إعلان جديد في كليتك",cleanText(latest.title,80));
+   }else{
+    playNotifSound();
+    toast("إعلان جديد في كليتك: "+cleanText(latest.title,60));
+   }
+   if(view==="notifications"){
+    /* Refresh in place, preserving reading position (no jump/reset). */
+    const y=window.scrollY;
+    openNotifications(false,true).then(()=>window.scrollTo({top:y}));
+   }else if(view==="home"){
+    /* Never yank the feed while reading/scrolled/searching. */
+    if(window.scrollY<80&&!filters.q)loadFeed(true);
+    else pendingFeedRefresh=true;
+   }
   }
  }catch(e){/* bell count is best-effort */}
  finally{notifPolling=false;}
@@ -574,7 +769,7 @@ function scheduleNotifPolling(){
  stopNotifPolling();
  if(!me())return;
  notifTimer=setTimeout(async()=>{
-  if(me()&&document.visibilityState==="visible")await loadUnread(true);
+  if(me())await loadUnread(true); /* hidden tabs too: browser notif path */
   scheduleNotifPolling();
  },document.visibilityState==="visible"?30000:60000);
 }
@@ -615,7 +810,7 @@ async function enableBrowserNotifs(){
 function notifEnableHtml(){
  const p=notifPermState();
  if(p==="unsupported")return "";
- if(p==="granted")return `<div class="notif-enable is-on"><span>${ICONS.bell}</span><div><b>إشعارات المتصفح مفعّلة</b><small>هيوصلك تنبيه عند نزول إعلان جديد في كليتك وSwapMNU مفتوحة.</small></div></div>`;
+ if(p==="granted")return `<div class="notif-enable is-on"><span>${ICONS.bell}</span><div><b>إشعارات المتصفح مفعّلة</b><small>هيوصلك تنبيه عند نزول إعلان جديد في كليتك حتى لو التبويب في الخلفية.</small></div></div>`;
  if(p==="denied")return `<div class="notif-enable"><span>${ICONS.bell}</span><div><b>إشعارات المتصفح محظورة</b><small>فعّلها من إعدادات الموقع في المتصفح عشان توصلك التنبيهات.</small></div></div>`;
  return `<button type="button" class="notif-enable" onclick="enableBrowserNotifs()"><span>${ICONS.bell}</span><div><b>فعّل إشعارات المتصفح</b><small>اضغط واختار Allow عشان يوصلك تنبيه عند نزول إعلان جديد في كليتك.</small></div></button>`;
 }
@@ -636,34 +831,46 @@ function notificationsHtml(){
  return head+(anyUnread?`<button class="mark-read mark-read-top" onclick="markAllRead()">تعليم الكل كمقروء</button>`:"")+`<div class="notif-cards" aria-live="polite">${cards}</div>`;
 }
 async function markAllRead(){
+ const gen=authGen;
  try{
   await rest("rpc/mark_notifications_seen",{method:"POST",body:"{}"});
+  if(staleGen(gen))return;
   if(profile)profile.seenAt=new Date().toISOString();
   unreadCount=0;lastNotifId="";lastNotifAt="";updateBell();
   if(notifSnapshot)notifSnapshot.forEach(n=>n.read=true);
   if(view==="notifications")render();
  }catch(e){toast(t("loadErr"));}
 }
-async function openNotifications(push=true){
+async function openNotifications(push=true,keepScroll=false){
  if(!me())return;
- view="notifications";if(push)history.pushState({swap:1,view:"notifications"},"","#notifications");notifSnapshot=null;render();window.scrollTo({top:0});
+ const gen=authGen,already=view==="notifications";
+ view="notifications";
+ if(push&&!already)history.pushState({swap:1,view:"notifications"},"","#notifications");
+ if(!keepScroll){notifSnapshot=null;render();window.scrollTo({top:0});}
  try{
   const p=new URLSearchParams({select:LISTING_SELECT,faculty_id:"eq."+me().fac,
    seller_id:"neq."+me().id,status:"eq.available",
    created_at:"gt."+(me().seenAt||new Date(0).toISOString()),
    order:"created_at.desc,id.desc",limit:"50"});
   const {data}=await rest("listings?"+p.toString());
+  if(staleGen(gen))return;
   const list=await enrichListings(data||[]);
-  notifSnapshot=list.map(l=>({listing:l,title:"إعلان جديد في كليتك",sub:l.title,read:false}));
- }catch(e){notifSnapshot=[];toast(t("loadErr"));}
- if(view==="notifications")render();
+  if(staleGen(gen))return;
+  const readIds=new Set((notifSnapshot||[]).filter(n=>n.read).map(n=>n.listing.id));
+  notifSnapshot=list.map(l=>({listing:l,title:"إعلان جديد في كليتك",sub:l.title,read:readIds.has(l.id)}));
+ }catch(e){if(staleGen(gen))return;if(!keepScroll)notifSnapshot=[];toast(t("loadErr"));}
+ if(view==="notifications"&&!staleGen(gen))render();
 }
 /* ---------- chrome + routing ---------- */
 function footerHtml(){return `<img class="flogo" src="img/uni-logo.png" alt="شعار جامعة المنصورة الأهلية" loading="lazy" decoding="async" width="124" height="124"><div class="footer-name"><b>${t("footerUni")}</b></div><div class="footer-rule"></div><div>${t("footerAddr")}</div><div class="footer-links"><span class="mnu-ltr">info@mansnu.edu.eg</span><span class="mnu-ltr">01067705333</span><a href="https://www.mansnu.edu.eg" target="_blank" rel="noopener" class="mnu-ltr">mansnu.edu.eg</a></div><div class="footer-legal"><button type="button" onclick="go('privacy')">الخصوصية وشروط الاستخدام</button></div><div>${t("footerRights")}</div><div class="muted">${t("footerNote")}</div>`;}
+let chromeKey="";
 function applyChrome(){
  document.documentElement.lang="ar";
  document.documentElement.dir="rtl";
  updateBell();
+ const key=(me()?me().id:"")+"|"+view+"|"+(me()?"1":"0");
+ if(key===chromeKey)return; /* header/footer/nav untouched: no flicker */
+ chromeKey=key;
  $("footerBox").innerHTML=footerHtml();
  const nav=$("bottomNav");
  const hdr=$("appHeader");if(hdr)hdr.style.display=me()?"":"none";
@@ -675,13 +882,24 @@ function applyChrome(){
  }else nav.style.display="none";
 }
 function navHash(v){return "#"+v;}
+function capturePostDraft(){
+ if(view!=="post")return;
+ const title=$("pTitle");if(!title)return;
+ postDraft={key:editingId||"new",title:title.value,desc:($("pDesc")||{}).value||"",
+  price:($("pPrice")||{}).value||"",swapFor:($("pSwap")||{}).value||"",
+  cat:postState.cat,type:postState.type,cond:postState.cond,
+  photos:photosData.slice()};
+}
 function go(v,push=true){
- closeSheet();view=v;
- if(push)history.pushState({swap:1,view:v},"",navHash(v));else history.replaceState({swap:1,view:v},"",navHash(v));
+ capturePostDraft();closeSheet();
+ const same=view===v;
+ view=v;
+ if(push&&!same)history.pushState({swap:1,view:v},"",navHash(v));
+ else history.replaceState({swap:1,view:v},"",navHash(v));
  if(v==="profile")profilePanel="";
- if(v==="post"){editingId="";photosData=[];}
+ if(v==="post"&&!same){editingId="";photosData=[];if(postDraft&&postDraft.key!=="new")postDraft=null;}
  render();void document.body.offsetHeight;window.scrollTo({top:0});
- if(v==="home")loadFeed(true);
+ if(v==="home"){pendingFeedRefresh=false;loadFeed(true);}
  else if(v==="favs")loadFavs();
  else if(v==="profile"){loadMine();loadAccountStats();}
 }
@@ -700,7 +918,7 @@ function render(){
  if(!me()){$("app").innerHTML=authHtml();return;}
  if(view==="home")$("app").innerHTML=homeHtml();
  else if(view==="favs")$("app").innerHTML=favsHtml();
- else if(view==="post"){$("app").innerHTML=postHtml();attachPhoto();}
+ else if(view==="post"){$("app").innerHTML=postHtml(editingId?listingsById.get(editingId):null);attachPhoto();}
  else if(view==="assistant")$("app").innerHTML=assistantHtml();
  else if(view==="profile")$("app").innerHTML=profileHtml();
  else if(view==="notifications")$("app").innerHTML=notificationsHtml();
@@ -813,27 +1031,48 @@ function setAuthBusy(busy,label){
  if(b){b.disabled=busy;if(label)b.textContent=label;}
 }
 async function loadProfile(){
- const uid=sessionUserId();
+ const gen=authGen,uid=sessionUserId();
  if(!uid)throw new Error(t("loginErr"));
- const {data}=await rest("profiles?select=id,full_name,faculty_id,department_id,phone,role,notifications_seen_at&id=eq."+uid+"&limit=1");
+ if(!myProfileRpcMissing){
+  try{
+   const {data}=await rest("rpc/get_my_profile",{method:"POST",body:"{}"});
+   const row=Array.isArray(data)?data[0]:data;
+   if(row&&row.id){
+    if(staleGen(gen))return;
+    profile={id:row.id,name:row.full_name,fac:row.faculty_id,deptId:row.department_id,
+     dept:deptCode(row.department_id),code:row.university_code||row.code||"",
+     phone:row.phone||"",role:row.role||"student",seenAt:row.notifications_seen_at};
+    return;
+   }
+   throw new Error(t("loginErr"));
+  }catch(e){
+   if(!rpcMissing(e))throw e;
+   myProfileRpcMissing=true; /* pre-0009: old selects below */
+  }
+ }
+ const {data}=await rest("profiles?select=id,full_name,faculty_id,department_id,role,notifications_seen_at&id=eq."+uid+"&limit=1");
  const row=(data||[])[0];
  if(!row)throw new Error(t("loginErr"));
- // university_code is column-revoked (migration 0006): own code via RPC only.
- let myCode="";
- try{const r=await rest("rpc/get_my_university_code",{method:"POST",body:"{}"});myCode=(r&&r.data)||"";}catch(e){/* pre-0006 fallback below */}
+ let myCode="",myPhone="";
+ try{const r=await rest("rpc/get_my_university_code",{method:"POST",body:"{}"});myCode=(r&&r.data)||"";}catch(e){}
  if(!myCode){try{const r2=await rest("profiles?select=university_code&id=eq."+uid+"&limit=1");myCode=((r2.data||[])[0]||{}).university_code||"";}catch(e){}}
+ try{const r3=await rest("profiles?select=phone&id=eq."+uid+"&limit=1");myPhone=((r3.data||[])[0]||{}).phone||"";}catch(e){}
+ if(staleGen(gen))return;
  profile={id:row.id,name:row.full_name,fac:row.faculty_id,deptId:row.department_id,
-  dept:deptCode(row.department_id),code:myCode,phone:row.phone,
+  dept:deptCode(row.department_id),code:myCode,phone:myPhone,
   role:row.role||"student",seenAt:row.notifications_seen_at};
 }
 async function afterLogin(){
- authBusy=false;
+ authGen++;authBusy=false;
+ listingsById.clear();signedCache.clear();favIds=new Set();unreadCount=0;lastFeedHtml="";chromeKey="";bellKey="";
+ editingId="";photosData=[];postDraft=null;detailId="";
  booting=false;const h=location.hash.slice(1);view=["home","favs","post","assistant","profile","notifications","privacy"].includes(h.split("/")[0])?h.split("/")[0]:"home";profilePanel=view==="profile"?(h.split("/")[1]||""):"";chatLog=[];
  feed={items:[],cursor:null,hasMore:false,loading:false,error:"",seq:feed.seq+1,loaded:false};
  favCache=null;mineCache=null;accountStats=null;notifSnapshot=null;
  render();
  loadFeed(true);loadFavIds();startNotifPolling();
- if(view==="favs")loadFavs();else if(view==="profile"){loadMine();loadAccountStats();}else if(view==="notifications")openNotifications();
+ if(view==="post"){editingId="";photosData=[];render();}
+ if(view==="favs")loadFavs();else if(view==="profile"){loadMine();loadAccountStats();}else if(view==="notifications")openNotifications(false);
  if(location.hash.startsWith("#item="))openDetail(location.hash.slice(6));
 }
 async function doLogin(){
@@ -844,13 +1083,13 @@ async function doLogin(){
  try{
   const data=await fnCall("login",{code,password:pass},false);
   if(!data.session||!data.session.access_token)throw new Error(t("loginErr"));
-  session=data.session;
+  authGen++;session=data.session;
   if(session.expires_in&&!session.expires_at)session._expMs=Date.now()+session.expires_in*1000;
   saveSession();
   await loadProfile();
   await afterLogin();
  }catch(e){
-  clearSession();profile=null;
+  authGen++;clearSession();profile=null;
   setAuthBusy(false,t("loginBtn"));
   showErr(e.status===400||e.status===401?t("loginErr"):(!e.status?t("netErr"):(e.message||t("genericErr"))));
  }
@@ -892,14 +1131,15 @@ async function signupFinish(){
  try{
   const data=await fnCall("login",{code,password:p1},false);
   if(!data.session||!data.session.access_token)throw new Error(t("loginErr"));
-  session=data.session;
+  authGen++;session=data.session;
   if(session.expires_in&&!session.expires_at)session._expMs=Date.now()+session.expires_in*1000;
   saveSession();await loadProfile();await afterLogin();
  }catch(e){
-  clearSession();profile=null;authTab="login";render();toast(t("accountCreated"));
+  authGen++;clearSession();profile=null;authTab="login";render();toast(t("accountCreated"));
  }
 }
 async function logout(){
+ authGen++;stopNotifPolling(); /* in-flight loaders for this account die now */
  try{
   if(session)await apiFetch(SB_URL+"/auth/v1/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"},false);
  }catch(e){/* local logout still applies */}
@@ -931,8 +1171,32 @@ function onSearch(value){
  clearTimeout(searchTimer);
  searchTimer=setTimeout(()=>loadFeed(true),350);
 }
-function setFilter(group,val){filters[group]=val;render();loadFeed(true);}
-function setSheetFilter(group,val){filters[group]=val;render();openFilters();loadFeed(true);}
+function setFilter(group,val){
+ filters[group]=val;
+ if(view==="home"){
+  document.querySelectorAll(".filter-row .chip").forEach(c=>{
+   const m=(c.getAttribute("onclick")||"").match(/setFilter\('type','(\w+)'\)/);
+   if(m)c.classList.toggle("on",m[1]===filters.type);
+  });
+  lastFeedHtml="";loadFeed(true);
+ }else{render();loadFeed(true);}
+}
+function setSheetFilter(group,val){
+ filters[group]=val;
+ /* Update sheet chips + filter dot in place: no sheet rebuild (flicker),
+    no home re-render behind it. */
+ document.querySelectorAll("#sheetBox .chip").forEach(c=>{
+  const m=(c.getAttribute("onclick")||"").match(/setSheetFilter\('(\w+)','([^']+)'\)/);
+  if(m&&m[1]===group)c.classList.toggle("on",m[2]===String(val));
+ });
+ const fb=document.querySelector(".filter-btn");
+ if(fb){const active=filters.fac!=="all"||filters.cat!=="all"||filters.cond!=="all"||filters.sort!=="new";
+  fb.classList.toggle("on",active);
+  const dot=fb.querySelector(".filter-dot");
+  if(active&&!dot)fb.insertAdjacentHTML("beforeend",'<i class="filter-dot"></i>');
+  if(!active&&dot)dot.remove();}
+ lastFeedHtml="";loadFeed(true);
+}
 function openFilters(){
  const chip=(group,val,label,icon)=>`<button class="chip ${filters[group]===val?"on":""}" onclick="setSheetFilter('${group}','${val}')">${icon?ICONS[icon]:""}<span>${esc(label)}</span></button>`;
  openSheet(`<button class="close-x" onclick="closeSheet()" aria-label="إغلاق">✕</button><h2 class="sheet-title"><span class="sheet-title-ic" aria-hidden="true">${ICONS.filter}</span>${t("filter")}</h2>
@@ -944,10 +1208,17 @@ function openFilters(){
   <div class="chips sheet-chips">${chip("cond","all",t("anyCond"),"all")}${chip("cond","new",t("condNew"),"condNew")}${chip("cond","like_new",t("condLike"),"condLike")}${chip("cond","used",t("condUsed"),"condUsed")}</div>
   <div class="chip-row-label">${t("sortBy")}</div>
   <div class="chips sheet-chips">${chip("sort","new",t("sortNew"),"sortNew")}${chip("sort","low",t("sortLow"),"sortLow")}${chip("sort","high",t("sortHigh"),"sortHigh")}</div>
-  <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="filters.fac='all';filters.cat='all';filters.cond='all';filters.sort='new';render();openFilters();loadFeed(true)">${t("resetFilters")}</button>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" onclick="resetSheetFilters()">${t("resetFilters")}</button>
   <button class="btn gold" onclick="closeSheet()">${t("showResults")}</button></div>`);
 }
-function clearFilters(){filters={q:"",fac:"all",cat:"all",type:"all",cond:"all",sort:"new"};render();loadFeed(true);}
+function resetSheetFilters(){
+ filters.fac="all";filters.cat="all";filters.cond="all";filters.sort="new";
+ ["fac","cat","cond","sort"].forEach(g=>setSheetFilter(g,filters[g]));
+}
+function clearFilters(){
+ filters={q:"",fac:"all",cat:"all",type:"all",cond:"all",sort:"new"};
+ lastFeedHtml="";render();loadFeed(true);
+}
 /* ---------- post / edit / publish ---------- */
 function setPostField(group,val,btn){
  const allowed={cat:CATS.map(c=>c.id),type:["sale","swap","free"],cond:["new","like_new","used"]};
@@ -961,8 +1232,14 @@ function postHtml(edit){
  const u=me();
  /* Category and condition are chosen by the seller (Mohamed 2026-12-27);
     new listings default to category="other", condition="used". */
- const l=edit||{title:"",desc:"",cat:"",type:"sale",price:"",swapFor:"",cond:"",photos:[]};
- if(edit)photosData=(l.photos||[]).map(ph=>({src:ph.url||"",path:ph.path})).filter(p=>p.path||p.src).slice(0,5);
+ let l=edit||{title:"",desc:"",cat:"",type:"sale",price:"",swapFor:"",cond:"",photos:[]};
+ const draftKey=edit?editingId:"new";
+ if(postDraft&&postDraft.key===draftKey){
+  l={...l,title:postDraft.title,desc:postDraft.desc,price:postDraft.price,swapFor:postDraft.swapFor,
+     cat:postDraft.cat,type:postDraft.type,cond:postDraft.cond};
+  photosData=postDraft.photos.slice(0,5);
+ }else if(edit)photosData=(l.photos||[]).map(ph=>({src:ph.url||"",path:ph.path})).filter(p=>p.path||p.src).slice(0,5);
+ else if(!edit&&view==="post"&&!postDraft)photosData=photosData.slice(0,5);
  postState={cat:CATS.some(c=>c.id===l.cat)?l.cat:"",type:safeType(l.type),cond:["new","like_new","used"].includes(l.cond)?l.cond:""};
  const seg=(val,label)=>`<button type="button" class="seg-btn ${postState.type===val?"on":""}" aria-pressed="${postState.type===val}" onclick="setPostField('type','${val}',this)">${esc(label)}</button>`;
  return `<section class="pub-page">
@@ -991,7 +1268,7 @@ function dataUrlToBlob(dataUrl){
  return new Blob([bytes],{type:mime});
 }
 async function uploadPhoto(path,blob){
- const res=await apiFetch(SB_URL+"/storage/v1/object/listing-images/"+path,{method:"POST",
+ const res=await apiFetch(SB_URL+"/storage/v1/object/listing-images/"+path,{method:"POST",timeoutMs:45000,
   headers:{"Content-Type":"image/jpeg","x-upsert":"false"},body:blob});
  if(!res.ok){const err=new Error("upload failed "+res.status);err.status=res.status;throw err;}
 }
@@ -1022,12 +1299,18 @@ function publishErrorAr(e){
  if(/requires 1 to 5 photos|at least one photo/i.test(m))return t("needPhoto");
  if(/photo not uploaded|invalid photo path|duplicate photo paths|upload failed/i.test(m))return t("photoErr");
  if(/not authenticated|profile not found|jwt|unauthorized/i.test(m)||(e&&e.status===401))return t("sessionErr");
- if(e&&e.name==="TypeError")return t("netErr"); /* fetch network failure */
+ if(e&&(e.name==="TypeError"||e.name==="TimeoutError"))return t("netErr"); /* fetch network failure */
  if(/check constraint|violates/i.test(m))return t("fillAll");
  return t("publishErr");
 }
 async function publishListing(){
- const u=me();if(!u)return;
+ const u=me();if(!u||publishBusy)return;
+ if(photoBusy>0){toast("استنى الصور تجهز الأول");await photoQueue.catch(()=>{});if(view!=="post")return;}
+ publishBusy=true;
+ try{await publishListingInner(u);}finally{publishBusy=false;}
+}
+async function publishListingInner(u){
+ const gen=authGen;
  const title=cleanText($("pTitle").value,80),desc=cleanDesc($("pDesc").value,1000),type=safeType(postState.type);
  const price=Number($("pPrice").value||0),swapFor=cleanText($("pSwap").value,80);
  const err=$("postErr"),btn=$("publishBtn");
@@ -1057,7 +1340,8 @@ async function publishListing(){
     for(const p of photos){
      if(!p.path){p.path=sellerId+"/"+id+"/"+crypto.randomUUID()+".jpg";added.push(p);await uploadPhoto(p.path,dataUrlToBlob(p.src));}
     }
-    await rest("listings?id=eq."+id,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(fields)});
+    const patched=await rest("listings?id=eq."+id,{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify(fields)});
+    if(!Array.isArray(patched.data)||!patched.data.length)throw new Error("not authenticated");
     /* Atomic image rewrite (review fix 3, migration 0005): one RPC does
        delete+insert in a single transaction, so the listing can never be
        left photo-less between separate REST calls. */
@@ -1086,6 +1370,15 @@ async function publishListing(){
      }
     }
    }catch(e){
+    /* Partial-edit guard: fields were PATCHed before images; if the image
+       step failed, restore the old field values so the listing is not
+       half-edited behind an error toast. */
+    if(old&&e.status){
+     try{await rest("listings?id=eq."+id,{method:"PATCH",headers:{Prefer:"return=minimal"},
+      body:JSON.stringify({title:old.title,description:old.desc,category:old.cat,type:old.type,
+       price_egp:old.type==="sale"?safePrice(old.price):null,
+       swap_for:old.type==="swap"?(old.swapFor||null):null,condition:old.cond})});}catch(e5){}
+    }
     /* Ambiguous network failure: server may have saved the new image set.
        Verify listing_images before deleting any newly uploaded photo. */
     let saved=false;
@@ -1150,15 +1443,16 @@ async function publishListing(){
    }
   }
  }catch(e){fail(publishErrorAr(e));return;}
+ if(staleGen(gen))return;
  const wasEdit=!!editingId;
- editingId="";photosData=[];mineCache=null;
+ editingId="";photosData=[];postDraft=null;mineCache=null;lastFeedHtml="";
  toast(wasEdit?t("saved"):t("published"));
  go("home");
 }
 /* ---------- profile ---------- */
 const maskCode=v=>{const c=String(v??"").trim();return c?"•".repeat(Math.min(8,Math.max(4,c.length))):"—";};
 const maskPhone=v=>{const d=String(v??"").replace(/\D/g,"");if(!d)return "—";const local=d.startsWith("20")&&d.length===12?"0"+d.slice(2):d;return "•••• ••• "+local.slice(-4);};
-function setMineFilter(f){mineFilter=["all","available","completed"].includes(f)?f:"all";render();}
+function setMineFilter(f){mineFilter=["all","available","completed"].includes(f)?f:"all";const y=window.scrollY;render();window.scrollTo({top:y});}
 function confirmLogout(){
  openSheet(`<div class="logout-sheet" role="alertdialog" aria-labelledby="logoutTitle">
   <span class="logout-handle" aria-hidden="true"></span>
@@ -1180,7 +1474,7 @@ function profileHtml(){
    const done=l.status==="completed",id=safeId(l.id),photos=listingPhotos(l);
    const price=l.type==="sale"?`${safePrice(l.price).toLocaleString("en-US")} <small>${t("egp")}</small>`:typeName(l.type);
    return `<article class="my-card">
-    <div class="my-photo">${photos.length?`<img src="${photos[0]}" alt="${esc(cleanText(l.title,80))}" loading="lazy" decoding="async" width="200" height="200">`:`<span class="my-photo-ph">${ICONS.other}</span>`}</div>
+    <div class="my-photo">${photos.length?`<img ${imgAttrs(thumbUrl(photos[0],200),photos[0],false)} alt="${esc(cleanText(l.title,80))}" width="200" height="200">`:`<span class="my-photo-ph">${ICONS.other}</span>`}</div>
     <div class="my-txt"><h3>${esc(cleanText(l.title,80))}</h3>
      <div class="my-price">${price}</div>
      <div class="my-meta"><span class="my-status${done?" done":""}">${done?"تم التبادل":"منشور"}</span><span class="my-time">${esc(relTime(l.created))}</span></div>
@@ -1250,19 +1544,25 @@ function profileHtml(){
   </nav>
  </section>`;
 }
-async function editListing(id){
+async function editListing(id,push=true){
  if(!safeId(id))return;
+ const gen=authGen;
  const l=await fetchListing(id).catch(()=>null);
+ if(staleGen(gen))return;
  if(!l){toast(t("genericErr"));return;}
- editingId=id;view="post";applyChrome();
- document.body.dataset.view="post";
- $("app").innerHTML=postHtml(l);attachPhoto();window.scrollTo({top:0});
+ capturePostDraft();
+ if(postDraft&&postDraft.key!==id)postDraft=null;
+ editingId=id;view="post";
+ if(push)history.pushState({swap:1,view:"post",editingId:id},"","#post");
+ render();window.scrollTo({top:0});
 }
 function renderPhotoPreviews(){
  const box=$("photoPrev");if(!box)return;
  const arr=photosData.filter(p=>p&&(safeImg(p.src)||p.path));
  photosData=arr;
- box.innerHTML=`<div class="photo-previews">${arr.map((p,i)=>`<div class="photo-thumb">${safeImg(p.src)?`<img src="${p.src}" alt="صورة مرفقة ${i+1}" loading="lazy" decoding="async" width="200" height="200">`:`<span class="my-photo-ph" aria-label="صورة محفوظة ${i+1}">${ICONS.other}</span>`}<button type="button" onclick="removePhoto(${i})" aria-label="حذف الصورة ${i+1}">✕</button></div>`).join("")}${arr.length<5?`<label class="photo-add" for="pPhoto"><span class="photo-add-ic" aria-hidden="true">${ICONS.camera}</span><span>ضيف صورة</span></label>`:""}</div>`;
+ box.innerHTML=`<div class="photo-previews" aria-busy="${photoBusy>0}">${arr.map((p,i)=>`<div class="photo-thumb">${safeImg(p.src)?`<img src="${p.src}" alt="صورة مرفقة ${i+1}" loading="lazy" decoding="async" width="200" height="200">`:`<span class="my-photo-ph" aria-label="صورة محفوظة ${i+1}">${ICONS.other}</span>`}<button type="button" onclick="removePhoto(${i})" aria-label="حذف الصورة ${i+1}">✕</button></div>`).join("")}${photoBusy>0?`<div class="photo-thumb photo-loading" aria-label="${t("loading")}"><span class="my-photo-ph">${ICONS.camera}</span></div>`:""}${arr.length+photoBusy<5?`<label class="photo-add" for="pPhoto"><span class="photo-add-ic" aria-hidden="true">${ICONS.camera}</span><span>ضيف صورة</span></label>`:""}</div>`;
+ const pb=$("publishBtn");
+ if(pb&&!publishBusy){pb.disabled=photoBusy>0;pb.textContent=photoBusy>0?"جاري تجهيز الصور…":(editingId?t("save"):t("publish"));}
 }
 function removePhoto(i){photosData.splice(i,1);renderPhotoPreviews();}
 const PHOTO_TYPES=["image/jpeg","image/png","image/webp"],PHOTO_MAX_BYTES=8*1024*1024;
@@ -1280,28 +1580,35 @@ async function compressPhoto(file){let src=null,url="";
  const encode=(max,q)=>{const scale=Math.min(1,max/Math.max(w,h));
   const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
   const ctx=c.getContext("2d");if(!ctx)return "";ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(src,0,0,c.width,c.height);return c.toDataURL("image/jpeg",q);};
- let data=encode(900,.8);
+ let data=encode(800,.78);
  if(data.length>420000)data=encode(700,.68);
  if(data.length>420000)data=encode(540,.58);
  if(src.close)src.close();
  return safeImg(data);}
 function photoErr(msg){const e=$("photoErr");if(e){e.textContent=msg;e.style.display=msg?"block":"none";}if(msg)toast(msg);}
-function attachPhoto(){renderPhotoPreviews();const inp=$("pPhoto");if(!inp)return;inp.addEventListener("change",async function(){
+function attachPhoto(){renderPhotoPreviews();const inp=$("pPhoto");if(!inp)return;inp.addEventListener("change",function(){
  const files=[...this.files];this.value="";
- if(files.length&&photosData.length+files.length>5)toast("الحد الأقصى 5 صور، هنضيف أول صور بس.");
- for(const f of files){
-  if(photosData.length>=5)break;
-  if(f.type&&!PHOTO_TYPES.includes(f.type)){photoErr("الصورة لازم تكون JPG أو PNG أو WebP.");continue;}
-  if(f.size>PHOTO_MAX_BYTES){photoErr("الصورة كبيرة أوي، اختار صورة أصغر من 8 ميجا.");continue;}
-  if(f.type&&!(await photoMagicOk(f))){photoErr("الملف ده مش صورة سليمة. اختار صورة تانية.");continue;}
-  const data=await compressPhoto(f).catch(()=>"");
-  if(data){photosData.push({src:data});photoErr("");}else photoErr("ما قدرناش نقرا الصورة دي. جرّب صورة تانية أو صوّرها سكرين شوت.");
- }
- renderPhotoPreviews();});}
+ /* Serialized queue: concurrent picks cannot interleave, order is kept,
+    pending photos count against the 5-photo cap, and publish waits. */
+ photoQueue=photoQueue.then(async()=>{
+  if(files.length&&photosData.length+files.length>5)toast("الحد الأقصى 5 صور، هنضيف أول صور بس.");
+  for(const f of files){
+   if(photosData.length>=5)break;
+   if(f.type&&!PHOTO_TYPES.includes(f.type)){photoErr("الصورة لازم تكون JPG أو PNG أو WebP.");continue;}
+   if(f.size>PHOTO_MAX_BYTES){photoErr("الصورة كبيرة أوي، اختار صورة أصغر من 8 ميجا.");continue;}
+   photoBusy++;renderPhotoPreviews();
+   try{
+    if(f.type&&!(await photoMagicOk(f))){photoErr("الملف ده مش صورة سليمة. اختار صورة تانية.");continue;}
+    const data=await compressPhoto(f).catch(()=>"");
+    if(data){photosData.push({src:data});photoErr("");}else photoErr("ما قدرناش نقرا الصورة دي. جرّب صورة تانية أو صوّرها سكرين شوت.");
+   }finally{photoBusy=Math.max(0,photoBusy-1);renderPhotoPreviews();}
+  }
+ }).catch(()=>{});
+});}
 function carouselHtml(l){const photos=listingPhotos(l),alt=esc(cleanText(l.title,80));
  if(!photos.length)return `<div class="thumb" style="width:76px;height:76px" aria-hidden="true">${ICONS.other}</div>`;
- if(photos.length===1)return `<img class="detail-photo" src="${photos[0]}" alt="${alt}" loading="lazy" decoding="async" width="800" height="500">`;
- return `<div class="carousel"><div class="carousel-track" onscroll="carouselDots(this)">${photos.map((src,i)=>`<div class="carousel-slide"><img src="${src}" alt="${alt} — صورة ${i+1}" loading="lazy" decoding="async" width="800" height="500"></div>`).join("")}</div><button class="carousel-btn prev" onclick="carouselGo(this,1)" aria-label="الصورة السابقة">›</button><button class="carousel-btn next" onclick="carouselGo(this,-1)" aria-label="الصورة التالية">‹</button><div class="carousel-dots">${photos.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div></div>`;}
+ if(photos.length===1)return `<img class="detail-photo" ${imgAttrs(thumbUrl(photos[0],800),photos[0],true)} alt="${alt}" width="800" height="500">`;
+ return `<div class="carousel"><div class="carousel-track" onscroll="carouselDots(this)">${photos.map((src,i)=>`<div class="carousel-slide"><img ${imgAttrs(thumbUrl(src,800),src,i===0)} alt="${alt} — صورة ${i+1}" width="800" height="500"></div>`).join("")}</div><button class="carousel-btn prev" onclick="carouselGo(this,1)" aria-label="الصورة السابقة">›</button><button class="carousel-btn next" onclick="carouselGo(this,-1)" aria-label="الصورة التالية">‹</button><div class="carousel-dots">${photos.map((_,i)=>`<i class="${i===0?"on":""}"></i>`).join("")}</div></div>`;}
 function carouselGo(btn,dir){const track=btn.parentElement.querySelector(".carousel-track");track.scrollBy({left:dir*track.clientWidth,behavior:"smooth"});}
 function carouselDots(track){const i=Math.round(Math.abs(track.scrollLeft)/track.clientWidth);track.parentElement.querySelectorAll(".carousel-dots i").forEach((d,j)=>d.classList.toggle("on",j===i));}
 function deleteListing(id){
@@ -1310,10 +1617,13 @@ function deleteListing(id){
 }
 async function doDeleteListing(id){
  if(!safeId(id))return;
- const l=listingsById.get(id);
+ const gen=authGen,l=listingsById.get(id);
  try{
-  await rest("listings?id=eq."+id,{method:"DELETE",headers:{Prefer:"return=minimal"}});
- }catch(e){toast(t("genericErr"));return;}
+  const r=await rest("listings?id=eq."+id,{method:"DELETE",headers:{Prefer:"return=representation"}});
+  if(!Array.isArray(r.data)||!r.data.length)throw new Error("not found");
+ }catch(e){if(!staleGen(gen))toast(t("genericErr"));return;}
+ if(staleGen(gen))return;
+ lastFeedHtml="";
  if(l)await deleteStoragePaths(listingPhotoPaths(l)); /* retry inside; orphans documented there */
  listingsById.delete(id);favIds.delete(id);
  feed.items=feed.items.filter(x=>x.id!==id);
@@ -1327,17 +1637,45 @@ function completeListing(id){
 }
 async function doCompleteListing(id){
  if(!safeId(id))return;
+ const gen=authGen;
  try{
-  await rest("listings?id=eq."+id,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify({status:"completed"})});
- }catch(e){toast(t("genericErr"));return;}
+  const r=await rest("listings?id=eq."+id,{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({status:"completed"})});
+  if(!Array.isArray(r.data)||!r.data.length)throw new Error("not found");
+ }catch(e){if(!staleGen(gen))toast(t("genericErr"));return;}
+ if(staleGen(gen))return;
+ lastFeedHtml="";
  const l=listingsById.get(id);if(l)l.status="completed";
  if(mineCache){const m=mineCache.find(x=>x.id===id);if(m)m.status="completed";}
  if(accountStats&&accountStats.completed!==null)accountStats.completed+=1;
  feed.items=feed.items.filter(x=>x.id!==id);
  toast(t("completedToast"));render();
 }
-function openSheet(html){$("sheetBox").innerHTML=html;$("sheetWrap").classList.add("open");}
-function closeSheet(){$("sheetWrap").classList.remove("open");if(location.hash.startsWith("#item="))history.replaceState(null,"",location.pathname+location.search);}
+let sheetReturnFocus=null;
+function openSheet(html){
+ sheetReturnFocus=document.activeElement;
+ $("sheetBox").innerHTML=html;$("sheetWrap").classList.add("open");
+ document.body.classList.add("sheet-open");
+ const first=$("sheetBox").querySelector("button,[href],input,select,textarea,[tabindex]");
+ if(first)first.focus({preventScroll:true});
+}
+function closeSheet(){
+ const was=$("sheetWrap").classList.contains("open");
+ $("sheetWrap").classList.remove("open");
+ document.body.classList.remove("sheet-open");
+ if(was&&sheetReturnFocus&&document.contains(sheetReturnFocus))sheetReturnFocus.focus({preventScroll:true});
+ sheetReturnFocus=null;
+}
+document.addEventListener("keydown",e=>{
+ if(!$("sheetWrap").classList.contains("open"))return;
+ if(e.key==="Escape"){closeSheet();return;}
+ if(e.key!=="Tab")return;
+ const els=[...$("sheetBox").querySelectorAll('button,[href],input,select,textarea,[tabindex]:not([tabindex="-1"])')]
+  .filter(el=>!el.disabled&&el.offsetParent!==null);
+ if(!els.length)return;
+ const first=els[0],last=els[els.length-1];
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
 function detailHtml(){
  const l=listingsById.get(detailId);
  if(!l)return `<div class="empty"><p>${t("loading")}</p></div>`;
@@ -1350,7 +1688,7 @@ function detailHtml(){
   <div class="detail-media">
    ${carouselHtml(l)}
    <button class="detail-back" onclick="closeDetail()" aria-label="رجوع"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg></button>
-   <button class="detail-heart ${fav?"on":""}" onclick="toggleFav('${id}')" aria-label="${fav?"إزالة من المفضلة":"حفظ في المفضلة"}" aria-pressed="${fav}">${ICONS.heart}</button>
+   <button class="detail-heart ${fav?"on":""}" data-fav-id="${id}" onclick="toggleFav('${id}')" aria-label="${fav?"إزالة من المفضلة":"حفظ في المفضلة"}" aria-pressed="${fav}">${ICONS.heart}</button>
   </div>
   <div class="detail-body">
    <div class="detail-title-row"><h1>${esc(cleanText(l.title,80))}</h1>${price}</div>
@@ -1377,14 +1715,21 @@ function closeDetail(){
 }
 async function openDetail(id){
  if(!safeId(id)||!me())return;
+ const gen=authGen;
  if(view!=="detail"){detailPrev=view;detailScrollY=window.scrollY||0;}
- detailId=id;view="detail";render();window.scrollTo({top:0});
- history.pushState({swap:1,view:"detail",id},"","#item="+safeId(id));
+ const same=view==="detail"&&detailId===id;
+ detailId=id;view="detail";phoneLimitHit=false;
  const cached=listingsById.get(id);
- if(!cached||!cached.wa){
-  const l=await fetchListing(id).catch(()=>null);
-  if(!l&&!cached){toast(t("noResults"));closeDetail();return;}
-  if(view==="detail"&&detailId===id)render();
+ render();window.scrollTo({top:0});
+ if(!same)history.pushState({swap:1,view:"detail",id},"","#item="+safeId(id));
+ const before=cached?JSON.stringify([cached.title,cached.desc,cached.price,cached.status,cached.wa,listingPhotos(cached)]):"";
+ const l=await fetchListing(id).catch(()=>null); /* always revalidate: stale cache / expired signed URLs */
+ if(staleGen(gen)||view!=="detail"||detailId!==id)return;
+ if(!l&&!cached){toast(t("noResults"));closeDetail();return;}
+ if(phoneLimitHit&&l&&!l.wa)toast("وصلت لحد إظهار أرقام التواصل النهاردة، جرّب بكرة.");
+ if(l){
+  const after=JSON.stringify([l.title,l.desc,l.price,l.status,l.wa,listingPhotos(l)]);
+  if(after!==before)render(); /* single targeted re-render, only on change */
  }
 }
 /* ---------- assistant (Edge Function + local-search fallback) ---------- */
@@ -1393,7 +1738,7 @@ function assistantCardHtml(l){
  const price=l.type==="sale"?`${safePrice(l.price).toLocaleString("en-US")} <small>${t("egp")}</small>`
   :l.type==="swap"?esc(t("swap")):esc(t("free"));
  return `<button type="button" class="ai-card" onclick="openDetail('${id}')" aria-label="${esc(cleanText(l.title,80))}">
-  ${photos.length?`<img src="${photos[0]}" alt="${esc(cleanText(l.title,80))}" loading="lazy" decoding="async" width="160" height="160">`:`<span class="ai-card-ph" aria-hidden="true">${ICONS.other}</span>`}
+  ${photos.length?`<img ${imgAttrs(thumbUrl(photos[0],200),photos[0],false)} alt="${esc(cleanText(l.title,80))}" width="160" height="160">`:`<span class="ai-card-ph" aria-hidden="true">${ICONS.other}</span>`}
   <span class="ai-card-txt"><b>${esc(cleanText(l.title,80))}</b><span class="ai-card-price">${price}</span>
   <span class="ai-card-meta"><span>${esc(facName(l.fac))}</span>${l.dept?`<span class="dept-pill" dir="ltr">${esc(l.dept)}</span>`:""}<span>${esc(condName(l.cond))}</span></span></span>
  </button>`;
@@ -1416,8 +1761,8 @@ function askSuggestion(q){
 }
 function scrollChat(){const b=$("chatBox");if(b)b.scrollTop=b.scrollHeight;}
 async function localAssistantReply(q){
- const s=q.toLowerCase();
- const has=(...ws)=>ws.some(w=>s.includes(w));
+ const s=normalizeArabic(q);
+ const has=(...ws)=>ws.some(w=>s.includes(normalizeArabic(w)));
  if(has("انشر","أنشر","أبيع","ابيع","إعلان جديد","اعلان جديد"))return{who:"bot",text:t("howPost")};
  if(has("تواصل","واتساب","whatsapp","أكلم","اكلم"))return{who:"bot",text:t("howContact")};
  if(has("ليه مش شايف")||(has("كلية","كليتي")&&has("ليه","ازاي","إزاي","كيف","فلتر","فلترة","اشوف","أشوف")))return{who:"bot",text:t("howFaculty")};
@@ -1426,8 +1771,8 @@ async function localAssistantReply(q){
  if(has("مجان","ببلاش"))p.set("type","eq.free");
  else if(has("أرخص","ارخص","أقل سعر","اقل سعر")){p.set("type","eq.sale");p.set("order","price_egp.asc.nullslast,created_at.desc");p.set("limit","3");}
  else{
-  const stop=new Set(["كلية","كليه","في","من","على","عايز","عاوز","دور","ابحث","عن"]);
-  const words=q.replace(/[%_,()*\\]/g," ").split(/\s+/).filter(w=>w.length>1&&!stop.has(w)).slice(0,3);
+  const stop=new Set(["كليه","في","من","علي","عايز","عاوز","دور","ابحث","عن","لو","سمحت","محتاج","عندك","فيه"]);
+  const words=q.replace(/[%_,()*\\]/g," ").split(/\s+/).filter(w=>w.length>1&&!stop.has(normalizeArabic(w))).slice(0,3);
   if(!words.length)return{who:"bot",text:t("notFound")+" "+t("fallback")};
   p.set("and",arabicIlikeConds(words.join(" ")).slice(3));
  }
@@ -1446,7 +1791,7 @@ async function localAssistantReply(q){
 async function sendChat(){
  if(chatBusy)return;
  const inp=$("chatInput"),q=cleanText(inp.value,500);if(!q)return;
- chatBusy=true;const keepFocus=document.activeElement===inp;
+ chatBusy=true;const gen=authGen,keepFocus=document.activeElement===inp;
  chatLog.push({who:"me",text:q});
  chatLog.push({who:"bot",text:"",typing:true});
  render();scrollChat();if(keepFocus){const n=$("chatInput");if(n)n.focus({preventScroll:true});syncVV();}
@@ -1461,6 +1806,7 @@ async function sendChat(){
   try{reply=await localAssistantReply(q);}
   catch(e2){reply={who:"bot",text:t("assistantDown")};}
  }
+ if(staleGen(gen)){chatBusy=false;return;}
  chatLog=chatLog.filter(m=>!m.typing);
  chatLog.push(reply);
  chatBusy=false;
@@ -1492,34 +1838,89 @@ document.addEventListener("focusout",e=>{
   },0);
  }
 });
-async function retryBoot(){if(!session)return;booting=true;bootOffline=false;render();try{await loadProfile();await afterLogin();}catch(e){if(e&&(e.status===401||e.status===403))clearSession();profile=null;booting=false;bootOffline=!!session;render();if(session)showErr(t("netErr"));}}
+async function retryBoot(){if(!session)return;const gen=authGen;booting=true;bootOffline=false;render();try{await loadProfile();if(staleGen(gen))return;await afterLogin();}catch(e){if(e&&(e.status===401||e.status===403))clearSession();profile=null;booting=false;bootOffline=!!session;render();if(session)showErr(t("netErr"));}}
 /* ---------- boot ---------- */
 $("sheetWrap").addEventListener("click",e=>{if(e.target.id==="sheetWrap")closeSheet();});
 $("bellBtn").addEventListener("click",openNotifications);
 ["pointerdown","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,unlockNotifSound,{passive:true}));
-document.addEventListener("visibilitychange",()=>{if(me()&&document.visibilityState==="visible"){loadUnread(true);scheduleNotifPolling();}});
+document.addEventListener("visibilitychange",()=>{if(me()){if(document.visibilityState==="visible")loadUnread(true);scheduleNotifPolling();}});
 window.addEventListener("focus",()=>{if(me())loadUnread(true);});
 window.addEventListener("online",()=>{if(me())loadUnread(true);});
-window.addEventListener("popstate",()=>{
- closeSheet();
+let lastRouteAt=0,lastRouteHash="";
+function routeFromHash(){
  const h=location.hash.slice(1);
+ if(h===lastRouteHash&&Date.now()-lastRouteAt<400)return; /* popstate+hashchange dedupe */
+ lastRouteHash=h;lastRouteAt=Date.now();
+ capturePostDraft();closeSheet();
+ if(!me()){view=h==="privacy"?"privacy":"home";render();return;}
  if(h.startsWith("item=")){
-  const id=h.slice(5);if(safeId(id)){detailId=id;view="detail";render();window.scrollTo({top:0});if(!listingsById.has(id))openDetail(id);}return;
+  const id=h.slice(5);
+  if(safeId(id)){if(!(view==="detail"&&detailId===id))openDetail(id);}
+  return;
  }
  const parts=h.split("/"),v=parts[0]||"home";
- if(["home","favs","post","assistant","profile","notifications","privacy"].includes(v)){
-  view=v;profilePanel=v==="profile"?(parts[1]||""):"";render();
-  window.scrollTo({top:v==="home"?(detailScrollY||0):0});
-  if(v==="favs")loadFavs();else if(v==="profile"){loadMine();loadAccountStats();}
-  else if(v==="notifications")openNotifications(false);
- }else{view="home";render();}
-});
+ if(!["home","favs","post","assistant","profile","notifications","privacy"].includes(v)){
+  view="home";render();loadFeed(true);return;
+ }
+ if(v==="post"){
+  const editId=history.state&&history.state.editingId;
+  if(editId&&safeId(editId)){
+   editingId=editId;
+   if(postDraft&&postDraft.key!==editId)postDraft=null;
+   view="post";render();window.scrollTo({top:0});
+   if(!listingsById.has(editId))editListing(editId,false);
+  }else{
+   /* Back/forward into a plain publish entry must never inherit an edit. */
+   editingId="";photosData=[];
+   if(postDraft&&postDraft.key!=="new")postDraft=null;
+   view="post";render();window.scrollTo({top:0});
+  }
+  return;
+ }
+ view=v;profilePanel=v==="profile"?(parts[1]||""):"";
+ if(v==="notifications"){openNotifications(false);return;}
+ render();
+ window.scrollTo({top:v==="home"?(detailScrollY||0):0});
+ if(v==="home"){if(pendingFeedRefresh){pendingFeedRefresh=false;loadFeed(true);}else if(!feed.loaded)loadFeed(true);}
+ else if(v==="favs")loadFavs();
+ else if(v==="profile"){loadMine();loadAccountStats();}
+}
+window.addEventListener("popstate",routeFromHash);
+window.addEventListener("hashchange",routeFromHash);
+/* Image resilience: transform fallback + expired signed URL re-sign once
+   per path per minute, swapping every <img> showing the stale URL. */
+document.addEventListener("error",async e=>{
+ const img=e.target;
+ if(!img||img.tagName!=="IMG")return;
+ const full=img.getAttribute("data-full");
+ if(full&&img.src!==full){transformDisabled=true;img.removeAttribute("data-full");img.src=full;return;}
+ if(!img.src.includes("/storage/v1/"))return;
+ let path="";
+ for(const [pth,hit] of signedCache){if(hit.url===img.src||img.src.startsWith(hit.url.split("?")[0])){path=pth;break;}}
+ if(!path)return;
+ const now=Date.now();
+ if(now-(resignAt.get(path)||0)<60000)return;
+ resignAt.set(path,now);
+ signedCache.delete(path);
+ const signed=await signPaths([path]).catch(()=>({}));
+ const url=signed[path];
+ if(!url)return;
+ document.querySelectorAll("img").forEach(im=>{
+  if(im.src.includes(encodeURIComponent(path))||im.src.split("?")[0].endsWith(path))im.src=url;
+  const f=im.getAttribute("data-full");
+  if(f&&f.split("?")[0].endsWith(path))im.setAttribute("data-full",url);
+ });
+ for(const l of listingsById.values()){
+  (l.photos||[]).forEach(ph=>{if(ph.path===path)ph.url=url;});
+ }
+},true);
 if("scrollRestoration" in history)history.scrollRestoration="manual";
 loadSession();
 render();
 (async()=>{
+ const gen=authGen;
  if(session){
-  try{await loadProfile();await afterLogin();}
+  try{await loadProfile();if(staleGen(gen))return;await afterLogin();}
   catch(e){
    if(e&&(e.status===401||e.status===403))clearSession();
    profile=null;booting=false;bootOffline=!!session;render();
