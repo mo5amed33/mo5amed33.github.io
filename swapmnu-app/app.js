@@ -408,8 +408,8 @@ async function fetchSellerPhone(listingId,sellerId){
   }
  }
  try{
-  const {data}=await rest("profiles?select=phone&id=eq."+sellerId+"&limit=1");
-  return safeWa(((data||[])[0]||{}).phone);
+  const {data}=await rest("profiles?select=whatsapp_number&id=eq."+sellerId+"&limit=1");
+  return safeWa(((data||[])[0]||{}).whatsapp_number);
  }catch(e){return "";}
 }
 async function enrichListings(rows,includePhone){
@@ -420,7 +420,7 @@ async function enrichListings(rows,includePhone){
  const sellers={};
  if(sellerIds.length){
   try{
-   const {data}=await rest("profiles?select=id,full_name,department_id,faculty_id&id=in.("+sellerIds.join(",")+")");
+   const {data}=await rest("profiles?select=id,full_name,faculty,level,avatar_url&id=in.("+sellerIds.join(",")+")");
    (data||[]).forEach(p=>{sellers[p.id]=p;});
   }catch(e){/* seller names degrade gracefully */}
  }
@@ -1039,9 +1039,9 @@ async function loadProfile(){
    const row=Array.isArray(data)?data[0]:data;
    if(row&&row.id){
     if(staleGen(gen))return;
-    profile={id:row.id,name:row.full_name,fac:row.faculty_id,deptId:row.department_id,
+    profile={id:row.id,name:row.full_name,fac:row.faculty_id||(FACULTIES.find(f=>f.ar===row.faculty||f.slug===row.faculty)||{}).id,deptId:row.department_id,
      dept:deptCode(row.department_id),code:row.university_code||row.code||"",
-     phone:row.phone||"",role:row.role||"student",seenAt:row.notifications_seen_at};
+     phone:row.whatsapp_number||row.phone||"",role:row.role||"student",seenAt:row.notifications_seen_at};
     return;
    }
    throw new Error(t("loginErr"));
@@ -1050,15 +1050,15 @@ async function loadProfile(){
    myProfileRpcMissing=true; /* pre-0009: old selects below */
   }
  }
- const {data}=await rest("profiles?select=id,full_name,faculty_id,department_id,role,notifications_seen_at&id=eq."+uid+"&limit=1");
+ const {data}=await rest("profiles?select=id,full_name,faculty,level,avatar_url,university_code,whatsapp_number&id=eq."+uid+"&limit=1");
  const row=(data||[])[0];
  if(!row)throw new Error(t("loginErr"));
  let myCode="",myPhone="";
  try{const r=await rest("rpc/get_my_university_code",{method:"POST",body:"{}"});myCode=(r&&r.data)||"";}catch(e){}
  if(!myCode){try{const r2=await rest("profiles?select=university_code&id=eq."+uid+"&limit=1");myCode=((r2.data||[])[0]||{}).university_code||"";}catch(e){}}
- try{const r3=await rest("profiles?select=phone&id=eq."+uid+"&limit=1");myPhone=((r3.data||[])[0]||{}).phone||"";}catch(e){}
+ try{const r3=await rest("profiles?select=whatsapp_number&id=eq."+uid+"&limit=1");myPhone=((r3.data||[])[0]||{}).whatsapp_number||"";}catch(e){}
  if(staleGen(gen))return;
- profile={id:row.id,name:row.full_name,fac:row.faculty_id,deptId:row.department_id,
+ profile={id:row.id,name:row.full_name,fac:row.faculty_id||(FACULTIES.find(f=>f.ar===row.faculty||f.slug===row.faculty)||{}).id,deptId:row.department_id,
   dept:deptCode(row.department_id),code:myCode,phone:myPhone,
   role:row.role||"student",seenAt:row.notifications_seen_at};
 }

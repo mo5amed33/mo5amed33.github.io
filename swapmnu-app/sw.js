@@ -3,10 +3,10 @@
    cache only as offline fallback). Images/fonts/icons = cache-first
    (immutable-ish assets). Supabase/API/auth requests are NEVER cached. */
 "use strict";
-const VERSION = "swapmnu-v20261230p1";
+const VERSION = "swapmnu-v20261230contract1";
 const ASSET_CACHE = VERSION + "-assets";
 const PAGE_CACHE = VERSION + "-pages";
-const PRECACHE = ["./", "index.html", "style.css?v=20261230p1", "app.js?v=20261230p1",
+const PRECACHE = ["./", "index.html", "style.css?v=20261230contract1", "app.js?v=20261230contract1",
   "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png",
   "fonts/tajawal-400.woff2", "fonts/tajawal-700.woff2", "fonts/tajawal-900.woff2",
   "img/logo.png", "img/uni-logo.png"];
