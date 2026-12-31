@@ -1,0 +1,78 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sprint AI — ITIDA Gigs</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Tahoma,Arial;background:#FBF3E2;color:#0A2145}
+header{position:sticky;top:0;background:#0A2145;color:#fff;padding:14px 16px 10px;z-index:5}
+h1{margin:0;font-size:22px}header p{margin:4px 0 10px;color:#F0A91B;font-size:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.tabs button{border:0;border-radius:12px;padding:11px 4px;font-weight:800;background:#ffffff22;color:#fff;font-size:15px}
+.tabs button.on{background:#F0A91B;color:#0A2145}
+main{max-width:520px;margin:auto;padding:18px 14px 50px}
+.road{position:relative;padding:6px 0}.road:before{content:"";position:absolute;top:0;bottom:0;right:50%;width:4px;margin-right:-2px;background:#0A2145;border-radius:4px;opacity:.25}
+.row{display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;margin:16px 0}
+.dot{width:16px;height:16px;border-radius:50%;background:#F0A91B;border:3px solid #0A2145;margin:auto;z-index:1}
+.box{border:0;text-align:right;border-radius:16px;padding:14px;color:#fff;width:100%;box-shadow:0 4px 14px #0002}
+.box b{display:block;font-size:16px;line-height:1.5}.box span{font-size:13px;opacity:.92;line-height:1.6}
+.freelance{background:#0E7C86}.ai{background:#7C3AED}
+.legend{display:flex;gap:10px;justify-content:center;font-weight:800;font-size:14px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:5px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 4px 16px #0001}
+.card h2{margin:0 0 8px;font-size:20px;line-height:1.5}.card h3{margin:16px 0 6px;font-size:16px;color:#B97A08}
+p,li{font-size:16px;line-height:1.9}.small{font-size:14px;color:#555}
+.topic{width:100%;text-align:right;border:2px solid #0A214522;background:#fff;border-radius:14px;padding:14px;margin:8px 0;font-size:16px;font-weight:800;color:#0A2145}
+.choice{width:100%;text-align:right;border:2px solid #ddd;background:#fff;border-radius:13px;padding:13px;margin:7px 0;font-size:16px;color:#0A2145}
+.choice.right{border-color:#159947;background:#E8F8EE}.choice.wrong{border-color:#D64545;background:#FDECEC}
+.btn{border:0;border-radius:12px;padding:12px 16px;background:#0A2145;color:#fff;font-weight:800;font-size:15px;margin-top:10px}
+.btn.gold{background:#F0A91B;color:#0A2145}.back{background:none;border:0;color:#0A2145;font-weight:800;font-size:15px;padding:4px 0}
+.prompt{background:#0A2145;color:#fff;border-radius:13px;padding:13px;font-size:14px;line-height:1.8;white-space:pre-wrap;direction:ltr;text-align:left}
+.tag{display:inline-block;border-radius:20px;padding:3px 10px;color:#fff;font-size:13px;font-weight:800}
+</style></head><body>
+<header><h1>Sprint AI</h1><p>ITIDA Gigs x Sprints</p>
+<div class="tabs"><button id="t-road" class="on" onclick="show('road')">ITIDA Gigs</button><button id="t-tasks" onclick="show('tasks')">Tasks</button><button id="t-sessions" onclick="show('sessions')">Sessions</button></div></header>
+<main id="app"></main>
+<script>
+const modules=[
+{id:'f1',side:'freelance',label:'Freelance · Module 1',title:'Fundamentals of Digital Freelancing',week:'Week 1',
+ topics:[
+  {t:'يعني إيه فريلانس؟',c:['بتقدم خدمة واضحة لعميل مقابل فلوس','العميل بيشتري نتيجة، مش وقتك بس','خدمتك لازم تحل مشكلة محددة'],a:'طبقها على خدمة الحجز والأوتوميشن للمحلات والعيادات.',p:'Help me turn my booking automation idea into one clear freelance service: target client, problem, deliverables, price, delivery time.',
+   q:[['العميل بيدفع مقابل إيه؟',['النتيجة اللي هتوصله','عدد ساعات قعدتك','شهاداتك بس'],0],['أول خطوة في خدمة كويسة؟',['مشكلة محددة لعميل محدد','أتعلم كل حاجة','أعمل لوجو'],0]]},
+  {t:'اختيار أول خدمة',c:['خدمة صغيرة تقدر تسلمها بسرعة','سعر بداية واضح ومدة واضحة','مثال حقيقي يثبت إنك تقدر'],a:'خدمتك: فورم حجز + تسجيل تلقائي + رسالة تأكيد + تدريب سريع.',p:'Review my first service offer and make it clearer without exaggerating: booking form, automatic sheet, confirmation message, quick training.',
+   q:[['أحسن أول خدمة؟',['صغيرة وواضحة وقابلة للتسليم','كبيرة ومعقدة','من غير سعر'],0]]},
+  {t:'التسعير',c:['السعر مقابل النتيجة والوقت','ابدأ بسعر إطلاق ثم ارفع مع الخبرة','حدد عدد التعديلات من الأول'],a:'سعر الإطلاق اللي اخترته 2,500 جنيه، 3 أيام، تعديلين.',p:'Check if EGP 2500 for a 3-day booking automation service with 2 revisions is reasonable. Give pros and cons.',
+   q:[['ليه نحدد التعديلات؟',['عشان الشغل ما يبقاش مفتوح','عشان نزود السعر بس','مش مهمة'],0]]}]},
+{id:'ai1',side:'ai',label:'AI · Module 1',title:'Understanding AI and LLMs',week:'Week 1',
+ topics:[
+  {t:'يعني إيه LLM؟',c:['نموذج لغوي بيتنبأ بالكلمة اللي بعدها','بيفهم السياق من كلامك','ممكن يغلط ويخترع، لازم تراجع'],a:'استخدمه في كتابة وصف خدمة، وراجع كل معلومة قبل النشر.',p:'Explain LLMs to a first-year AI student in simple Arabic with one practical example and one warning.',
+   q:[['الـLLM بيعمل إيه أساسًا؟',['يتنبأ بالنص اللي جاي حسب السياق','بيفتح الإنترنت دايمًا','بيفكر زي الإنسان بالظبط'],0],['أهم تحذير؟',['ممكن يخترع معلومات','بطيء دايمًا','ما بيكتبش عربي'],0]]},
+  {t:'Prompt كويس',c:['قول الدور والمهمة والسياق','حدد شكل الرد المطلوب','اديله مثال لو تقدر'],a:'اكتب prompt لوصف خدمة الأوتوميشن بجمهور وسعر ومدة.',p:'Write a prompt that generates a freelance service description. Include role, context, output format, and constraints.',
+   q:[['أهم عناصر الـprompt؟',['دور + مهمة + سياق + شكل رد','كلمة واحدة','أسئلة كتير من غير هدف'],0]]},
+  {t:'AI في شغل الفريلانس',c:['يساعد في الكتابة والتلخيص والأفكار','انت المسؤول عن المراجعة والتسليم','ما تبعتش بيانات عميل حساسة'],a:'استخدمه في proposals ووصف الخدمة، وعدّل بصوتك.',p:'Give me 5 safe ways to use AI in freelancing without sending client private data.',
+   q:[['مين المسؤول عن الشغل النهائي؟',['انت','النموذج','العميل'],0]]}]},
+{id:'f2',side:'freelance',label:'Freelance · Module 2',title:'Platform Profiles and Finding the Right Gigs',week:'Week 2',
+ topics:[
+  {t:'بروفايل منصة قوي',c:['عنوان يقول بتساعد مين وبإيه','أمثلة حقيقية بس','وصف قصير وواضح'],a:'عنوانك عن أتمتة الحجوزات للمحلات والعيادات الصغيرة.',p:'Write a short freelance profile headline and bio for booking automation for small shops and clinics. Real projects only.',
+   q:[['عنوان البروفايل الأحسن؟',['أساعد العيادات تأتمت الحجوزات','أنا طالب شاطر','أعمل كل حاجة'],0]]},
+  {t:'اختيار الفرصة الصح',c:['اقرأ المطلوب كله قبل التقديم','اختار اللي تقدر تسلمه فعلًا','ابعد عن الطلبات الغامضة'],a:'اختار 3 فرص قريبة من الأوتوميشن والحجوزات.',p:'Help me score freelance gigs: fit, clarity, budget, deadline, risk. Give a simple table.',
+   q:[['تقدم على فرصة إمتى؟',['لما تفهمها وتقدر تسلمها','على أي فرصة','الأرخص دايمًا'],0]]},
+  {t:'Proposal يقنع',c:['ابدأ بمشكلة العميل','قول هتعمل إيه بالظبط','مدة وسعر وخطوة جاية واضحة'],a:'اكتب proposal قصير لخدمة حجز عيادة.',p:'Draft a short proposal for automating clinic bookings: problem, plan, deliverables, time, price, next step.',
+   q:[['أول سطر في الـproposal؟',['مشكلة العميل وحلها','سيرتك الذاتية كلها','سلام طويل'],0]]}]}
+];
+const tasks=[
+{m:'Freelance · Module 1',t:'تاسك الموديول الكامل: أول خدمة',steps:['اكتب العميل المستهدف في سطر','اكتب المشكلة اللي بتحلها','حدد التسليمات بالظبط','حط السعر والمدة وعدد التعديلات','جهز مثال أو نموذج بسيط'],hard:'تاسك أصعب: اعمل نموذج حجز شغال لعيادة وهمية، وجرّبه من الموبايل، واكتب 3 ملاحظات تحسين.',p:'Review my first freelance service step by step. Ask me one question at a time about client, problem, deliverables, price, and proof.'},
+{m:'AI · Module 1',t:'تاسك الموديول الكامل: استخدام AI في خدمتك',steps:['اختار مهمة واحدة: وصف خدمة أو proposal','اكتب prompt فيه دور وسياق وشكل رد','راجع الرد وحذف أي مبالغة','عدّله بصوتك قبل الاستخدام'],hard:'تاسك أصعب: قارن ردين من نموذجين لنفس الـprompt، واكتب أنهي أوضح وليه.',p:'Compare two AI answers for my service description. Score clarity, honesty, and usefulness. Do not invent experience.'},
+{m:'Freelance · Module 2',t:'تاسك الموديول الكامل: بروفايل وفرص',steps:['اكتب عنوان بروفايل واضح','اكتب وصف قصير بأمثلة حقيقية','اختار 3 فرص مناسبة','اكتب proposal لكل فرصة بصوتك'],hard:'تاسك أصعب: راجع بروفايلك كأنك عميل، واكتب 5 أسباب ممكن تخليه ما يختاركش، وصلّحها.',p:'Act as a client reviewing my freelance profile. Tell me 5 reasons you might not hire me and how to fix each.'}
+];
+let cur=null,topic=null,qi=0;
+const app=document.getElementById('app');
+function tabs(id){document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));document.getElementById('t-'+id).classList.add('on')}
+function show(v){tabs(v);if(v==='road')road();if(v==='tasks')taskView();if(v==='sessions')sessionView();scrollTo(0,0)}
+function road(){app.innerHTML='<div class="legend"><span><i style="background:#0E7C86"></i>العمل الحر</span><span><i style="background:#7C3AED"></i>الذكاء الاصطناعي</span></div><div class="road">'+
+modules.map(m=>'<div class="row">'+(m.side==='freelance'?'<button class="box freelance" onclick="openModule(\''+m.id+'\')"><b>'+m.label+'</b><span>'+m.title+'</span></button><div class="dot"></div><div></div>':'<div></div><div class="dot"></div><button class="box ai" onclick="openModule(\''+m.id+'\')"><b>'+m.label+'</b><span>'+m.title+'</span></button>')+'</div>').join('')+'</div>'}
+function openModule(id){cur=modules.find(m=>m.id===id);app.innerHTML='<button class="back" onclick="show(\'road\')">← رجوع للخريطة</button><div class="card"><span class="tag" style="background:'+(cur.side==='ai'?'#7C3AED':'#0E7C86')+'">'+cur.label+'</span><h2>'+cur.title+'</h2><p class="small">'+cur.week+' · اختار topic</p>'+cur.topics.map((t,i)=>'<button class="topic" onclick="openTopic('+i+')">'+(i+1)+'. '+t.t+'</button>').join('')+'</div>';scrollTo(0,0)}
+function openTopic(i){topic=cur.topics[i];qi=0;renderTopic()}
+function renderTopic(){const q=topic.q[qi];app.innerHTML='<button class="back" onclick="openModule(\''+cur.id+'\')">← رجوع للموديول</button><div class="card"><h2>'+topic.t+'</h2><h3>أهم المفاهيم</h3><ul>'+topic.c.map(x=>'<li>'+x+'</li>').join('')+'</ul><h3>هنطبقها إزاي؟</h3><p>'+topic.a+'</p><h3>Prompt جاهز</h3><div class="prompt">'+topic.p+'</div><button class="btn gold" onclick="copyPrompt(this)">انسخ الـprompt</button></div>'+
+(q?'<div class="card"><p class="small">سؤال '+(qi+1)+' من '+topic.q.length+'</p><h2>'+q[0]+'</h2>'+q[1].map((c,i)=>'<button class="choice" onclick="answer(this,'+i+','+q[2]+')">'+c+'</button>').join('')+'<div id="next"></div></div>':'<div class="card"><h2>خلصت أسئلة الـtopic ده ✅</h2><button class="btn" onclick="openModule(\''+cur.id+'\')">ارجع للموديول</button></div>');scrollTo(0,0)}
+function answer(btn,i,right){document.querySelectorAll('.choice').forEach((b,j)=>{b.disabled=true;if(j===right)b.classList.add('right')});if(i!==right)btn.classList.add('wrong');
+document.getElementById('next').innerHTML='<p>'+(i===right?'صح ✅':'مش دي، الصح مظللة بالأخضر.')+'</p><button class="btn" onclick="qi++;renderTopic()">'+(qi+1<topic.q.length?'السؤال اللي بعده':'خلصت')+'</button>'}
+function copyPrompt(btn){const text=btn.parentElement.querySelector('.prompt').textContent;navigator.clipboard.writeText(text).then(()=>btn.textContent='اتنسخ ✅')}
+function taskView(){app.innerHTML=tasks.map(t=>'<div class="card"><span class="tag" style="background:#0A2145">'+t.m+'</span><h2>'+t.t+'</h2><h3>اعمله خطوة خطوة</h3><ol>'+t.steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><h3>تاسك أصعب</h3><p>'+t.hard+'</p><h3>Prompt للذكاء الاصطناعي</h3><div class="prompt">'+t.p+'</div><button class="btn gold" onclick="copyPrompt(this)">انسخ الـprompt</button></div>').join('')}
+function sessionView(){app.innerHTML='<div class="card"><h2>Sessions</h2><p>الجلسات المباشرة بتاعة ITIDA Gigs. قبل كل جلسة اقرأ عنوانها، وبعدها اكتب فكرة واحدة هتطبقها.</p><ul><li>Week 1 · Live Sessions</li><li>Week 2 · Marketing Strategies to Set Yourself Apart</li></ul></div>'}
+road();
+</script></body></html>
